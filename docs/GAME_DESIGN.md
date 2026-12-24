@@ -1,8 +1,10 @@
 # Reformon — Game Design
 
-Status: **design document only**. No game code, maps, dialogue or data exist yet.
-Numbers and lists marked "proposal" are starting points for milestone 2 and 3,
-not implemented behaviour.
+Status: the debate rules in section 6 are implemented in the host-tested engine
+core (`overlay/src/reformon/debate.c`); section 6.8 records the exact
+constants. There are no maps, dialogue, graphics or game data yet. Numbers and
+lists marked "proposal" outside section 6.8 are starting points for later
+milestones, not implemented behaviour.
 
 ## 1. Identity
 
@@ -314,6 +316,57 @@ optional and cannot be disabled by the player.
   underlying FireRed battle code is bypassed by the debate engine, not
   skinned.
 
+### 6.8 Implementation notes (prototype, milestone 2)
+
+The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
+`overlay/include/reformon/debate.h`. The prototype fixes these numbers:
+
+- Data format: plain C constant tables of the structs in `debate.h`. No JSON
+  conversion and no new build dependency.
+- Deterministic: no random numbers.
+- Uses: arguments clamp to 0–3 uses. Evidence starts with its uses when
+  collected and 0 when not collected.
+- Category matchup: +2 when the argument's category is strong against the
+  counter's category, −1 when it is weak against it. A counter's effective
+  strength adds the same score of the counter's category against the
+  argument's category (never below 0).
+- Counter choice: the defender uses the strongest counter that answers the
+  argument's category or tags. If none answers, the strongest counter is used
+  at half strength (rounded down), with no category bonus and no evidence
+  challenge.
+- Evidence: +`strength` when its `supports` mask includes the argument's
+  category. Misuse gives −2 force and −3 credibility to the speaker. A
+  matching counter with `challenges_evidence` halves the bonus (rounded up)
+  for `contested` evidence and removes it for `weak` evidence.
+- Momentum bonus: the speaker's momentum divided by 5, rounded toward zero
+  (−2..+2).
+- Turn order: the side with positive momentum speaks next; at 0 the opponent
+  speaks. A draw leaves momentum unchanged.
+- Won exchange: speaker +1 credibility (+1 more if the evidence bonus was
+  positive) and +1 composure; momentum shifts 2 toward the speaker. Defender
+  loses 1 credibility (+1 more with positive evidence bonus), and loses
+  3 + 2 × risk composure, plus 2 when the argument's category is strong
+  against the counter's category.
+- Drawn exchange: both sides lose 2 composure.
+- Lost exchange: speaker loses 3 + 2 × risk credibility and 2 + 2 × risk
+  composure; defender gains 1 credibility; momentum shifts 2 toward the
+  defender.
+- Concession: speaker loses 5 credibility and gains 8 composure; opponent
+  gains 1 credibility; momentum shifts 3 toward the opponent. It counts as
+  the exchange.
+- Extra effects of an argument are applied after these changes.
+- Loss: credibility or composure at 0. If both sides reach a loss condition in
+  the same exchange, the speaking side loses.
+- After the last exchange: higher credibility, then higher composure, then
+  momentum above 0 wins. A full tie goes to the opponent.
+- Truth panel: the result, historical record and claim assessment lines are
+  required data (`RfTruthPanel`), chosen by the outcome; the panel cannot be
+  disabled.
+- Not yet in the prototype: the player choosing `rebut`, `concede` or `cite`
+  when the opponent speaks (the engine answers with the best counter
+  automatically); audience disposition; the attack and evidence screens; the
+  entry hook from FireRed; save data.
+
 ## 7. Evidence record schema
 
 Every evidence record (biblical passage, document, church father, theological
@@ -383,12 +436,11 @@ played. See [ROADMAP.md](ROADMAP.md).
 
 ## 9. Open design questions (to close in issues)
 
-1. Exact data format for arguments, evidence and dialogue scripts (decision in
-   milestone 2). Proposal: plain C tables generated from JSON by upstream
-   `jsonproc`, or plain C tables with a documented schema. No new build
-   dependency.
-2. Whether exchanges use randomness at all. Proposal: deterministic in the
-   prototype; add seeded variance only if playtests show it helps.
+1. **Decided (milestone 2):** plain C constant tables of the structs in
+   `overlay/include/reformon/debate.h`; no JSON step, no new dependency. See
+   section 6.8.
+2. **Decided (milestone 2):** deterministic exchanges in the prototype; add
+   seeded variance only if playtests show it helps.
 3. How much of the FireRed overworld engine to reuse for maps, movement and
    text boxes, and how to enter the debate engine from a scripted event (see
    [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)).
