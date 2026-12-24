@@ -446,8 +446,10 @@ Scope, exactly as requested for the first playable milestone:
 - Return to the overworld after either outcome.
 
 Implementation status (v0.1.1): a build with this content runs in mGBA
-0.11.0 from the locally built ROM; v0.1.0 was also run from the BPS/IPS
-patches applied to the FireRed rev 0 base ROM. An original boot screen
+0.11.0 from the locally built ROM; the v0.1.1 BPS/IPS patches apply to the
+base ROM and give the same ROM (SHA-256), which boots to the title screen and
+starts in Wittenberg; v0.1.0 was also run from its BPS/IPS patches applied
+to the FireRed rev 0 base ROM. An original boot screen
 starts a new game directly as Luther in Wittenberg (no FireRed intro, Oak
 speech or naming screens); the opening dialogue, the debate, victory, defeat,
 the truth panel, the evidence journal and the return to the overworld have
