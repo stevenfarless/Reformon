@@ -1,0 +1,383 @@
+# Reformon — Building, Running, Patching and CI
+
+This guide is written for a beginner on Linux. Every command can be copied
+and pasted into a terminal. Run them from the repository root unless a step
+says otherwise.
+
+Two facts to keep in mind:
+
+- **You do not need a base ROM to compile.** The decompilation compiles from
+  source. The build does not read a ROM.
+- **You do need a base ROM to make patches.** `scripts/make-patch.sh` needs a
+  clean, legally dumped Pokémon FireRed (revision 0) ROM. You must supply it
+  yourself. The project never provides or downloads one for you.
+
+## 1. What you need
+
+- Linux. The commands below are for Ubuntu or Debian. For other
+  distributions, see the upstream
+  [INSTALL.md](https://github.com/pret/pokefirered/blob/master/INSTALL.md)
+  for package names.
+- Git, Python 3, make, a C compiler and the ARM binutils.
+- About 2 GB of free disk space and 20 minutes for the first build.
+
+Install the packages:
+
+```bash
+sudo apt update
+sudo apt install -y build-essential binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev python3 git curl
+```
+
+Optional: `shellcheck` for linting the scripts (`sudo apt install -y shellcheck`).
+
+You do **not** need `devkitARM`, and you do not need to install `agbcc`
+yourself. The scripts build the pinned `agbcc` for you.
+
+## 2. Get the repository
+
+```bash
+git clone https://github.com/stevenfarless/Reformon.git
+cd Reformon
+git switch develop
+```
+
+`main` holds stable documentation and infrastructure. `develop` is the
+development branch and the one the build workflows watch.
+
+## 3. First build
+
+```bash
+bash scripts/bootstrap.sh
+```
+
+This command does four things:
+
+1. Fetches `pret/pokefirered` at the exact commit in `config/upstream.lock`
+   into `vendor/pokefirered/`.
+2. Copies `overlay/` on top of that tree.
+3. Fetches and builds `pret/agbcc` into `.cache/agbcc-src/`, then installs it
+   into `vendor/pokefirered/tools/agbcc/`.
+4. Compiles the ROM.
+
+The first run takes roughly 10–20 minutes, mostly for building `agbcc`. The
+result is:
+
+```
+vendor/pokefirered/pokefirered.gba
+```
+
+`vendor/`, `.cache/` and `dist/` are ignored by git. Never commit anything
+from them.
+
+Useful options:
+
+```bash
+bash scripts/bootstrap.sh --no-build      # fetch, overlay and build agbcc only
+bash scripts/bootstrap.sh --jobs 4        # use 4 parallel make jobs
+JOBS=1 bash scripts/build-rom.sh          # slower build with less memory use
+```
+
+### If the build fails
+
+- `arm-none-eabi-as: not found` or `arm-none-eabi-ar: not found`: install
+  `binutils-arm-none-eabi`.
+- A message from agbcc about binutils: install `binutils-arm-none-eabi`, then
+  run `bash scripts/bootstrap.sh` again.
+- Out of memory: `JOBS=1 bash scripts/build-rom.sh`.
+- Something looks stale after changing the lock file: remove the generated
+  folders and start again:
+
+  ```bash
+  rm -rf vendor .cache
+  bash scripts/bootstrap.sh
+  ```
+
+## 4. Run the ROM in an emulator
+
+Install [mGBA](https://mgba.io/). On Ubuntu or Debian try:
+
+```bash
+sudo apt install -y mgba-sdl
+```
+
+If that package is not available for your distribution, download an official
+build from <https://mgba.io/downloads.html>.
+
+Run the ROM:
+
+```bash
+mgba-sdl vendor/pokefirered/pokefirered.gba
+```
+
+At this stage the game is the unmodified FireRed build: Reformon's game code
+does not exist yet. Running it confirms that your toolchain works.
+
+## 5. Day-to-day development
+
+Edit files in `overlay/`, never in `vendor/pokefirered/` (that folder is
+regenerated). After a change:
+
+```bash
+bash scripts/apply-overlay.sh
+bash scripts/build-rom.sh
+```
+
+If you change only C code, a second build is fast because object files are
+cached in `vendor/pokefirered/build/`. For a clean rebuild:
+
+```bash
+make -C vendor/pokefirered clean
+bash scripts/build-rom.sh
+```
+
+New C files under `overlay/src/` (up to two subfolder levels) are picked up
+automatically by the upstream Makefile.
+
+## 6. Updating upstream (pret/pokefirered)
+
+Do not edit `config/upstream.lock` without testing.
+
+```bash
+# 1. Edit config/upstream.lock: new UPSTREAM_COMMIT and UPSTREAM_DATE
+
+# 2. Check the pin and the base ROM checksum against upstream
+bash scripts/check-upstream.sh
+
+# 3. Rebuild from a clean upstream tree
+rm -rf vendor
+bash scripts/bootstrap.sh
+```
+
+If the overlay no longer applies or the code does not compile, fix it in the
+same pull request. Open the pull request against `develop`; CI will run the
+compile job.
+
+## 7. The base ROM (for patches only)
+
+Reformon patches work only with **Pokémon FireRed, revision 0 (English)**:
+
+| Property | Value |
+| --- | --- |
+| File name | `pokefirered.gba` |
+| Size | 16,777,216 bytes (16 MiB) |
+| SHA-1 | `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc` |
+
+The SHA-1 is taken from upstream `firered.sha1`. It is checked in CI by
+`scripts/check-upstream.sh`.
+
+You must dump the ROM from a cartridge you own. Do not download it, and do
+not ask for it in issues. Other revisions (rev 1, the "Switch" wireless
+revision, other languages, LeafGreen) do not match and will not work.
+
+Where to put it (pick one):
+
+```bash
+# Option A: the repository root (ignored by git)
+cp /path/to/your/dump/pokefirered.gba ./baserom.gba
+
+# Option B: anywhere else, told to the scripts through an environment variable
+export REFORMON_BASE_ROM="$HOME/roms/pokefirered.gba"
+```
+
+Always check it first:
+
+```bash
+bash scripts/verify-base-rom.sh baserom.gba
+```
+
+You should see `Base ROM OK: pokefirered.gba, SHA-1 41cb23d8…2fdc`. If the
+hash is different, the patch will refuse to apply. That is intended.
+
+## 8. Make patches locally
+
+After a successful build and with a verified base ROM:
+
+```bash
+bash scripts/make-patch.sh --version dev-local --out dist/patch
+```
+
+The version can be `X.Y.Z` (optionally with a suffix) or `dev-<hex commit>`.
+
+The output directory contains:
+
+| File | Meaning |
+| --- | --- |
+| `reformon-dev-local.bps` | BPS patch (always created) |
+| `reformon-dev-local.ips` | IPS patch (only if the ROM fits IPS limits) |
+| `SHA256SUMS` | SHA-256 of each patch |
+| `patch-info.json` | Versions, base ROM hashes, build commits, IPS status |
+| `RELEASE_NOTES.md` | Draft release notes |
+
+Before writing, the tool applies each patch to the base ROM in memory and
+checks that the result equals the built ROM. If that fails, no files are
+written.
+
+Check the checksums:
+
+```bash
+cd dist/patch
+sha256sum -c SHA256SUMS
+```
+
+## 9. Apply a patch
+
+With the repository's own helper (needs only Python 3):
+
+```bash
+python3 tools/apply_patch.py dist/patch/reformon-dev-local.bps baserom.gba reformon.gba
+```
+
+With [Floating IPS (Flips)](https://github.com/Alcaro/Flips), if your
+distribution packages it (`sudo apt install flips`) or you build it from
+source:
+
+```bash
+flips --apply dist/patch/reformon-dev-local.bps baserom.gba reformon.gba
+```
+
+Then run `reformon.gba` in mGBA:
+
+```bash
+mgba-sdl reformon.gba
+```
+
+The patch does not modify your base ROM. Keep `baserom.gba` clean and make a
+new output file for each patch.
+
+## 10. GitHub Actions: what runs and when
+
+| Workflow | When | Needs base ROM? | What it produces |
+| --- | --- | --- | --- |
+| `Validate` | Every pull request; pushes to `main` | No | No artifacts; fails on script, structure, test or pin problems |
+| `Build` → `Compile ROM` | Every pull request; pushes to `develop`; manual run | No | `build-report-<sha>` JSON with ROM size and hashes (14 days) |
+| `Build` → `Generate patches` | Pushes to `develop`, when `REFORMON_ROM_JOBS` is `true` | Yes (private) | `reformon-patch-dev-<sha>` artifact (30 days) |
+| `Release` | Tag `v*` pushed, when `REFORMON_ROM_JOBS` is `true` | Yes (private) | GitHub release with patch files |
+
+The compiled ROM is never uploaded as an artifact. It contains copyrighted
+material. Only hashes, patches and metadata are kept.
+
+## 11. Set up private ROM storage for automated patches and releases
+
+The jobs that need the base ROM run on GitHub's disposable Ubuntu runners and
+fetch the ROM from a private repository. This keeps the ROM out of the public
+repository and out of logs and artifacts. Fork pull requests never receive
+the token.
+
+### Step 1: create a private assets repository
+
+1. On GitHub, click **New repository**.
+2. Name it `Reformon-assets`. Choose **Private**. Do not add a licence or
+   README.
+3. Upload your legally dumped `pokefirered.gba` to its root (Add file →
+   Upload files) and commit. The file stays private.
+4. Never make this repository public, and never upload the built Reformon
+   ROM there.
+
+### Step 2: create a fine-grained access token
+
+1. GitHub → your avatar → **Settings** → **Developer settings** →
+   **Personal access tokens** → **Fine-grained tokens** → **Generate new
+   token**.
+2. **Resource owner:** your account.
+3. **Repository access:** Only select repositories → `Reformon-assets`.
+4. **Permissions** → Repository permissions → **Contents: Read-only**.
+5. Set an expiry (90 days is reasonable). Generate and copy the token.
+
+### Step 3: add variables and the secret to Reformon
+
+In the `Reformon` repository: **Settings** → **Secrets and variables** →
+**Actions**.
+
+Variables tab → **New repository variable**:
+
+| Name | Value |
+| --- | --- |
+| `REFORMON_ROM_JOBS` | `true` |
+| `REFORMON_ASSETS_REPO` | `stevenfarless/Reformon-assets` (your owner and repo name) |
+| `REFORMON_ASSETS_PATH` | `pokefirered.gba` |
+
+Secrets tab → **New repository secret**:
+
+| Name | Value |
+| --- | --- |
+| `REFORMON_ASSETS_TOKEN` | the token from step 2 |
+
+### Step 4: test it
+
+Push any commit to `develop` (or run the **Build** workflow manually from the
+Actions tab and choose `develop`). Watch the job **Generate patches (private
+base ROM)**. When it succeeds:
+
+- the base ROM is checked against the pinned SHA-1;
+- the ROM is built and patches are generated;
+- the artifact `reformon-patch-dev-<sha>` contains patches and metadata only;
+- the temporary ROM files are deleted at the end of the job.
+
+If the job fails with "Could not download the base ROM", check that the token
+has not expired, that `REFORMON_ASSETS_REPO` names your private repository,
+and that the file path matches `REFORMON_ASSETS_PATH`.
+
+## 12. Publishing a release
+
+Releases are built from annotated tags `vX.Y.Z`. The tag must equal
+`REFORMON_VERSION` in `overlay/include/reformon/version.h`.
+
+```bash
+git switch develop
+git pull
+
+# 1. Edit overlay/include/reformon/version.h: #define REFORMON_VERSION "0.2.0"
+# 2. Edit CHANGELOG.md: move items from Unreleased to [0.2.0] with a date
+# 3. Commit and push
+git add overlay/include/reformon/version.h CHANGELOG.md
+git commit -m "release: prepare v0.2.0"
+git push
+
+# 4. Tag and push the tag
+git tag -a v0.2.0 -m "Reformon v0.2.0"
+git push origin v0.2.0
+```
+
+The **Release** workflow then:
+
+1. checks the tag against `version.h`;
+2. fetches the private base ROM and checks its SHA-1;
+3. builds the ROM and generates the BPS/IPS patches, checksums, metadata and
+   release notes;
+4. creates the GitHub release and uploads the patch files only.
+
+If you need to redo a release, delete the GitHub release first (and the tag
+if you must), then push the tag again. The release script refuses to
+overwrite an existing release for the same tag.
+
+The version in `version.h` may carry a suffix such as `0.2.0-dev` between
+releases; the tag check requires an exact match, so set the plain version
+before tagging.
+
+## 13. What has and has not been verified
+
+At the time this document was written:
+
+- The patch tools and their 34 tests passed locally with synthetic data.
+- ShellCheck and `bash -n` passed on all scripts locally.
+- The ROM compile job has not been observed yet by the author of this setup.
+  Its first result is recorded in the milestone 1 issue.
+- No patch has been generated from a real FireRed ROM. Patch generation with
+  real ROMs, the develop patch job and the release workflow are **not
+  verified** until a private base ROM is supplied and a test run succeeds.
+
+Update this section and the milestone 1 issue when those steps are done.
+
+## 14. Quick reference
+
+```bash
+bash scripts/bootstrap.sh                              # full setup and build
+bash scripts/apply-overlay.sh && bash scripts/build-rom.sh  # rebuild after editing overlay/
+bash scripts/check-upstream.sh                         # verify pin and base SHA-1
+bash scripts/validate-repo.sh                          # structure checks
+python3 -m unittest discover -s tools/tests -v    # patch tool tests
+bash scripts/verify-base-rom.sh baserom.gba            # check your base ROM
+bash scripts/make-patch.sh --version dev-local --out dist/patch
+python3 tools/apply_patch.py dist/patch/reformon-dev-local.bps baserom.gba reformon.gba
+mgba-sdl reformon.gba                             # play
+```
