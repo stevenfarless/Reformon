@@ -32,13 +32,18 @@ tested against a legal base ROM.
   `RELEASE_NOTES.md` are written next to each patch set.
 - Issue forms, pull request template, labels, milestones and milestone issues.
 
+### Verified
+
+- `Validate` passed on `main` (commit a169e85): bash syntax, ShellCheck,
+  repository structure, 34 patch tests and the upstream pin check.
+
 ### Not yet verified
 
+- The ROM compile job has been started on `develop`; its result is recorded in
+  the milestone 1 issue. Do not treat the build as verified until that issue
+  notes a passing run.
 - No patch has been generated from a real FireRed base ROM yet. Patch tests
   use synthetic data only.
-- The first test build in GitHub Actions and its result will be recorded in
-  the milestone 1 issue. Do not treat the build as verified until that issue
-  is closed.
 
 ## [0.1.0] - not released yet
 
