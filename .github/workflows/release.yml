@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  # Builds the ROM with the user's legally supplied base ROM, generates BPS and
+  # IPS patches, and publishes a GitHub release with patches only.
+  #
+  # Requirements (see docs/BUILDING.md):
+  #   - repository variable REFORMON_ROM_JOBS=true
+  #   - repository variable REFORMON_ASSETS_REPO=owner/private-assets-repo
+  #   - repository variable REFORMON_ASSETS_PATH=pokefirered.gba
+  #   - repository secret REFORMON_ASSETS_TOKEN (read-only access to the
+  #     private assets repository, where the base ROM is stored)
+  #   - the tag must match REFORMON_VERSION in overlay/include/reformon/version.h
+  #
+  # Tag pushes are trusted (only maintainers can push tags), so the secret is
+  # available here. Pull requests from forks never receive the secret.
+  release:
+    name: Build patches and publish release
+    if: vars.REFORMON_ROM_JOBS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REFORMON_ASSETS_REPO: ${{ vars.REFORMON_ASSETS_REPO }}
+      REFORMON_ASSETS_PATH: ${{ vars.REFORMON_ASSETS_PATH }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check tag against version.h
+        run: bash scripts/check-version-tag.sh "$GITHUB_REF_NAME"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev curl
+
+      - name: Fetch private base ROM
+        env:
+          REFORMON_ASSETS_TOKEN: ${{ secrets.REFORMON_ASSETS_TOKEN }}
+        run: bash scripts/fetch-base-rom.sh
+
+      - name: Cache agbcc source and build tree
+        uses: actions/cache@v4
+        with:
+          path: .cache/agbcc-src
+          key: agbcc-${{ runner.os }}-${{ hashFiles('config/upstream.lock') }}
+
+      - name: Fetch upstream and apply overlay
+        run: |
+          bash scripts/fetch-upstream.sh
+          bash scripts/apply-overlay.sh
+
+      - name: Build and install agbcc
+        run: bash scripts/install-agbcc.sh
+
+      - name: Compile ROM
+        run: bash scripts/build-rom.sh
+
+      - name: Generate release patches
+        run: bash scripts/make-patch.sh --version "${GITHUB_REF_NAME#v}" --out dist/release
+
+      - name: Publish GitHub release
+        run: python3 scripts/publish-release.py --dist-dir dist/release --tag "$GITHUB_REF_NAME" --publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Remove base ROM and built ROM from the runner
+        if: always()
+        run: |
+          rm -rf "${RUNNER_TEMP}/reformon-baserom" vendor/pokefirered/*.gba

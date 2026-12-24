@@ -1,0 +1,122 @@
+name: Build
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Compiles the ROM from the decompiled sources on a GitHub-hosted runner.
+  # This does NOT need a retail FireRed ROM: the decomp build compiles from
+  # source. The compiled ROM contains copyrighted material, so it is NOT
+  # uploaded. Only a hash/size report is kept as an artifact.
+  compile:
+    name: Compile ROM (no base ROM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev
+
+      - name: Cache agbcc source and build tree
+        uses: actions/cache@v4
+        with:
+          path: .cache/agbcc-src
+          key: agbcc-${{ runner.os }}-${{ hashFiles('config/upstream.lock') }}
+
+      - name: Fetch upstream and apply overlay
+        run: |
+          bash scripts/fetch-upstream.sh
+          bash scripts/apply-overlay.sh
+
+      - name: Build and install agbcc
+        run: bash scripts/install-agbcc.sh
+
+      - name: Compile ROM
+        run: bash scripts/build-rom.sh
+
+      - name: Write build report (hashes only)
+        run: bash scripts/write-build-report.sh dist/build-report
+
+      - name: Upload build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report-${{ github.sha }}
+          path: dist/build-report/
+          retention-days: 14
+          if-no-files-found: error
+
+  # Runs on pushes to develop only, and only when the repository variable
+  # REFORMON_ROM_JOBS is "true". The base ROM is fetched from the private
+  # assets repository with a secret token; fork pull requests never get it.
+  # The job uploads patches only. The base ROM and built ROM never leave the
+  # ephemeral runner, and the base ROM copy is deleted afterwards.
+  develop-patch:
+    name: Generate patches (private base ROM)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.REFORMON_ROM_JOBS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REFORMON_ASSETS_REPO: ${{ vars.REFORMON_ASSETS_REPO }}
+      REFORMON_ASSETS_PATH: ${{ vars.REFORMON_ASSETS_PATH }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev curl
+
+      - name: Fetch private base ROM
+        env:
+          REFORMON_ASSETS_TOKEN: ${{ secrets.REFORMON_ASSETS_TOKEN }}
+        run: bash scripts/fetch-base-rom.sh
+
+      - name: Cache agbcc source and build tree
+        uses: actions/cache@v4
+        with:
+          path: .cache/agbcc-src
+          key: agbcc-${{ runner.os }}-${{ hashFiles('config/upstream.lock') }}
+
+      - name: Fetch upstream and apply overlay
+        run: |
+          bash scripts/fetch-upstream.sh
+          bash scripts/apply-overlay.sh
+
+      - name: Build and install agbcc
+        run: bash scripts/install-agbcc.sh
+
+      - name: Compile ROM
+        run: bash scripts/build-rom.sh
+
+      - name: Generate development patches
+        run: bash scripts/make-patch.sh --version "dev-${GITHUB_SHA::7}" --out dist/patch
+
+      - name: Upload patches
+        uses: actions/upload-artifact@v4
+        with:
+          name: reformon-patch-dev-${{ github.sha }}
+          path: dist/patch/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Remove base ROM and built ROM from the runner
+        if: always()
+        run: |
+          rm -rf "${RUNNER_TEMP}/reformon-baserom" vendor/pokefirered/*.gba
