@@ -9,7 +9,7 @@ link to the issues once they are created in the repository.
 | Milestone | Title | Status |
 | --- | --- | --- |
 | 0 | Repository and automation setup | Done (this setup) |
-| 1 | Development environment and original FireRed build | Open (build, patch and emulator run recorded; milestone issue not updated yet) |
+| 1 | Development environment and original FireRed build | Done (build, patch, emulator run and release v0.1.0 recorded) |
 | 2 | Debate engine prototype | In progress (engine, UI, entry hook and truth panel done; save data decision open) |
 | 3 | First playable Wittenberg chapter | In progress (runs end to end in mGBA; placeholder map/graphics, theological review open) |
 | 4 | Historical campaign implementation | Open |

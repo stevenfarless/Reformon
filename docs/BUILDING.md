@@ -388,7 +388,12 @@ At the time this document was written:
   overworld.
 - Applying the BPS or the IPS patch to the base ROM gives a file identical
   (SHA-256) to the locally built ROM.
-- The tag-driven **Release** workflow has **not** run yet.
+- `Release` ran on tag `v0.1.0` (run 51589843226) and published the release
+  with `reformon-0.1.0.bps`, `reformon-0.1.0.ips`, `SHA256SUMS`,
+  `patch-info.json` and `RELEASE_NOTES.md`. Downloading the assets through the
+  README links, `sha256sum -c SHA256SUMS` passed, applying the BPS patch to
+  the base ROM gave the SHA-256 recorded in `patch-info.json`, and the patched
+  ROM ran the victory path in mGBA 0.11.0.
 - Real hardware and other emulators have **not** been tested.
 - Saving and reloading the chapter has **not** been tested.
 

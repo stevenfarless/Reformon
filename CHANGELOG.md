@@ -8,7 +8,19 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
-_(Nothing yet.)_
+### Verified
+
+- `Release` workflow on tag `v0.1.0` (run 51589843226, commit `c6320869`)
+  passed and published the GitHub release
+  https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0 with
+  `reformon-0.1.0.bps`, `reformon-0.1.0.ips`, `SHA256SUMS`, `patch-info.json`
+  and `RELEASE_NOTES.md` (patches and metadata only).
+- The download links in the README (`releases/latest/download/...`) work:
+  `sha256sum -c SHA256SUMS` passed for both patches, applying
+  `reformon-0.1.0.bps` to the base ROM gave SHA-256 `72adfa85…`, the same as
+  the ROM recorded in `patch-info.json` and the locally built ROM, and the
+  patched ROM ran the victory path in mGBA 0.11.0 with screenshots identical
+  to the built ROM run.
 
 ## [0.1.0] - 2026-12-24
 
@@ -116,7 +128,6 @@ the first playable Wittenberg chapter, published as patches only.
 
 ### Not yet verified
 
-- The tag-driven `Release` workflow has not run yet.
 - Real hardware and emulators other than mGBA 0.11.0 have not been tested.
 - Saving and reloading the chapter (save data persistence of chapter state and
   evidence) has not been tested; the chapter state lives in Pallet Town map
