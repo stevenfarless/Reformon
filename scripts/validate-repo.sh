@@ -23,6 +23,10 @@ required_files=(
   config/upstream.lock
   overlay/README.md
   overlay/include/reformon/version.h
+  overlay/include/reformon/debate.h
+  overlay/src/reformon/debate.c
+  tests/host/test_debate.c
+  scripts/test-engine.sh
   docs/GAME_DESIGN.md
   docs/TECHNICAL_ARCHITECTURE.md
   docs/HISTORICAL_SOURCES.md
