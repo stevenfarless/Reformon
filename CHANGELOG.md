@@ -45,19 +45,18 @@ tested against a legal base ROM.
 
 ### Verified
 
-- `Validate` passed on `main`: bash syntax, ShellCheck,
-  repository structure, 34 patch tests and the upstream pin check.
-- `bash scripts/test-engine.sh` passed locally: the debate engine host tests
-  (242 checks).
+- `Validate` passed on pull request #44 (run 51546018256): ShellCheck,
+  repository structure, debate engine tests (242 checks), 34 patch tests and
+  the upstream pin check.
+- `Build` → `Compile ROM` passed on pull request #44 (run 51546018136): the
+  debate engine core compiles into the ROM with agbcc.
 - `Build` → `Compile ROM` passed on `develop` (run 51540075161): pinned upstream
   fetched, overlay applied, agbcc built and the ROM compiled without a base
-  ROM. The only artifact was the hash-only `build-report` JSON. The patch job
+  ROM. The only artifact is the hash-only `build-report` JSON. The patch job
   was skipped because private ROM storage is not configured yet.
 
 ### Not yet verified
 
-- The debate engine has not been compiled into the ROM by CI yet, and the
-  new Validate step has not run in CI yet.
 - No patch has been generated from a real FireRed base ROM yet. Patch tests
   use synthetic data only. The develop patch job and the release workflow have
   not run.

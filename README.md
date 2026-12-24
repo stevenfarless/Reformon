@@ -9,7 +9,7 @@ Reformon is a humorous, historically grounded role-playing game about Martin Lut
 
 ## Project status
 
-**This repository currently contains project infrastructure only. No game code has been written yet.**
+**This repository currently contains the project infrastructure and the debate engine core. The game has no playable content yet.**
 
 What exists today:
 
@@ -17,13 +17,14 @@ What exists today:
 - Scripts that fetch the pinned upstream decompilation, apply our overlay and build the ROM on Linux.
 - GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
 - Dependency-free Python tools that create and apply BPS and IPS patches, with tests.
+- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 242 host-side checks. It compiles into the ROM; no game screen calls it yet.
 
 What does **not** exist yet:
 
-- Any Reformon game code, maps, dialogue, graphics or audio.
+- The FireRed entry hook, debate screens, maps, dialogue, graphics and audio. No playable content exists yet.
 - A released download. No release tag exists, because no patch has been produced and tested against a real base ROM yet.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan, starting with milestone 1 (development environment and original FireRed build).
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine status.
 
 ## Quick start for Linux
 
