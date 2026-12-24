@@ -65,7 +65,7 @@ Scope (checked items are done on `develop`):
 - [x] "What did this debate prove?" panel: four pages, shown after victory or
   defeat; the result line is selected by the outcome.
 - [x] Wire the engine into FireRed: the Tetzel map script calls the debate
-  UI through `callnative`, the UI handles argument, evidence and concession
+  UI through `callnative`, the UI handles argument, evidence and journal
   input, and returns to the overworld through
   `CB2_ReturnToFieldContinueScript` so the script resumes.
 - [ ] Decide and document where debate and evidence progress is stored in the
@@ -97,12 +97,13 @@ Required content (from the project brief):
 - Victory and defeat outcomes, each followed by the truth panel.
 - Return to the overworld after either outcome.
 
-Progress: the full loop (entry warp, opening dialogue, apprentice evidence,
-Tetzel encounter, debate, victory and defeat, truth panel, return to the
-overworld) has been played in mGBA 0.11.0 on the built ROM and on the
-BPS/IPS patches applied to the base ROM. Still open: dedicated Wittenberg
-maps and graphics, the theological review entry for the shipped text, save
-data, and updating the milestone issue.
+Progress: the full loop (boot screen, new game in Wittenberg, opening
+dialogue, apprentice evidence, Tetzel encounter, debate with intro pages and
+evidence journal, victory and defeat, truth panel, return to the overworld,
+SAVE/EXIT start menu) has been played in mGBA 0.11.0 on the built ROM
+(v0.1.1) and, for v0.1.0, on the BPS/IPS patches applied to the base ROM.
+Still open: dedicated Wittenberg maps and graphics, the theological review
+entry for the shipped text, save data, and updating the milestone issue.
 
 Done when:
 

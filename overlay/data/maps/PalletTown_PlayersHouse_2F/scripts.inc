@@ -1,9 +1,9 @@
 @ Reformon entry hook (overlay override of the Pallet Town bedroom scripts).
-@ A new game still runs the FireRed intro. The player then wakes in the
-@ bedroom, and on the first frame this table entry sends the player to the
-@ Wittenberg map instead of leaving the room. VAR_MAP_SCENE_PALLET_TOWN_
-@ PLAYERS_HOUSE_2F is 0 on a new game and is set to 1 so the warp runs once.
-@ The three sign scripts below are referenced by the upstream map.json.
+@ New games start in Wittenberg directly (overlay/src/new_game.c). This hook
+@ still sends the player to Wittenberg once if an older save or a warp puts
+@ them in the bedroom. VAR_MAP_SCENE_PALLET_TOWN_PLAYERS_HOUSE_2F is set to 1
+@ so the warp runs once. The three scripts below are referenced by the
+@ upstream map.json.
 
 PalletTown_PlayersHouse_2F_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, PalletTown_PlayersHouse_2F_OnTransition

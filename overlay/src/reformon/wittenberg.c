@@ -249,6 +249,6 @@ const RfDebateConfig gReformonWittenbergDebate = {
     (1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION) | (1u << RF_EV_MATTHEW_4_17),
     {50, 50, 0},
     {50, 50, 0},
-    10,
+    7,
     &sTruth
 };

@@ -304,7 +304,9 @@ optional and cannot be disabled by the player.
   exchange. It costs credibility and momentum but restores some composure and
   may unlock a different outcome branch. This models Luther's willingness to
   be corrected when shown a better argument (a real theme of the 1518
-  proceedings).
+  proceedings). In the first playable chapter (v0.1.1) the debate menu has
+  no manual concede option: the player yields automatically when no argument
+  has a use left, and the exchange limit ends the debate on standing.
 
 ### 6.7 Progression (later milestones)
 
@@ -362,14 +364,20 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
 - Truth panel: the result, historical record and claim assessment lines are
   required data (`RfTruthPanel`), chosen by the outcome; the panel cannot be
   disabled.
-- First playable (milestone 3) on top of the engine: the player chooses an
-  argument, cites evidence (or none) or concedes; the opponent is still
-  answered automatically with the best counter. Argument and evidence lists
-  shrink as uses run out; with no argument left the menu asks for a
-  concession. The debate UI shows standing (credibility and composure),
-  momentum, the exchange counter, the cited record, and the mandatory truth
-  panel after victory or defeat (four pages; the result line is selected by
-  the outcome).
+- First playable (milestone 3, v0.1.1) on top of the engine: the Wittenberg
+  debate allows 7 exchanges (v0.1.0 had 10). The player chooses an argument
+  and cites evidence or none; the opponent is still answered automatically
+  with the best counter. Argument and evidence lists shrink as uses run out;
+  with no argument left the player yields automatically (there is no manual
+  concede option). The debate UI opens with three intro pages (setting, how
+  to win, your scores), shows a status header with credibility, composure,
+  exchange counter and whose turn it is, marks each evidence record
+  `- supports` or `- no support`, preselects the strongest supporting record,
+  warns before unsupported evidence is cited, and opens the evidence journal
+  with START (excerpt and source pages per record). It ends with the
+  mandatory truth panel after victory or defeat (four sections, fully
+  paginated; the result line is selected by the outcome). Exchange pages and
+  result pages are paginated so that no text is cut off.
 - Not yet in the game: the player choosing `rebut`, `concede` or `cite` when
   the opponent speaks; audience disposition; dedicated save data (chapter
   state uses Pallet Town map variables for now).
@@ -437,15 +445,18 @@ Scope, exactly as requested for the first playable milestone:
   prove?" panel.
 - Return to the overworld after either outcome.
 
-Implementation status: a build with this content runs in mGBA 0.11.0 from
-the locally built ROM and from the BPS/IPS patches applied to the FireRed
-rev 0 base ROM; the opening dialogue, the debate, victory, defeat, the truth
-panel and the return to the overworld have been played (see `CHANGELOG.md`).
-Placeholders that remain open for the milestone: the overworld is one map
-(the Pallet Town exterior override, not three maps), with the upstream tiles,
-sprites and music and no map-name label; save and reload is untested; the
-theological review entry must be updated to match the shipped text. See
-[ROADMAP.md](ROADMAP.md).
+Implementation status (v0.1.1): a build with this content runs in mGBA
+0.11.0 from the locally built ROM; v0.1.0 was also run from the BPS/IPS
+patches applied to the FireRed rev 0 base ROM. An original boot screen
+starts a new game directly as Luther in Wittenberg (no FireRed intro, Oak
+speech or naming screens); the opening dialogue, the debate, victory, defeat,
+the truth panel, the evidence journal and the return to the overworld have
+been played, and the field START menu offers only SAVE and EXIT (see
+`CHANGELOG.md`). Placeholders that remain open for the milestone: the
+overworld is one map (the Pallet Town exterior override, not three maps),
+with the upstream tiles, sprites and music and no map-name label; save and
+reload is untested; the theological review entry must be updated to match
+the shipped text. See [ROADMAP.md](ROADMAP.md).
 
 ## 9. Open design questions (to close in issues)
 
