@@ -50,24 +50,26 @@ Not done until those things have actually been seen.
 **Goal:** a playable debate that replaces a Pokémon battle, first as a
 standalone prototype and then inside FireRed.
 
-Scope:
+Scope (checked items are done on `develop`):
 
-- Close the open data-format decision (plain C tables or JSON via `jsonproc`).
-- Implement the argument, evidence and state model from
+- [x] Close the open data-format decision: plain C constant tables, see
+  `overlay/include/reformon/debate.h`.
+- [x] Implement the argument, evidence and state model from
   `docs/GAME_DESIGN.md`: categories, strength, limited uses, special effects,
   counterarguments, credibility, composure and momentum.
-- Implement evidence records with metadata: author, date, context, source
-  class, reliability class and note, citation.
-- Implement the deterministic exchange resolution, concession and outcome
+- [x] Implement evidence records with metadata: author, date, context, source
+  class, reliability class and note, citation (as engine structs; game data
+  comes with milestone 3).
+- [x] Implement the deterministic exchange resolution, concession and outcome
   detection.
-- Implement the "What did this debate prove?" panel that separates winning an
-  exchange from establishing the truth of a claim.
-- Wire the engine into FireRed: enter a debate from a scripted event, show
+- [~] "What did this debate prove?" panel: data and the result line exist in
+  the engine; the screen is still to be built.
+- [ ] Wire the engine into FireRed: enter a debate from a scripted event, show
   the debate screen, handle input and text, and return to the overworld.
-- Decide and document where debate and evidence progress is stored in the
+- [ ] Decide and document where debate and evidence progress is stored in the
   save data.
-- Automated tests for the state machine where possible (host-side tests or
-  scripted in-game checks; the approach is part of the milestone).
+- [x] Automated tests for the state machine: host-side tests in
+  `tests/host/test_debate.c`, run by `scripts/test-engine.sh` and in CI.
 
 Done when:
 

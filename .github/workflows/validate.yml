@@ -40,6 +40,9 @@ jobs:
       - name: Repository structure
         run: bash scripts/validate-repo.sh
 
+      - name: Debate engine tests (host)
+        run: bash scripts/test-engine.sh
+
       - name: Patch tool tests
         run: python3 -m unittest discover -s tools/tests -v
 

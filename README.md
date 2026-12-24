@@ -102,6 +102,8 @@ Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows i
 
 ## Legal notice
 
-Reformon is a non-commercial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures, The Pokémon Company, or the pret project. Pokémon and Pokémon FireRed are trademarks and copyrights of their respective owners. See [LICENSE](LICENSE) and [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+Reformon is a non-commercial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures, The Pokémon Company, or the pret project. Pokémon and Pokémon FireRed are trademarks and copyrights of their respective owners. Original Reformon work is licensed under the GNU General Public License
+v3.0; see [LICENSE](LICENSE). Third-party projects keep their own terms; see
+[docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 You must supply your own legally obtained base ROM. Do not download ROMs from this project: none are provided.

@@ -85,4 +85,4 @@ repository.
 | Flips | No (optional user tool) | No | GPL-3.0-or-later |
 | GitHub Actions | Runner images only | No | MIT for the actions |
 | Python standard library | No | No | PSF licence |
-| Reformon's own work | n/a | Yes | MIT, see `LICENSE` |
+| Reformon's own work | n/a | Yes | GPL-3.0, see `LICENSE` |

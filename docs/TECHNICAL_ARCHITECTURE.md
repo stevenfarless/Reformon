@@ -1,8 +1,9 @@
 # Reformon — Technical Architecture
 
-Status: the infrastructure described here exists in the repository. The game
-engine does **not** exist yet. Sections marked "planned" describe decisions to
-be implemented in later milestones.
+Status: the infrastructure described here exists in the repository. The
+debate engine core exists and is host-tested (section 6.1). The FireRed hook,
+UI, maps, save data and content do **not** exist yet; sections marked
+"planned" describe decisions to be implemented in later milestones.
 
 ## 1. What upstream actually is
 
@@ -136,35 +137,56 @@ To update upstream (planned process, to be used when an update is wanted):
 Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
 `*.gba` and `baserom*`.
 
-## 6. Planned game engine integration
+## 6. Game engine integration
 
-This section is a plan for milestones 2 and 3. No engine code exists yet.
+### 6.1 Implemented (milestone 2)
 
-- **New code location:** `overlay/src/reformon/` and
-  `overlay/include/reformon/`. C files are picked up automatically by the
-  upstream Makefile.
+- **New code location:** `overlay/include/reformon/` and
+  `overlay/src/reformon/`. C files are picked up automatically by the
+  upstream Makefile, so `overlay/src/reformon/debate.c` is compiled into the
+  ROM without a Makefile edit.
+- **Data format decision:** plain C constant tables of the structs in
+  `overlay/include/reformon/debate.h` (`RfArgument`, `RfCounter`,
+  `RfEvidence`, `RfTruthPanel`, `RfDebateConfig`). No JSON step and no new
+  build dependency; data is reviewed like code.
+- **Debate engine core:** `overlay/src/reformon/debate.c` with the API in
+  `debate.h`. It is deterministic, uses no dynamic memory and has no
+  GBA-only calls: it includes `global.h` on the GBA build and `<stdint.h>`
+  when `REFORMON_HOST_TEST` is defined.
+- **Covered rules:** credibility, composure, momentum, category matchups,
+  limited argument and evidence uses, counter selection (including the
+  half-effect miss), evidence bonus, misuse penalty and reliability
+  challenges, risk-weighted losses, concession, knockout, tiebreak and the
+  truth panel lines. Exact numbers are in `docs/GAME_DESIGN.md` section 6.8.
+- **Host tests:** `tests/host/test_debate.c`, built and run by
+  `scripts/test-engine.sh` (needs `gcc` only, no ROM). `validate.yml` runs it
+  on every pull request.
+- **Truth panel data:** the panel's result, historical record and claim
+  assessment lines are required fields of `RfDebateConfig`; the engine
+  selects the result line by outcome.
+
+### 6.2 Planned (milestones 2 and 3)
+
 - **Entry point:** a FireRed scripted event (map script / `field_specials`
   style hook) launches the debate engine instead of starting a Pokémon
   battle. The existing battle system (`src/battle_main.c`,
   `src/battle_script_commands.c`, `src/battle_controllers.c`,
   `src/battle_ai_script_commands.c` and related files) is the reference for
-  how the game handles a turn-based screen, input, text boxes and a result;
-  the dispute is whether to reuse its command plumbing or write a separate
-  state machine. This is issue 4 in milestone 2.
-- **Debate engine:** a small deterministic state machine with no dynamic
-  memory allocation. Arguments, evidence metadata and dialogue scripts as
-  constant tables (or JSON converted at build time by upstream `jsonproc`).
-  State: credibility, composure and momentum per the design document.
+  turn-based screens, input and text boxes.
+- **UI:** attack and evidence menus, standing bars, exchange log, evidence
+  journal, source panel and the mandatory truth panel. When the opponent
+  speaks, the prototype answers automatically with the best counter.
 - **Overworld:** reuse FireRed map, movement, text and object-event systems;
   new maps are added to the overlay. The first Wittenberg map set is kept
   small (three maps) for milestone 3.
 - **Save data:** debate flags, collected evidence and chapter progress must
-  fit in FireRed's existing save structure. Where to place them is a
-  milestone 2 decision and needs a review of `src/save.c` and the save-block
-  layout.
+  fit in FireRed's existing save structure. Where to place them is still
+  open and needs a review of `src/save.c` and the save-block layout. The
+  engine takes collected evidence as a bitmask in `RfDebateConfig`; the
+  journal is that mask plus the evidence table.
 - **GBA limits to respect:** 16 MiB ROM (0x1000000 bytes), 256 KiB EWRAM,
-  96 KiB VRAM, no standard C library file I/O. All content must be compiled
-  in as tables and graphics.
+  96 KiB VRAM, no standard C library file I/O. All content is compiled in as
+  tables and graphics.
 
 ## 7. Patch generation
 
@@ -243,7 +265,8 @@ Repository variables used:
 
 ## 9. Not implemented yet
 
-- Game engine, data tables, maps, dialogue, graphics and audio.
+- FireRed entry hook, debate UI and screens, maps, dialogue, graphics and
+  audio. (The debate engine core and its host tests exist; see section 6.1.)
 - Music, sprites and fonts for the debate UI.
 - Real-ROM patch verification (needs the private base ROM).
 - The GitHub release itself: no tag exists, because a release is published

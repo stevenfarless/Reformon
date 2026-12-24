@@ -22,6 +22,9 @@ Rules:
 Current contents:
 
 - `include/reformon/version.h`: version string shared by release tooling.
+- `include/reformon/debate.h`, `src/reformon/debate.c`: the debate engine core
+  (milestone 2). It is compiled into the ROM by the upstream Makefile and is
+  also built for the host tests in `tests/host/`.
 
-No game code is in the overlay yet. The first game code arrives with the
-debate engine prototype (milestone 2). See `docs/ROADMAP.md`.
+There are no maps, dialogue, graphics or game data yet. See
+`docs/ROADMAP.md`.

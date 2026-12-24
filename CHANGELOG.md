@@ -23,19 +23,32 @@ tested against a legal base ROM.
 - Patch generation tools: a dependency-free BPS and IPS encoder/applier
   (`tools/patches/`), `tools/make_patch.py`, `tools/apply_patch.py`, and 34
   unit and CLI tests in `tools/tests/test_patches.py`.
-- GitHub Actions: `validate.yml` (structure, ShellCheck, patch tests, upstream
-  pin check on pull requests), `build.yml` (ROM compile verification on pull
-  requests and pushes to `develop`; optional develop patch builds using a
-  private base ROM) and `release.yml` (tag-driven patch build and GitHub
-  release).
+- Debate engine prototype: a deterministic state machine for arguments,
+  counters, evidence and the truth panel in
+  `overlay/include/reformon/debate.h` and `overlay/src/reformon/debate.c`.
+  The data format is fixed as plain C constant tables.
+- Host-side debate engine tests in `tests/host/test_debate.c`, built and run
+  by `scripts/test-engine.sh` (242 checks, needs only gcc).
+- GitHub Actions: `validate.yml` (structure, ShellCheck, debate engine tests,
+  patch tests, upstream pin check on pull requests), `build.yml` (ROM compile
+  verification on pull requests and pushes to `develop`; optional develop
+  patch builds using a private base ROM) and `release.yml` (tag-driven patch
+  build and GitHub release).
 - Release metadata generation: `SHA256SUMS`, `patch-info.json` and
   `RELEASE_NOTES.md` are written next to each patch set.
 - Issue forms, pull request template, labels, milestones and milestone issues.
+
+### Changed
+
+- Project licence set to GNU GPL v3.0 in `LICENSE` (replacing the MIT
+  licence); README, CONTRIBUTING and `docs/THIRD_PARTY.md` updated to match.
 
 ### Verified
 
 - `Validate` passed on `main`: bash syntax, ShellCheck,
   repository structure, 34 patch tests and the upstream pin check.
+- `bash scripts/test-engine.sh` passed locally: the debate engine host tests
+  (242 checks).
 - `Build` → `Compile ROM` passed on `develop` (run 51540075161): pinned upstream
   fetched, overlay applied, agbcc built and the ROM compiled without a base
   ROM. The only artifact was the hash-only `build-report` JSON. The patch job
@@ -43,6 +56,8 @@ tested against a legal base ROM.
 
 ### Not yet verified
 
+- The debate engine has not been compiled into the ROM by CI yet, and the
+  new Validate step has not run in CI yet.
 - No patch has been generated from a real FireRed base ROM yet. Patch tests
   use synthetic data only. The develop patch job and the release workflow have
   not run.
