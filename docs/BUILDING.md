@@ -221,10 +221,16 @@ sha256sum -c SHA256SUMS
 
 ## 9. Apply a patch
 
+Published patches are on the [Releases page](https://github.com/stevenfarless/Reformon/releases/latest)
+(for example `reformon-0.1.0.bps` and `reformon-0.1.0.ips`, with `SHA256SUMS`
+and `patch-info.json`). A development build from `develop` is on the
+`reformon-patch-dev-<sha>` artifact of the latest `Build` run (artifacts expire
+after 30 days), or you can make one yourself with section 8.
+
 With the repository's own helper (needs only Python 3):
 
 ```bash
-python3 tools/apply_patch.py dist/patch/reformon-dev-local.bps baserom.gba reformon.gba
+python3 tools/apply_patch.py reformon-0.1.0.bps baserom.gba reformon.gba
 ```
 
 With [Floating IPS (Flips)](https://github.com/Alcaro/Flips), if your
@@ -232,7 +238,7 @@ distribution packages it (`sudo apt install flips`) or you build it from
 source:
 
 ```bash
-flips --apply dist/patch/reformon-dev-local.bps baserom.gba reformon.gba
+flips --apply reformon-0.1.0.bps baserom.gba reformon.gba
 ```
 
 Then run `reformon.gba` in mGBA:
