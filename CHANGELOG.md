@@ -22,6 +22,49 @@ tested against a legal base ROM.
   patched ROM ran the victory path in mGBA 0.11.0 with screenshots identical
   to the built ROM run.
 
+## [0.1.1] - 2026-12-24
+
+Clarity and presentation update for the first playable chapter.
+
+### Added
+
+- Original boot screen in `overlay/src/reformon/boot.c` (hooked from
+  `InitMainCallbacks` in `overlay/src/main.c`): generated "REFORMON" title,
+  subtitle "A debate on indulgences" and NEW GAME / CONTINUE menu. The
+  FireRed copyright screen, intro, title screen, main menu, Oak speech,
+  controls guide and both naming screens are skipped.
+- `overlay/src/new_game.c`: a new game starts directly as Luther (player
+  name LUTHER, rival name TETZEL) in Wittenberg. The bedroom entry hook
+  remains for older saves.
+- Debate intro pages (setting, how to win, your scores) and an in-debate
+  journal: START opens the collected evidence with excerpt and source pages.
+- Evidence menu labels each record `- supports` or `- no support`, selects
+  the best supporting evidence by default, and shows a confirmation page
+  before citing unsupported evidence.
+- Field START menu offers SAVE and EXIT only; the save screen shows the
+  player name and play time instead of location, badges and Pokedex count
+  (`overlay/src/start_menu.c`).
+
+### Changed
+
+- Debate UI rewritten for legibility: white text with a shadow on a dark
+  navy backdrop, a status header (credibility, composure, exchange counter
+  and turn) on every turn, full-word labels, wrapped text with correct space
+  widths, and fully paginated exchange and truth panel pages.
+- Debate length reduced from 10 to 7 exchanges.
+- Manual concession removed from the debate menu: the player yields
+  automatically when no argument uses remain.
+- Default evidence choice is supporting evidence, so a normal playthrough
+  can win; careless play (risky arguments and unsupported evidence) loses.
+- Host tests updated: Wittenberg checks are now 147; the careless-play test
+  picks the riskiest available argument first and cites unsupported
+  evidence.
+
+### Fixed
+
+- Text pages could run past their buffer end and show garbled text, and
+  wrapped lines could overflow the window.
+
 ## [0.1.0] - 2026-12-24
 
 First development preview. Infrastructure, patch tools, the debate engine and

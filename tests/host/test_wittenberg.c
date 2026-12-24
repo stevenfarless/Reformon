@@ -164,7 +164,8 @@ static void TestCarefulPlayWins(void)
     CHECK(strcmp(rf_debate_result_line(&d), c->truth->victory_line) == 0);
 }
 
-/* Careless play: weak arguments and evidence that does not support them. */
+/* Careless play: takes the riskiest available argument first and cites
+ * evidence that does not support it. */
 static void TestCarelessPlayLoses(void)
 {
     RfDebate d;
@@ -180,7 +181,7 @@ static void TestCarelessPlayLoses(void)
             int e;
             s8 ev = -1;
 
-            for (a = 0; a < c->player_arg_count; a++) {
+            for (a = c->player_arg_count - 1; a >= 0; a--) {
                 if (d.side[RF_SIDE_PLAYER].arg_uses[a] > 0) {
                     best = a;
                     break;

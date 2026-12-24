@@ -15,8 +15,13 @@
 @   VAR_RESULT                           debate result, 1 = victory, 2 = defeat
 
 PalletTown_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Reformon_Wittenberg_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, Reformon_Wittenberg_OnFrame
 	.byte 0
+
+Reformon_Wittenberg_OnTransition::
+	setrespawn HEAL_LOCATION_PALLET_TOWN
+	end
 
 Reformon_Wittenberg_OnFrame::
 	map_script_2 VAR_MAP_SCENE_PALLET_TOWN_SIGN_LADY, 0, Reformon_Wittenberg_EventScript_Opening
