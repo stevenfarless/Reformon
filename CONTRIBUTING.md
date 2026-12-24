@@ -145,6 +145,6 @@ the roadmap first.
 ## Licence
 
 By contributing, you agree that your original contributions are licensed under
-the MIT licence in [LICENSE](LICENSE). You keep the copyright to your work.
-You confirm that you did not copy copyrighted material that the project cannot
-distribute.
+the GNU General Public License v3.0 in [LICENSE](LICENSE). You keep the
+copyright to your work. You confirm that you did not copy copyrighted
+material that the project cannot distribute.

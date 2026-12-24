@@ -38,6 +38,11 @@ tested against a legal base ROM.
   `RELEASE_NOTES.md` are written next to each patch set.
 - Issue forms, pull request template, labels, milestones and milestone issues.
 
+### Changed
+
+- Project licence set to GNU GPL v3.0 in `LICENSE` (replacing the MIT
+  licence); README, CONTRIBUTING and `docs/THIRD_PARTY.md` updated to match.
+
 ### Verified
 
 - `Validate` passed on `main`: bash syntax, ShellCheck,
