@@ -1,0 +1,63 @@
+name: Feature or content request
+description: A new feature, mechanic, chapter, argument, evidence record or documentation change.
+title: "[Enhancement]: "
+labels: ["Enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reformon is a satirical but historically serious RPG. Content proposals must
+        state their historical basis and must not present fictional dialogue as
+        documented history. See `docs/HISTORICAL_SOURCES.md` and
+        `docs/THEOLOGICAL_REVIEW.md`.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What should be added or changed, and why does it fit the game?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - Game mechanics
+        - Debate engine
+        - Historical research
+        - Theological research
+        - Graphics
+        - Audio
+        - Dialogue
+        - Maps
+        - Infrastructure
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: historical
+    attributes:
+      label: Historical or theological basis
+      description: |
+        For content: which event, text or argument is this based on? Give at least
+        one source (author, work, date, section). Write "not applicable" for pure tooling.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed design or acceptance criteria
+      description: A short description of the expected result, or a checklist of what "done" means.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I checked the roadmap in `docs/ROADMAP.md` and existing issues.
+          required: true
+        - label: I did not attach a ROM or other copyrighted game data.
+          required: true

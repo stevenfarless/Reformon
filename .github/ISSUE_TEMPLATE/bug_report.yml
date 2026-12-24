@@ -1,0 +1,71 @@
+name: Bug report
+description: A defect in the game, the debate engine, the build or the automation.
+title: "[Bug]: "
+labels: ["Bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach a ROM, a BIOS, a save file or other copyrighted game data.
+        Hashes, log lines, screenshots of our own changes and steps are enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Describe the actual behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Game mechanics
+        - Debate engine
+        - Maps
+        - Dialogue
+        - Graphics
+        - Audio
+        - Build and CI
+        - Patch tools
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Release version, or the commit hash of the branch you tested.
+      placeholder: v0.1.0, or a 7-character commit hash
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Linux distribution, emulator and version (if the bug is in game), or tool versions (if the bug is in the build).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing issues and did not find the same bug.
+          required: true
+        - label: I did not attach a ROM or other copyrighted game data.
+          required: true
