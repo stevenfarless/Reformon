@@ -16,13 +16,14 @@ What exists today:
 - Repository documentation, game design, historical and theological review rules, and a roadmap.
 - Scripts that fetch the pinned upstream decompilation, apply our overlay and build the ROM on Linux.
 - GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
+- A working private base ROM pipeline: the `develop` patch job fetches the base ROM from a private repository, checks its SHA-1, builds the ROM and uploads only patch files, checksums and metadata.
 - Dependency-free Python tools that create and apply BPS and IPS patches, with tests.
 - The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 242 host-side checks. It compiles into the ROM; no game screen calls it yet.
 
 What does **not** exist yet:
 
 - The FireRed entry hook, debate screens, maps, dialogue, graphics and audio. No playable content exists yet.
-- A released download. No release tag exists, because no patch has been produced and tested against a real base ROM yet.
+- A released download. No release tag exists yet. A development patch has been generated from a real FireRed revision 0 base ROM and applied back to it successfully (see [CHANGELOG.md](CHANGELOG.md)), but no versioned release has been made.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine status.
 
