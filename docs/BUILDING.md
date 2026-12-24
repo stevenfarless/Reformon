@@ -360,11 +360,14 @@ At the time this document was written:
 
 - The patch tools and their 34 tests passed locally with synthetic data.
 - ShellCheck and `bash -n` passed on all scripts locally.
-- The ROM compile job has not been observed yet by the author of this setup.
-  Its first result is recorded in the milestone 1 issue.
+- `Validate` passed on `main`.
+- `Build` → `Compile ROM` passed on `develop` (run 51540075161): the pinned
+  upstream was fetched, the overlay applied, agbcc built and the ROM compiled
+  without a base ROM. Only the hash-only build report artifact was uploaded.
 - No patch has been generated from a real FireRed ROM. Patch generation with
   real ROMs, the develop patch job and the release workflow are **not
   verified** until a private base ROM is supplied and a test run succeeds.
+- The compiled ROM has not been run in an emulator yet.
 
 Update this section and the milestone 1 issue when those steps are done.
 

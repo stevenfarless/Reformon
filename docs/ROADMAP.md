@@ -34,8 +34,8 @@ Scope:
 
 Done when:
 
-- The first CI compile job has run and its result (pass or fail) is recorded
-  in the milestone issue.
+- The first CI compile job has run on `develop` and passed (run 51540075161).
+  The result is recorded in the milestone 1 issue.
 - A developer can follow `docs/BUILDING.md` on Linux from a clean clone and
   run the compiled ROM in mGBA.
 - With the private base ROM, one test patch (BPS, and IPS if compatible) has

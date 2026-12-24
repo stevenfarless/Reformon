@@ -34,16 +34,19 @@ tested against a legal base ROM.
 
 ### Verified
 
-- `Validate` passed on `main` (commit a169e85): bash syntax, ShellCheck,
+- `Validate` passed on `main`: bash syntax, ShellCheck,
   repository structure, 34 patch tests and the upstream pin check.
+- `Build` → `Compile ROM` passed on `develop` (run 51540075161): pinned upstream
+  fetched, overlay applied, agbcc built and the ROM compiled without a base
+  ROM. The only artifact was the hash-only `build-report` JSON. The patch job
+  was skipped because private ROM storage is not configured yet.
 
 ### Not yet verified
 
-- The ROM compile job has been started on `develop`; its result is recorded in
-  the milestone 1 issue. Do not treat the build as verified until that issue
-  notes a passing run.
 - No patch has been generated from a real FireRed base ROM yet. Patch tests
-  use synthetic data only.
+  use synthetic data only. The develop patch job and the release workflow have
+  not run.
+- The compiled ROM has not been played or tested in an emulator yet.
 
 ## [0.1.0] - not released yet
 
