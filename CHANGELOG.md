@@ -58,12 +58,21 @@ tested against a legal base ROM.
   fetched, overlay applied, agbcc built and the ROM compiled without a base
   ROM. The only artifact is the hash-only `build-report` JSON. The patch job
   was skipped because private ROM storage is not configured yet.
+- `Build` → `Compile ROM` passed on pull request #45 (run 51552222767).
+- `Build` → `Generate patches (private base ROM)` passed on `develop`
+  (run 51553041196, commit `7149ac52`): the legally supplied FireRed revision 0
+  base ROM was fetched from the private assets repository, its SHA-1 matched
+  the pinned value, agbcc and the ROM built, and the artifact
+  `reformon-patch-dev-7149ac52…` (6,727 bytes) contained only
+  `reformon-dev-7149ac5.bps`, `reformon-dev-7149ac5.ips`, `SHA256SUMS`,
+  `patch-info.json` and `RELEASE_NOTES.md`.
+- Patch round trip against the real base ROM: `sha256sum -c SHA256SUMS`
+  passed for both patches, and applying either the BPS or the IPS patch gave
+  SHA-256 `2cd53305…`, identical to the ROM compiled from the same commit.
 
 ### Not yet verified
 
-- No patch has been generated from a real FireRed base ROM yet. Patch tests
-  use synthetic data only. The develop patch job and the release workflow have
-  not run.
+- The tag-driven `Release` workflow has not run yet.
 - The compiled ROM has not been played or tested in an emulator yet.
 
 ## [0.1.0] - not released yet

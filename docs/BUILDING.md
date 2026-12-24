@@ -362,14 +362,19 @@ At the time this document was written:
 
 - The patch tools and their 34 tests passed locally with synthetic data.
 - ShellCheck and `bash -n` passed on all scripts locally.
-- `Validate` passed on `main`.
-- `Build` → `Compile ROM` passed on `develop` (run 51540075161): the pinned
-  upstream was fetched, the overlay applied, agbcc built and the ROM compiled
-  without a base ROM. Only the hash-only build report artifact was uploaded.
-- No patch has been generated from a real FireRed ROM. Patch generation with
-  real ROMs, the develop patch job and the release workflow are **not
-  verified** until a private base ROM is supplied and a test run succeeds.
-- The compiled ROM has not been run in an emulator yet.
+- `Validate` passed on `main` and on pull request #45 (run 51552222843).
+- `Build` → `Compile ROM` passed on pull request #45 (run 51552222767).
+- `Build` → `Generate patches (private base ROM)` passed on `develop`
+  (run 51553041196, commit `7149ac52`): the base ROM was fetched from the
+  private assets repository, its SHA-1 matched the pinned value, agbcc and the
+  ROM built, and the artifact `reformon-patch-dev-7149ac52…` (6,727 bytes)
+  held only the BPS and IPS patches, `SHA256SUMS`, `patch-info.json` and
+  `RELEASE_NOTES.md`.
+- With the real base ROM, `sha256sum -c SHA256SUMS` passed for both patches
+  and applying either patch gave SHA-256 `2cd53305…`, the same as the ROM
+  compiled from that commit.
+- The tag-driven **Release** workflow has **not** run yet.
+- The compiled ROM has **not** been run in an emulator yet.
 
 Update this section and the milestone 1 issue when those steps are done.
 
