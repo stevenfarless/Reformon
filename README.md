@@ -26,9 +26,32 @@ What does **not** exist yet:
 
 - Dedicated Wittenberg maps and tiles (the chapter map is the Pallet Town exterior as a placeholder), custom character sprites, music and sound, and the remaining chapters and screens.
 - Save data for debate and evidence progress: the chapter reuses Pallet Town map variables for the session; saving and reloading the chapter has not been tested.
-- A released download. No release tag exists yet. Development patches have been generated from a real FireRed revision 0 base ROM and applied back to it successfully, but no versioned release has been made.
+- A stable release with dedicated maps, graphics, audio and save data. The current download, v0.1.0, is a development preview published as patches only (see "Play it" above).
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine and UI status.
+
+## Play it: download the patch
+
+Reformon is distributed as a **patch only**. You need your own clean copy of **Pokémon FireRed, revision 0 (English)** (`pokefirered.gba`, 16,777,216 bytes, SHA-1 `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`). No ROM is provided or uploaded.
+
+1. Download the latest patch from the [Releases page](https://github.com/stevenfarless/Reformon/releases/latest):
+   - [reformon-0.1.0.bps](https://github.com/stevenfarless/Reformon/releases/latest/download/reformon-0.1.0.bps) (recommended: checks the base ROM and stops if it is wrong)
+   - [reformon-0.1.0.ips](https://github.com/stevenfarless/Reformon/releases/latest/download/reformon-0.1.0.ips) (for tools that only take IPS)
+   - `SHA256SUMS`, `patch-info.json` and `RELEASE_NOTES.md` are on the same release.
+2. Apply the patch to your base ROM. Your base ROM is not changed.
+   - With the repo tool (needs Python 3 only):
+     ```bash
+     python3 tools/apply_patch.py reformon-0.1.0.bps pokefirered.gba reformon.gba
+     ```
+   - Or with [Flips](https://github.com/Alcaro/Flips):
+     ```bash
+     flips --apply reformon-0.1.0.bps pokefirered.gba reformon.gba
+     ```
+3. Open `reformon.gba` in [mGBA](https://mgba.io/) and start a new game. After the FireRed intro you warp to Wittenberg, talk to the apprentice and to Tetzel, and play the first debate.
+
+**Current content (v0.1.0, development preview):** one Wittenberg chapter on a placeholder map (Pallet Town exterior), opening dialogue, three evidence records, one debate against Tetzel with victory and defeat paths, the truth panel, and a return to the overworld. Most graphics and audio are still FireRed placeholders. Saving and reloading the chapter is not tested yet.
+
+See [CHANGELOG.md](CHANGELOG.md) for the full list and [docs/BUILDING.md](docs/BUILDING.md) section 9 for more patch options, including building the patch yourself.
 
 ## Quick start for Linux
 
@@ -75,7 +98,7 @@ This keeps our changes small and reviewable, makes upstream updates a one-line c
 
 ## Releases and the base ROM
 
-Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows it). A patch changes a clean, legally obtained Pokémon FireRed ROM into the Reformon ROM.
+Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows it). A patch changes a clean, legally obtained Pokémon FireRed ROM into the Reformon ROM. The current release is [v0.1.0](https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0); download links and steps are in "Play it" above.
 
 - The base ROM is not in this repository and is never uploaded to a release or CI artifact.
 - The base ROM must be **Pokémon FireRed, revision 0 (English)**, file `pokefirered.gba`, 16,777,216 bytes, SHA-1 `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`.

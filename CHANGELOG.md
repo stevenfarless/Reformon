@@ -8,6 +8,13 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
+_(Nothing yet.)_
+
+## [0.1.0] - 2026-12-24
+
+First development preview. Infrastructure, patch tools, the debate engine and
+the first playable Wittenberg chapter, published as patches only.
+
 ### Added
 
 - Project repository and documentation set: README, contributing guide,
@@ -118,8 +125,5 @@ tested against a legal base ROM.
   object sprites as placeholders; dedicated Wittenberg maps, graphics, music
   and sound are not made yet.
 
-## [0.1.0] - not released yet
-
-Milestone 1 ("Development environment and original FireRed build") and
-milestone 2 ("Debate engine prototype") must be complete before the first
-versioned pre-release. No tag exists yet.
+[Unreleased]: https://github.com/stevenfarless/Reformon/compare/v0.1.0...develop
+[0.1.0]: https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0
