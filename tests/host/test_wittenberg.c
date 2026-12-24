@@ -1,0 +1,238 @@
+/*
+ * Host-side tests for the Wittenberg chapter debate data.
+ * Checks the content rules (counts, metadata, citations) and that both a
+ * victory line and a defeat line are reachable with the real data.
+ * Build and run: bash scripts/test-engine.sh
+ */
+
+#include <stdio.h>
+#include <string.h>
+#include "reformon/debate.h"
+#include "reformon/wittenberg.h"
+
+static int g_checks = 0;
+static int g_failures = 0;
+
+static void CheckImpl(int ok, const char *expr, int line)
+{
+    g_checks++;
+    if (!ok) {
+        g_failures++;
+        printf("FAIL line %d: %s\n", line, expr);
+    }
+}
+
+#define CHECK(cond) CheckImpl((cond) ? 1 : 0, #cond, __LINE__)
+
+static int NonEmpty(const char *s)
+{
+    return s != NULL && s[0] != '\0';
+}
+
+static void TestShape(void)
+{
+    const RfDebateConfig *c = &gReformonWittenbergDebate;
+    int i;
+
+    CHECK(c->player_arg_count == 3);
+    CHECK(c->opp_arg_count >= 2);
+    CHECK(c->counter_count >= 2);
+    CHECK(c->evidence_count == 3);
+    CHECK(c->max_exchanges >= 6 && c->max_exchanges <= RF_MAX_EXCHANGES);
+    CHECK(c->truth != NULL);
+    CHECK(c->player_def.credibility > 0 && c->player_def.composure > 0);
+    CHECK(c->opp_def.credibility > 0 && c->opp_def.composure > 0);
+
+    for (i = 0; i < c->player_arg_count; i++) {
+        const RfArgument *a = &c->player_args[i];
+        CHECK(NonEmpty(a->id));
+        CHECK(NonEmpty(a->text));
+        CHECK(a->category < RF_CAT_COUNT);
+        CHECK(a->strength >= 1 && a->strength <= 5);
+        CHECK(a->uses >= 1 && a->uses <= 3);
+        CHECK(a->risk <= RF_RISK_HIGH);
+        CHECK(a->source_type == RF_SRC_DOC);
+    }
+    for (i = 0; i < c->opp_arg_count; i++) {
+        const RfArgument *a = &c->opp_args[i];
+        CHECK(NonEmpty(a->id));
+        CHECK(NonEmpty(a->text));
+        CHECK(a->category < RF_CAT_COUNT);
+        CHECK(a->strength >= 1 && a->strength <= 5);
+        CHECK(a->uses >= 1 && a->uses <= 3);
+        CHECK(a->source_type != RF_SRC_LEGEND);
+    }
+    for (i = 0; i < c->counter_count; i++) {
+        const RfCounter *k = &c->counters[i];
+        CHECK(NonEmpty(k->id));
+        CHECK(NonEmpty(k->text));
+        CHECK(k->category < RF_CAT_COUNT);
+        CHECK(k->strength >= 1 && k->strength <= 5);
+        CHECK(k->answers_categories != 0 || k->answers_tags != 0);
+    }
+    for (i = 0; i < c->evidence_count; i++) {
+        const RfEvidence *e = &c->evidence[i];
+        CHECK(NonEmpty(e->id));
+        CHECK(NonEmpty(e->title));
+        CHECK(NonEmpty(e->author));
+        CHECK(NonEmpty(e->date));
+        CHECK(NonEmpty(e->context));
+        CHECK(NonEmpty(e->reliability_note));
+        CHECK(NonEmpty(e->citation));
+        CHECK(NonEmpty(e->game_text));
+        CHECK(NonEmpty(e->availability));
+        CHECK(e->citation[0] == '(');
+        CHECK(e->source_class == RF_SRC_CLASS_PRIMARY);
+        CHECK(e->reliability <= RF_RELIABILITY_CONTESTED);
+        CHECK(e->supports_mask != 0);
+        CHECK(e->strength >= 1 && e->strength <= 5);
+        CHECK(e->uses >= 1 && e->uses <= 3);
+    }
+    /* The three records of GAME_DESIGN section 8 are present and collected. */
+    CHECK(strcmp(c->evidence[RF_EV_95_THESES].id, "ev_95_theses_1517") == 0);
+    CHECK(strcmp(c->evidence[RF_EV_ALBRECHT_INSTRUCTION].id, "ev_albrecht_instructio_1517") == 0);
+    CHECK(strcmp(c->evidence[RF_EV_MATTHEW_4_17].id, "ev_matthew_4_17") == 0);
+    CHECK((c->collected_evidence & (1u << RF_EV_95_THESES)) != 0);
+    CHECK((c->collected_evidence & (1u << RF_EV_ALBRECHT_INSTRUCTION)) != 0);
+    CHECK((c->collected_evidence & (1u << RF_EV_MATTHEW_4_17)) != 0);
+
+    CHECK(NonEmpty(c->truth->victory_line));
+    CHECK(NonEmpty(c->truth->defeat_line));
+    CHECK(NonEmpty(c->truth->historical_record));
+    CHECK(NonEmpty(c->truth->claim_assessment));
+}
+
+/* Evidence index with the highest strength that supports `category`, or -1. */
+static s8 BestEvidence(const RfDebate *d, u8 category)
+{
+    const RfDebateConfig *c = d->config;
+    s8 best = -1;
+    int i;
+
+    for (i = 0; i < c->evidence_count; i++) {
+        if (d->side[RF_SIDE_PLAYER].ev_uses[i] == 0)
+            continue;
+        if ((c->evidence[i].supports_mask & RF_CAT_BIT(category)) == 0)
+            continue;
+        if (best < 0 || c->evidence[i].strength > c->evidence[best].strength)
+            best = (s8)i;
+    }
+    return best;
+}
+
+/* Careful play: strongest argument backed by evidence that supports it. */
+static void TestCarefulPlayWins(void)
+{
+    RfDebate d;
+    const RfDebateConfig *c = &gReformonWittenbergDebate;
+    int guard = 0;
+
+    rf_debate_init(&d, c);
+    while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
+        if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+            int a;
+            int best = -1;
+            int bestScore = -1;
+            s8 ev;
+
+            for (a = 0; a < c->player_arg_count; a++) {
+                int score;
+                s8 e;
+
+                if (d.side[RF_SIDE_PLAYER].arg_uses[a] == 0)
+                    continue;
+                e = BestEvidence(&d, c->player_args[a].category);
+                score = c->player_args[a].strength + (e >= 0 ? c->evidence[e].strength : 0);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = a;
+                }
+            }
+            if (best < 0) {
+                CHECK(rf_debate_player_concede(&d) == 1);
+            } else {
+                ev = BestEvidence(&d, c->player_args[best].category);
+                CHECK(rf_debate_player_act(&d, (u8)best, ev) == 1);
+            }
+        } else {
+            CHECK(rf_debate_opponent_act(&d) == 1);
+        }
+    }
+    CHECK(d.outcome == RF_OUTCOME_VICTORY);
+    CHECK(d.exchange <= c->max_exchanges);
+    CHECK(NonEmpty(rf_debate_result_line(&d)));
+    CHECK(strcmp(rf_debate_result_line(&d), c->truth->victory_line) == 0);
+}
+
+/* Careless play: weak arguments and evidence that does not support them. */
+static void TestCarelessPlayLoses(void)
+{
+    RfDebate d;
+    const RfDebateConfig *c = &gReformonWittenbergDebate;
+    int guard = 0;
+    int misused = 0;
+
+    rf_debate_init(&d, c);
+    while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
+        if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+            int a;
+            int best = -1;
+            int e;
+            s8 ev = -1;
+
+            for (a = 0; a < c->player_arg_count; a++) {
+                if (d.side[RF_SIDE_PLAYER].arg_uses[a] > 0) {
+                    best = a;
+                    break;
+                }
+            }
+            if (best < 0) {
+                CHECK(rf_debate_player_concede(&d) == 1);
+            } else {
+                for (e = 0; e < c->evidence_count; e++) {
+                    if (d.side[RF_SIDE_PLAYER].ev_uses[e] > 0
+                        && (c->evidence[e].supports_mask & RF_CAT_BIT(c->player_args[best].category)) == 0) {
+                        ev = (s8)e;
+                        break;
+                    }
+                }
+                CHECK(rf_debate_player_act(&d, (u8)best, ev) == 1);
+                if (d.last.evidence_misused)
+                    misused = 1;
+            }
+        } else {
+            CHECK(rf_debate_opponent_act(&d) == 1);
+        }
+    }
+    CHECK(d.outcome == RF_OUTCOME_DEFEAT);
+    CHECK(misused == 1);
+    CHECK(NonEmpty(rf_debate_result_line(&d)));
+    CHECK(strcmp(rf_debate_result_line(&d), c->truth->defeat_line) == 0);
+}
+
+/* Uncollected evidence cannot be cited. */
+static void TestCollectedMask(void)
+{
+    RfDebateConfig cfg = gReformonWittenbergDebate;
+    RfDebate d;
+
+    cfg.collected_evidence = (1u << RF_EV_95_THESES) | (1u << RF_EV_MATTHEW_4_17);
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_evidence_left(&d, RF_EV_95_THESES) == cfg.evidence[RF_EV_95_THESES].uses);
+    CHECK(rf_debate_evidence_left(&d, RF_EV_MATTHEW_4_17) == cfg.evidence[RF_EV_MATTHEW_4_17].uses);
+    CHECK(rf_debate_evidence_left(&d, RF_EV_ALBRECHT_INSTRUCTION) == 0);
+}
+
+int main(void)
+{
+    TestShape();
+    TestCarefulPlayWins();
+    TestCarelessPlayLoses();
+    TestCollectedMask();
+
+    if (g_failures == 0)
+        printf("test_wittenberg: %d checks passed\n", g_checks);
+    else
+        printf("test_wittenberg: %d of %d checks FAILED\n", g_failures, g_checks);
+    return g_failures == 0 ? 0 : 1;
+}

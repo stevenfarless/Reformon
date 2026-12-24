@@ -9,7 +9,7 @@ Reformon is a humorous, historically grounded role-playing game about Martin Lut
 
 ## Project status
 
-**This repository currently contains the project infrastructure and the debate engine core. The game has no playable content yet.**
+**The first playable chapter runs in an emulator from a patched base ROM: a new game warps from the FireRed bedroom to Wittenberg, plays the opening dialogue and one full debate against Tetzel, shows the truth panel, and returns to the overworld. Most of the game is still placeholders.**
 
 What exists today:
 
@@ -18,14 +18,17 @@ What exists today:
 - GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
 - A working private base ROM pipeline: the `develop` patch job fetches the base ROM from a private repository, checks its SHA-1, builds the ROM and uploads only patch files, checksums and metadata.
 - Dependency-free Python tools that create and apply BPS and IPS patches, with tests.
-- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 242 host-side checks. It compiles into the ROM; no game screen calls it yet.
+- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 242 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 153 checks.
+- The first playable (milestone 3, in progress): a FireRed entry hook, the chapter map, labelled opening dialogue, three NPCs, the debate screens (title, argument menu, evidence menu, concession, exchange pages, evidence journal, truth panel) and a return to the overworld after victory or defeat.
+- Verified in mGBA 0.11.0: both the locally built ROM and the BPS/IPS patches applied to the base ROM boot, start a new game, warp to Wittenberg, finish a debate on the victory path and on the defeat path, show the truth panel and return to the overworld. See [CHANGELOG.md](CHANGELOG.md) and [docs/BUILDING.md](docs/BUILDING.md) section 13.
 
 What does **not** exist yet:
 
-- The FireRed entry hook, debate screens, maps, dialogue, graphics and audio. No playable content exists yet.
-- A released download. No release tag exists yet. A development patch has been generated from a real FireRed revision 0 base ROM and applied back to it successfully (see [CHANGELOG.md](CHANGELOG.md)), but no versioned release has been made.
+- Dedicated Wittenberg maps and tiles (the chapter map is the Pallet Town exterior as a placeholder), custom character sprites, music and sound, and the remaining chapters and screens.
+- Save data for debate and evidence progress: the chapter reuses Pallet Town map variables for the session; saving and reloading the chapter has not been tested.
+- A released download. No release tag exists yet. Development patches have been generated from a real FireRed revision 0 base ROM and applied back to it successfully, but no versioned release has been made.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine status.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine and UI status.
 
 ## Quick start for Linux
 

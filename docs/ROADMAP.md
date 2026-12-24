@@ -9,9 +9,9 @@ link to the issues once they are created in the repository.
 | Milestone | Title | Status |
 | --- | --- | --- |
 | 0 | Repository and automation setup | Done (this setup) |
-| 1 | Development environment and original FireRed build | Open |
-| 2 | Debate engine prototype | Open |
-| 3 | First playable Wittenberg chapter | Open |
+| 1 | Development environment and original FireRed build | Open (build, patch and emulator run recorded; milestone issue not updated yet) |
+| 2 | Debate engine prototype | In progress (engine, UI, entry hook and truth panel done; save data decision open) |
+| 3 | First playable Wittenberg chapter | In progress (runs end to end in mGBA; placeholder map/graphics, theological review open) |
 | 4 | Historical campaign implementation | Open |
 | 5 | Graphics, audio, balancing, testing and release | Open |
 
@@ -62,10 +62,12 @@ Scope (checked items are done on `develop`):
   comes with milestone 3).
 - [x] Implement the deterministic exchange resolution, concession and outcome
   detection.
-- [~] "What did this debate prove?" panel: data and the result line exist in
-  the engine; the screen is still to be built.
-- [ ] Wire the engine into FireRed: enter a debate from a scripted event, show
-  the debate screen, handle input and text, and return to the overworld.
+- [x] "What did this debate prove?" panel: four pages, shown after victory or
+  defeat; the result line is selected by the outcome.
+- [x] Wire the engine into FireRed: the Tetzel map script calls the debate
+  UI through `callnative`, the UI handles argument, evidence and concession
+  input, and returns to the overworld through
+  `CB2_ReturnToFieldContinueScript` so the script resumes.
 - [ ] Decide and document where debate and evidence progress is stored in the
   save data.
 - [x] Automated tests for the state machine: host-side tests in
@@ -74,7 +76,8 @@ Scope (checked items are done on `develop`):
 Done when:
 
 - A debate can be started from a test map in an emulator, won and lost, and
-  the player returns to the map.
+  the player returns to the map. (Seen on the Wittenberg chapter map in
+  mGBA 0.11.0: victory and defeat paths, truth panel, return to the map.)
 - The state machine logic is covered by automated tests that run in CI.
 - Data schema and engine behaviour are documented in `docs/`.
 
@@ -93,6 +96,13 @@ Required content (from the project brief):
 - Three collectible evidence records with full source metadata.
 - Victory and defeat outcomes, each followed by the truth panel.
 - Return to the overworld after either outcome.
+
+Progress: the full loop (entry warp, opening dialogue, apprentice evidence,
+Tetzel encounter, debate, victory and defeat, truth panel, return to the
+overworld) has been played in mGBA 0.11.0 on the built ROM and on the
+BPS/IPS patches applied to the base ROM. Still open: dedicated Wittenberg
+maps and graphics, the theological review entry for the shipped text, save
+data, and updating the milestone issue.
 
 Done when:
 

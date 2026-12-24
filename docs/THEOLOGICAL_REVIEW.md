@@ -2,8 +2,9 @@
 
 Reformon is a comedy, but it is a comedy about real theological arguments.
 This document defines how the project keeps that treatment accurate and fair.
-No content has passed review yet, because no game content exists yet. The
-sign-off table in section 7 is for the first reviews.
+The first playable chapter text (opening dialogue, debate arguments, evidence
+records, truth panel) has had an author self-check only; an independent
+reviewer sign-off is still pending (section 7).
 
 ## 1. Purpose
 
@@ -156,7 +157,7 @@ Add one row per reviewed piece of content. Do not delete rows.
 
 | ID | Content (chapter / record / scene) | Reviewer | Date | Result | Notes |
 | --- | --- | --- | --- | --- | --- |
-| _(none yet)_ | | | | | |
+| W17-1 | Wittenberg 1517: opening dialogue, apprentice and Tetzel scenes, three evidence records (WA-95, KOHLER-INSTR, Matt 4:17), debate arguments and counters, truth panel | Author self-check (maintainer as author) | 2026-12-24 | Self-check done; independent sign-off pending | Every `DOC`/`REPORTED` line is labelled and cited; the border-town meeting and Tetzel's closing lines are marked `FICT`; the truth panel says a debate does not establish a claim. Needs a second reviewer per section 6. |
 
 ## 8. What review does not decide
 

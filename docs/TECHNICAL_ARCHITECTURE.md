@@ -1,9 +1,12 @@
 # Reformon — Technical Architecture
 
 Status: the infrastructure described here exists in the repository. The
-debate engine core exists and is host-tested (section 6.1). The FireRed hook,
-UI, maps, save data and content do **not** exist yet; sections marked
-"planned" describe decisions to be implemented in later milestones.
+debate engine core is host-tested (section 6.1). The first playable chapter
+exists and runs in mGBA: FireRed entry hook, chapter map on the Pallet Town
+exterior, opening dialogue, debate UI, truth panel and return to the
+overworld (section 6.3). Custom maps and graphics, save data, audio, further
+chapters and screens do **not** exist yet; sections marked "planned" describe
+decisions to be implemented in later milestones.
 
 ## 1. What upstream actually is
 
@@ -165,6 +168,40 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   assessment lines are required fields of `RfDebateConfig`; the engine
   selects the result line by outcome.
 
+### 6.3 Implemented in the first playable (milestone 3)
+
+- **Entry hook:** `overlay/data/maps/PalletTown_PlayersHouse_2F/scripts.inc`.
+  The map script `ON_TRANSITION` sets the respawn to Pallet Town; `ON_FRAME`
+  checks `VAR_MAP_SCENE_PALLET_TOWN_PLAYERS_HOUSE_2F == 0`, sets it to 1,
+  locks controls and warps to `MAP_PALLET_TOWN` at (11, 12). The upstream
+  sign, NES and PC script labels are kept as stubs because other upstream
+  files reference them.
+- **Chapter map:** `overlay/data/maps/PalletTown/{map.json,scripts.inc,text.inc}`
+  overrides the Pallet Town exterior as Wittenberg, 1517. It reuses the map
+  id, layout, map section and music as placeholders and hides the map name.
+  Objects: Tetzel, an apprentice and the townswoman. All dialogue is
+  pre-wrapped in `text.inc` because the FireRed message box scrolls slowly
+  for long pages. Source labels (`DOC`, `REPORTED`, `FICT`) open each quoted
+  line; the border-town meeting is marked `FICT`.
+- **State:** Pallet Town map variables (see `overlay/README.md`) and
+  `VAR_RESULT`. The evidence bit mask is built up by the apprentice script
+  and passed to the engine as `RfDebateConfig.collected_evidence`.
+- **Debate UI:** `overlay/src/reformon/debate_ui.c`, one text window on BG0
+  over a solid backdrop on BG1, `FONT_NORMAL`, word-wrapped by the UI itself.
+  States: init, title, argument menu, evidence menu, concession prompt,
+  exchange pages, evidence journal, truth panel, exit. The opponent's turns
+  still use the engine's automatic counter selection.
+- **Exit:** the UI fades out, writes `gSpecialVar_Result`
+  (`RF_SCRIPT_RESULT_VICTORY` = 1, `RF_SCRIPT_RESULT_DEFEAT` = 2), frees its
+  heap state and calls `CB2_ReturnToFieldContinueScript`. That field callback
+  fades the overworld in and calls `ScriptContext_Enable()`, so the Tetzel
+  script continues after `waitstate` and shows the victory or defeat line.
+  (`CB2_ReturnToFieldFromDiploma` was tried first but never re-enables the
+  script, so the victory and defeat lines were skipped.)
+- **Memory:** the UI state and the backdrop tilemap are allocated with
+  `AllocZeroed` and freed on exit, because the upstream linker script places
+  only `src/*.o(ewram_data)` in EWRAM, not `src/reformon/*.o(ewram_data)`.
+
 ### 6.2 Planned (milestones 2 and 3)
 
 - **Entry point:** a FireRed scripted event (map script / `field_specials`
@@ -232,9 +269,11 @@ round trip fails the run. The base ROM is not copied to the output directory.
 - BPS and IPS round trips, corruption handling, compatibility limits,
   `make_patch.py` and `apply_patch.py` are tested with synthetic data
   (`tools/tests/test_patches.py`, 34 tests).
-- No patch has yet been produced from a real FireRed ROM. The first real
-  patch test is part of milestone 1 and must be recorded in its issue. Do not
-  describe patches as working with a retail ROM until that is done.
+- With the real base ROM (FireRed rev 0, SHA-1 checked by the scripts),
+  patches generated from the first playable build were applied back with
+  `tools/apply_patch.py`; both the BPS and the IPS output matched the built
+  ROM's SHA-256, and both patched ROMs ran the same in mGBA as the built ROM.
+  See `CHANGELOG.md` for the recorded runs.
 
 ## 8. CI/CD design
 
@@ -265,9 +304,12 @@ Repository variables used:
 
 ## 9. Not implemented yet
 
-- FireRed entry hook, debate UI and screens, maps, dialogue, graphics and
-  audio. (The debate engine core and its host tests exist; see section 6.1.)
-- Music, sprites and fonts for the debate UI.
-- Real-ROM patch verification (needs the private base ROM).
+- Dedicated Wittenberg maps and tiles, custom sprites and music; the chapter
+  map uses the Pallet Town exterior and its sprites, and the debate UI uses
+  the standard font and no sound beyond the menu select sound.
+- Save data for debate and evidence progress (chapter state is held in
+  Pallet Town map variables; save and reload is untested).
+- Evidence journal beyond the list of collected records, and other screens
+  from milestone 4 onward.
 - The GitHub release itself: no tag exists, because a release is published
   only after patches are produced and tested.

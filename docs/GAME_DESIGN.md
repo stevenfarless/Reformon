@@ -362,10 +362,17 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
 - Truth panel: the result, historical record and claim assessment lines are
   required data (`RfTruthPanel`), chosen by the outcome; the panel cannot be
   disabled.
-- Not yet in the prototype: the player choosing `rebut`, `concede` or `cite`
-  when the opponent speaks (the engine answers with the best counter
-  automatically); audience disposition; the attack and evidence screens; the
-  entry hook from FireRed; save data.
+- First playable (milestone 3) on top of the engine: the player chooses an
+  argument, cites evidence (or none) or concedes; the opponent is still
+  answered automatically with the best counter. Argument and evidence lists
+  shrink as uses run out; with no argument left the menu asks for a
+  concession. The debate UI shows standing (credibility and composure),
+  momentum, the exchange counter, the cited record, and the mandatory truth
+  panel after victory or defeat (four pages; the result line is selected by
+  the outcome).
+- Not yet in the game: the player choosing `rebut`, `concede` or `cite` when
+  the opponent speaks; audience disposition; dedicated save data (chapter
+  state uses Pallet Town map variables for now).
 
 ## 7. Evidence record schema
 
@@ -430,9 +437,15 @@ Scope, exactly as requested for the first playable milestone:
   prove?" panel.
 - Return to the overworld after either outcome.
 
-The milestone is complete only when a build with this content runs in an
-emulator from a patched legal ROM, and the victory and defeat paths have been
-played. See [ROADMAP.md](ROADMAP.md).
+Implementation status: a build with this content runs in mGBA 0.11.0 from
+the locally built ROM and from the BPS/IPS patches applied to the FireRed
+rev 0 base ROM; the opening dialogue, the debate, victory, defeat, the truth
+panel and the return to the overworld have been played (see `CHANGELOG.md`).
+Placeholders that remain open for the milestone: the overworld is one map
+(the Pallet Town exterior override, not three maps), with the upstream tiles,
+sprites and music and no map-name label; save and reload is untested; the
+theological review entry must be updated to match the shipped text. See
+[ROADMAP.md](ROADMAP.md).
 
 ## 9. Open design questions (to close in issues)
 
