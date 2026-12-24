@@ -1,0 +1,27 @@
+# ROMs and game dumps must never be committed.
+# The base ROM is supplied locally by each developer or by the private runner.
+*.gba
+*.gb
+*.gbc
+*.nds
+*.sav
+baserom*
+
+# Local build trees and fetched upstream sources
+vendor/
+.cache/
+dist/
+build/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Logs and editor files
+*.log
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.idea/

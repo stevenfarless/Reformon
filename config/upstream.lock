@@ -1,0 +1,20 @@
+# Pinned upstream inputs for reproducible Reformon builds.
+# Update this file only with a commit that you have verified still builds.
+# BASE_ROM_SHA1 is copied from upstream firered.sha1 (FireRed, revision 0).
+# It is the SHA-1 of the unmodified retail ROM, used only to verify a
+# user-supplied base ROM. It is not a checksum of a Reformon build.
+
+UPSTREAM_REPO=https://github.com/pret/pokefirered.git
+UPSTREAM_COMMIT=ce6406d8c2eaf46d543c8a2606de0c3cb1951982
+UPSTREAM_DATE=2026-10-20
+
+AGBCC_REPO=https://github.com/pret/agbcc.git
+AGBCC_COMMIT=da598c1d918402c42c0c0d7128ba14567f3175e9
+
+GAME_VERSION=FIRERED
+GAME_REVISION=0
+GAME_LANGUAGE=ENGLISH
+
+BUILT_ROM_NAME=pokefirered.gba
+BASE_ROM_NAME=pokefirered.gba
+BASE_ROM_SHA1=41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc

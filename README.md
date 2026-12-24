@@ -1,2 +1,107 @@
 # Reformon
-A humorous historical RPG about the Protestant Reformation, built on Pokémon FireRed.
+
+Reformon is a humorous, historically grounded role-playing game about Martin Luther and the early Protestant Reformation. It is built on **Pokémon FireRed** (Game Boy Advance) with the [pret/pokefirered](https://github.com/pret/pokefirered) decompilation project.
+
+- **Campaign:** 1517–1521: Wittenberg, Heidelberg, Leipzig, Worms and the Wartburg.
+- **Tone:** historical humor and satire, told with an academic and historically critical voice.
+- **Battles:** Pokémon battles are replaced by theological debates. Arguments (with strength, limited uses, counterarguments, credibility, composure and momentum) combine with collectible evidence (biblical passages, documents, church fathers, theological writings, manuscripts and historical records).
+- **Title:** the official title is simply **Reformon**.
+
+## Project status
+
+**This repository currently contains project infrastructure only. No game code has been written yet.**
+
+What exists today:
+
+- Repository documentation, game design, historical and theological review rules, and a roadmap.
+- Scripts that fetch the pinned upstream decompilation, apply our overlay and build the ROM on Linux.
+- GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
+- Dependency-free Python tools that create and apply BPS and IPS patches, with tests.
+
+What does **not** exist yet:
+
+- Any Reformon game code, maps, dialogue, graphics or audio.
+- A released download. No release tag exists, because no patch has been produced and tested against a real base ROM yet.
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan, starting with milestone 1 (development environment and original FireRed build).
+
+## Quick start for Linux
+
+You need Git, Python 3 and a few build packages. You do **not** need a base ROM to compile the project for development.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/stevenfarless/Reformon.git
+cd Reformon
+
+# 2. Switch to the development branch
+git switch develop
+
+# 3. Install build dependencies (Ubuntu / Debian)
+sudo apt update
+sudo apt install -y build-essential binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev python3 git
+
+# 4. Fetch upstream, apply the overlay, build the compiler, compile the ROM
+bash scripts/bootstrap.sh
+```
+
+The first run downloads the pinned upstream project and builds the `agbcc` compiler, so it can take 10–20 minutes. The compiled ROM ends up at `vendor/pokefirered/pokefirered.gba`.
+
+Then run it in an emulator such as [mGBA](https://mgba.io/):
+
+```bash
+mgba-sdl vendor/pokefirered/pokefirered.gba
+```
+
+**Never commit the ROM, the base ROM or any save file.** The `.gitignore` blocks `*.gba`, but do not rely on it alone.
+
+Full, step-by-step instructions, including patches, base ROM checks and CI setup, are in [docs/BUILDING.md](docs/BUILDING.md).
+
+## How this repository relates to pret/pokefirered
+
+Reformon does not copy the upstream project into this repository. Instead:
+
+- `config/upstream.lock` pins an exact `pret/pokefirered` commit and an exact `pret/agbcc` commit.
+- `scripts/fetch-upstream.sh` downloads that commit into the ignored `vendor/` folder.
+- `overlay/` holds Reformon's own files and edits. `scripts/apply-overlay.sh` copies them over the fetched tree.
+- `scripts/build-rom.sh` compiles the result.
+
+This keeps our changes small and reviewable, makes upstream updates a one-line change to the lock file, and keeps copyrighted decompiled code and ROMs out of this repository. Read the full reasoning in [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md).
+
+## Releases and the base ROM
+
+Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows it). A patch changes a clean, legally obtained Pokémon FireRed ROM into the Reformon ROM.
+
+- The base ROM is not in this repository and is never uploaded to a release or CI artifact.
+- The base ROM must be **Pokémon FireRed, revision 0 (English)**, file `pokefirered.gba`, 16,777,216 bytes, SHA-1 `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`.
+- That checksum is not invented: it is the value in upstream `firered.sha1`, and CI checks it on every pull request (`scripts/check-upstream.sh`).
+- For automated releases, the maintainer stores a legally dumped base ROM in a **private** assets repository and gives the workflow read-only access. See [docs/BUILDING.md](docs/BUILDING.md) and [SECURITY.md](SECURITY.md).
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `overlay/` | Reformon's source changes, in upstream's directory layout |
+| `config/upstream.lock` | Pinned upstream commits and base ROM identity |
+| `scripts/` | Fetch, overlay, build, patch, verify and release scripts |
+| `tools/` | Pure-Python BPS/IPS patch library, CLIs and tests |
+| `docs/` | Design, architecture, sources, review, build and roadmap documents |
+| `.github/` | Workflows, issue forms and pull request template |
+
+## Documentation
+
+- [docs/BUILDING.md](docs/BUILDING.md): practical Linux build, run, patch and CI instructions
+- [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md): campaign, characters, debate system and evidence model
+- [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md): upstream strategy, build pipeline, patch and CI design
+- [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md): sources, citation format and reliability classes
+- [docs/THEOLOGICAL_REVIEW.md](docs/THEOLOGICAL_REVIEW.md): rules for fair, accurate theological representation
+- [docs/ROADMAP.md](docs/ROADMAP.md): milestones from environment setup to release
+- [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md): upstream attribution and third-party licences
+- [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), [AGENTS.md](AGENTS.md)
+- [CHANGELOG.md](CHANGELOG.md)
+
+## Legal notice
+
+Reformon is a non-commercial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures, The Pokémon Company, or the pret project. Pokémon and Pokémon FireRed are trademarks and copyrights of their respective owners. See [LICENSE](LICENSE) and [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+
+You must supply your own legally obtained base ROM. Do not download ROMs from this project: none are provided.
