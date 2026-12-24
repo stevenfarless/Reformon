@@ -1,0 +1,29 @@
+name: Temp assets path fix
+
+on:
+  push:
+    branches: [fix/assets-path-encoding]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/assets-path-encoding
+      - name: Apply replacements and push
+        run: |
+          python3 .github/tmp-fix.py
+          rm -f .github/tmp-fix.py .github/workflows/tmp-assets-path-fix.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "fix: percent-encode the private assets path in the base ROM fetch script"
+          git push origin HEAD:fix/assets-path-encoding
