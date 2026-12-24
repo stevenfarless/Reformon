@@ -373,10 +373,20 @@ At the time this document was written:
 - With the real base ROM, `sha256sum -c SHA256SUMS` passed for both patches
   and applying either patch gave SHA-256 `2cd53305…`, the same as the ROM
   compiled from that commit.
+- First playable run in mGBA 0.11.0 (built from source in the development
+  sandbox and driven headlessly; the runner is not part of this repository):
+  the locally built ROM and the BPS and IPS patches applied to the base ROM
+  boot, pass the FireRed intro, warp from the bedroom to Wittenberg, play the
+  opening dialogue and a full debate against Tetzel on the victory path and
+  on the defeat path, show all truth panel pages and return to the
+  overworld.
+- Applying the BPS or the IPS patch to the base ROM gives a file identical
+  (SHA-256) to the locally built ROM.
 - The tag-driven **Release** workflow has **not** run yet.
-- The compiled ROM has **not** been run in an emulator yet.
+- Real hardware and other emulators have **not** been tested.
+- Saving and reloading the chapter has **not** been tested.
 
-Update this section and the milestone 1 issue when those steps are done.
+Update this section and the milestone issues when those steps are done.
 
 ## 14. Quick reference
 

@@ -37,6 +37,24 @@ tested against a legal base ROM.
 - Release metadata generation: `SHA256SUMS`, `patch-info.json` and
   `RELEASE_NOTES.md` are written next to each patch set.
 - Issue forms, pull request template, labels, milestones and milestone issues.
+- First playable Wittenberg chapter (milestone 3, in progress):
+  - Chapter data in `overlay/include/reformon/wittenberg.h` and
+    `overlay/src/reformon/wittenberg.c`: three player arguments, three
+    opponent arguments, four counters, three evidence records (Ninety-five
+    Theses, Albrecht's *Instructio summaria*, Matthew 4:17) with source
+    metadata, and the truth panel lines.
+  - Debate UI in `overlay/src/reformon/debate_ui.c`: title screen, argument
+    menu with standing bars, evidence menu, concession prompt, exchange pages
+    with the cited source, evidence journal, mandatory truth panel, and a
+    return to the overworld. The result goes to `gSpecialVar_Result`.
+  - FireRed entry hook in `overlay/data/maps/PalletTown_PlayersHouse_2F/scripts.inc`:
+    a new game warps from the bedroom to the chapter map.
+  - Chapter map and scripts in `overlay/data/maps/PalletTown/` (Wittenberg,
+    1517, as an override of the Pallet Town exterior): opening dialogue
+    labelled `DOC`/`REPORTED`/`FICT`, an apprentice who gives the *Instructio
+    summaria*, the woman, and Tetzel with victory and defeat follow-up lines.
+  - Host tests for the chapter data in `tests/host/test_wittenberg.c`, run by
+    `scripts/test-engine.sh` (153 checks).
 
 ### Changed
 
@@ -69,11 +87,36 @@ tested against a legal base ROM.
 - Patch round trip against the real base ROM: `sha256sum -c SHA256SUMS`
   passed for both patches, and applying either the BPS or the IPS patch gave
   SHA-256 `2cd53305…`, identical to the ROM compiled from the same commit.
+- Emulator run of the first playable (mGBA 0.11.0, built from source and
+  driven headlessly through its core API in the development sandbox; the
+  runner is not part of the repository):
+  - A new game from the built ROM reaches the FireRed title, passes the intro
+    and lands in Wittenberg at the entry warp point.
+  - The opening dialogue, the apprentice (gives the *Instructio summaria*,
+    evidence mask becomes 7) and the Tetzel encounter run through the map
+    scripts; the debate opens on the title screen and the argument menu.
+  - Victory path (arguments 1 and 2 each with matching evidence, argument 3
+    without evidence, then three concessions): 10 exchanges, result "You won
+    the room. Winning did not settle the question.", all four truth panel
+    pages, then the overworld with Tetzel's closing line.
+  - Defeat path: same screens, result "You lost the room. Losing did not
+    settle the question either.", truth panel, then the overworld with
+    Tetzel's defeat line.
+  - Patch round trip with the real base ROM: `tools/apply_patch.py` applied
+    the BPS and the IPS patch to the base ROM, both outputs matched the built
+    ROM's SHA-256, and both patched ROMs produced the same screenshots as the
+    built ROM in the same win-path run.
 
 ### Not yet verified
 
 - The tag-driven `Release` workflow has not run yet.
-- The compiled ROM has not been played or tested in an emulator yet.
+- Real hardware and emulators other than mGBA 0.11.0 have not been tested.
+- Saving and reloading the chapter (save data persistence of chapter state and
+  evidence) has not been tested; the chapter state lives in Pallet Town map
+  variables.
+- The chapter map uses the Pallet Town exterior layout, tiles, music and
+  object sprites as placeholders; dedicated Wittenberg maps, graphics, music
+  and sound are not made yet.
 
 ## [0.1.0] - not released yet
 
