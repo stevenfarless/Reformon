@@ -268,8 +268,10 @@ the token.
 1. On GitHub, click **New repository**.
 2. Name it `Reformon-assets`. Choose **Private**. Do not add a licence or
    README.
-3. Upload your legally dumped `pokefirered.gba` to its root (Add file →
-   Upload files) and commit. The file stays private.
+3. Upload your legally dumped ROM to its root (Add file → Upload files)
+   and commit. Keep the name simple, for example `pokefirered.gba`. The
+   name only has to match `REFORMON_ASSETS_PATH` in step 3. The file stays
+   private.
 4. Never make this repository public, and never upload the built Reformon
    ROM there.
 
@@ -294,7 +296,7 @@ Variables tab → **New repository variable**:
 | --- | --- |
 | `REFORMON_ROM_JOBS` | `true` |
 | `REFORMON_ASSETS_REPO` | `stevenfarless/Reformon-assets` (your owner and repo name) |
-| `REFORMON_ASSETS_PATH` | `pokefirered.gba` |
+| `REFORMON_ASSETS_PATH` | name of the ROM file in the assets repository, for example `pokefirered.gba` (spaces and other special characters are allowed) |
 
 Secrets tab → **New repository secret**:
 

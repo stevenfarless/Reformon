@@ -10,7 +10,8 @@
 #                          to the private assets repository
 #   REFORMON_ASSETS_REPO   owner/repo of the private assets repository
 #   REFORMON_ASSETS_PATH   path of the ROM inside that repository
-#                          (default: pokefirered.gba)
+#                          (default: pokefirered.gba; spaces and other
+#                          special characters are allowed)
 #
 # Optional:
 #   RUNNER_TEMP / TMPDIR   where the temporary copy is stored
@@ -24,6 +25,20 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 load_lock
 require_command curl
+
+# Percent-encode the path so a file name with spaces, parentheses or other
+# special characters still forms a valid URL. Slashes stay as separators.
+urlencode_path() {
+  local LC_ALL=C s="$1" out="" c i
+  for ((i = 0; i < ${#s}; i++)); do
+    c="${s:i:1}"
+    case "$c" in
+      [a-zA-Z0-9._~/-]) out+="$c" ;;
+      *) printf -v c '%%%02X' "'$c"; out+="$c" ;;
+    esac
+  done
+  printf '%s' "$out"
+}
 
 TOKEN="${REFORMON_ASSETS_TOKEN:-}"
 ASSETS_REPO="${REFORMON_ASSETS_REPO:-}"
@@ -44,7 +59,8 @@ umask 077
 mkdir -p "$ROM_DIR"
 rm -f "$ROM_PATH"
 
-URL="https://api.github.com/repos/$ASSETS_REPO/contents/$ASSETS_PATH"
+ENCODED_PATH="$(urlencode_path "$ASSETS_PATH")"
+URL="https://api.github.com/repos/$ASSETS_REPO/contents/$ENCODED_PATH"
 log "Downloading base ROM from private repository $ASSETS_REPO (path: $ASSETS_PATH)"
 
 # Pass the token through a curl config on standard input so it does not appear

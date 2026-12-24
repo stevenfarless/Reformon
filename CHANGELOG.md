@@ -42,6 +42,10 @@ tested against a legal base ROM.
 
 - Project licence set to GNU GPL v3.0 in `LICENSE` (replacing the MIT
   licence); README, CONTRIBUTING and `docs/THIRD_PARTY.md` updated to match.
+- `scripts/fetch-base-rom.sh` now percent-encodes `REFORMON_ASSETS_PATH`
+  before it calls the GitHub API, so the ROM file in the private assets
+  repository may have spaces, parentheses or other special characters in
+  its name. `docs/BUILDING.md` section 11 describes the path variable.
 
 ### Verified
 
