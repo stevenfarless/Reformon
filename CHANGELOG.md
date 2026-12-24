@@ -10,6 +10,17 @@ tested against a legal base ROM.
 
 ### Verified
 
+- `Release` workflow on tag `v0.1.1` (run 51637560829, commit `0b7014d0`)
+  passed and published
+  https://github.com/stevenfarless/Reformon/releases/tag/v0.1.1 with
+  `reformon-0.1.1.bps`, `reformon-0.1.1.ips`, `SHA256SUMS`, `patch-info.json`
+  and `RELEASE_NOTES.md` (patches and metadata only).
+- The download links in the README (`releases/latest/download/...`) work for
+  v0.1.1: `sha256sum -c SHA256SUMS` passed for both patches, applying either
+  patch to the base ROM gave SHA-256 `0f23e299…`, the same as the ROM
+  recorded in `patch-info.json` and the locally built ROM, and the patched
+  ROM booted to the Reformon title screen and started a new game in
+  Wittenberg in mGBA 0.11.0.
 - `Release` workflow on tag `v0.1.0` (run 51589843226, commit `c6320869`)
   passed and published the GitHub release
   https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0 with

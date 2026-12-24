@@ -405,6 +405,14 @@ At the time this document was written:
   overworld, the victory and defeat dialogues and the field START menu
   (SAVE and EXIT only; the save prompt shows player name and play time) were
   seen.
+- `Release` ran on tag `v0.1.1` (run 51637560829) and published the release
+  with `reformon-0.1.1.bps`, `reformon-0.1.1.ips`, `SHA256SUMS`,
+  `patch-info.json` and `RELEASE_NOTES.md`. Downloading the assets through
+  the README links, `sha256sum -c SHA256SUMS` passed, applying either patch
+  to the base ROM gave SHA-256 `0f23e299…` (the value recorded in
+  `patch-info.json` and the locally built ROM), and the BPS-patched ROM booted
+  to the Reformon title screen and started a new game in Wittenberg in mGBA
+  0.11.0.
 - Real hardware and other emulators have **not** been tested.
 - Saving and reloading the chapter has **not** been tested.
 
