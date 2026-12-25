@@ -44,6 +44,15 @@ unchanged.
 
 ### Verified
 
+- `Release` workflow on tag `v0.2.1` (run 51802726411, commit `a961807a`)
+  passed and published
+  https://github.com/stevenfarless/Reformon/releases/tag/v0.2.1 with
+  `reformon-0.2.1.bps`, `reformon-0.2.1.ips`, `SHA256SUMS`, `patch-info.json`
+  and `RELEASE_NOTES.md` (patches and metadata only). The README download
+  links (`releases/latest/download/...`) returned the files,
+  `sha256sum -c SHA256SUMS` passed for both patches, and applying either
+  downloaded patch to the base ROM gave SHA-256 `00bd3197…`, identical to the
+  value in `patch-info.json` and the locally built ROM.
 - Local checks (2026-12-25): `scripts/test-engine.sh` passed (debate engine
   256 checks, Wittenberg data 199 checks); `python3 -m unittest discover -s
   tools/tests` passed (34 tests); `bash scripts/validate-repo.sh` and `bash -n
