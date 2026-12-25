@@ -5,9 +5,10 @@ Humans should read [CONTRIBUTING.md](CONTRIBUTING.md) instead.
 
 ## Current state
 
-The repository contains documentation, scripts, patch tools and CI. It does
-**not** contain any game code yet. The open work is tracked in GitHub issues
-and in [docs/ROADMAP.md](docs/ROADMAP.md).
+The repository contains documentation, scripts, patch tools, CI and the first
+playable Wittenberg chapter (v0.2.0): the debate engine, Wittenberg data, the
+battle-style debate screen, boot screen, new-game start and map scripts. Open
+work is tracked in GitHub issues and in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Hard rules
 
@@ -32,10 +33,11 @@ and in [docs/ROADMAP.md](docs/ROADMAP.md).
 8. **Respect upstream.** Do not attempt to change the licence of
    pret/pokefirered or pret/agbcc or copy their code into this repository.
 9. **Preserve the historical and theological rules.** Follow
-   `docs/GAME_DESIGN.md`, `docs/HISTORICAL_SOURCES.md` and
-   `docs/THEOLOGICAL_REVIEW.md`. Distinguish documented statements from
-   fictional dialogue. Do not project later Reformed theology onto Luther's
-   earlier positions.
+   `docs/GAME_DESIGN.md`, `docs/HISTORICAL_SOURCES.md`,
+   `docs/THEOLOGICAL_REVIEW.md` and `docs/COURSE_CORRECTIONS.md`. Keep source
+   classes and citations in the data and docs; on-screen dialogue stays
+   natural speech with no source tags, citation keys or stage directions. Do
+   not project later Reformed theology onto Luther's earlier positions.
 
 ## Project layout facts
 

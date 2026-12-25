@@ -8,7 +8,7 @@
 - [ ] This change is one focused topic and does not include unrelated edits.
 - [ ] Documentation is updated if behaviour, tools or workflows changed.
 - [ ] New or changed historical / theological claims cite a source in `docs/HISTORICAL_SOURCES.md`.
-- [ ] In-game dialogue is marked as documented or fictional where it is added.
+- [ ] New dialogue keeps source classes and citations in the data; on-screen text has no source tags, citation keys or stage directions.
 - [ ] No ROM, BIOS, save file or other copyrighted game file is included.
 - [ ] I did not claim a build or test result that I did not actually see.
 - [ ] Checks I ran locally (list commands and results):

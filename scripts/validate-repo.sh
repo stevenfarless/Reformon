@@ -68,6 +68,13 @@ if find "$REPO_ROOT/overlay" -type l | grep -q .; then
   die "Symlinks are not allowed in overlay/"
 fi
 
+# On-screen dialogue must not carry source tags or citation keys
+# (docs/COURSE_CORRECTIONS.md section 3).
+if grep -rnE '\((DOC|REPORTED|FICT|LEGEND)\)|\((WA|KOHLER|TETZEL|ECK|DENZ)-' \
+  "$REPO_ROOT/overlay/data/maps" --include='text.inc' | grep -q .; then
+  die "A map text file contains a source tag or citation key on screen"
+fi
+
 # Version header must contain a version string.
 grep -Eq '^#define REFORMON_VERSION "[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?"$' \
   "$REPO_ROOT/overlay/include/reformon/version.h" \

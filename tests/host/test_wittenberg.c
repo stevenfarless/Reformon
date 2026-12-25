@@ -1,7 +1,7 @@
 /*
  * Host-side tests for the Wittenberg chapter debate data.
- * Checks the content rules (counts, metadata, citations) and that both a
- * victory line and a defeat line are reachable with the real data.
+ * Checks the content rules (counts, metadata, citations, clean on-screen
+ * text) and that both a victory and a defeat are reachable with the real data.
  * Build and run: bash scripts/test-engine.sh
  */
 
@@ -29,6 +29,19 @@ static int NonEmpty(const char *s)
     return s != NULL && s[0] != '\0';
 }
 
+/* On-screen speech carries no source tags and no citation keys. */
+static int CleanSpeech(const char *s)
+{
+    if (s == NULL)
+        return 0;
+    if (strstr(s, "(DOC)") || strstr(s, "(REPORTED)")
+        || strstr(s, "(FICT)") || strstr(s, "(LEGEND)"))
+        return 0;
+    if (strstr(s, "(WA-") || strstr(s, "(KOHLER-") || strstr(s, "(TETZEL-"))
+        return 0;
+    return 1;
+}
+
 static void TestShape(void)
 {
     const RfDebateConfig *c = &gReformonWittenbergDebate;
@@ -39,14 +52,16 @@ static void TestShape(void)
     CHECK(c->counter_count >= 2);
     CHECK(c->evidence_count == 3);
     CHECK(c->max_exchanges >= 6 && c->max_exchanges <= RF_MAX_EXCHANGES);
-    CHECK(c->truth != NULL);
     CHECK(c->player_def.credibility > 0 && c->player_def.composure > 0);
     CHECK(c->opp_def.credibility > 0 && c->opp_def.composure > 0);
 
     for (i = 0; i < c->player_arg_count; i++) {
         const RfArgument *a = &c->player_args[i];
         CHECK(NonEmpty(a->id));
+        CHECK(NonEmpty(a->name));
         CHECK(NonEmpty(a->text));
+        CHECK(CleanSpeech(a->name));
+        CHECK(CleanSpeech(a->text));
         CHECK(a->category < RF_CAT_COUNT);
         CHECK(a->strength >= 1 && a->strength <= 5);
         CHECK(a->uses >= 1 && a->uses <= 3);
@@ -56,7 +71,10 @@ static void TestShape(void)
     for (i = 0; i < c->opp_arg_count; i++) {
         const RfArgument *a = &c->opp_args[i];
         CHECK(NonEmpty(a->id));
+        CHECK(NonEmpty(a->name));
         CHECK(NonEmpty(a->text));
+        CHECK(CleanSpeech(a->name));
+        CHECK(CleanSpeech(a->text));
         CHECK(a->category < RF_CAT_COUNT);
         CHECK(a->strength >= 1 && a->strength <= 5);
         CHECK(a->uses >= 1 && a->uses <= 3);
@@ -66,6 +84,7 @@ static void TestShape(void)
         const RfCounter *k = &c->counters[i];
         CHECK(NonEmpty(k->id));
         CHECK(NonEmpty(k->text));
+        CHECK(CleanSpeech(k->text));
         CHECK(k->category < RF_CAT_COUNT);
         CHECK(k->strength >= 1 && k->strength <= 5);
         CHECK(k->answers_categories != 0 || k->answers_tags != 0);
@@ -81,6 +100,8 @@ static void TestShape(void)
         CHECK(NonEmpty(e->citation));
         CHECK(NonEmpty(e->game_text));
         CHECK(NonEmpty(e->availability));
+        CHECK(CleanSpeech(e->title));
+        CHECK(CleanSpeech(e->game_text));
         CHECK(e->citation[0] == '(');
         CHECK(e->source_class == RF_SRC_CLASS_PRIMARY);
         CHECK(e->reliability <= RF_RELIABILITY_CONTESTED);
@@ -95,11 +116,6 @@ static void TestShape(void)
     CHECK((c->collected_evidence & (1u << RF_EV_95_THESES)) != 0);
     CHECK((c->collected_evidence & (1u << RF_EV_ALBRECHT_INSTRUCTION)) != 0);
     CHECK((c->collected_evidence & (1u << RF_EV_MATTHEW_4_17)) != 0);
-
-    CHECK(NonEmpty(c->truth->victory_line));
-    CHECK(NonEmpty(c->truth->defeat_line));
-    CHECK(NonEmpty(c->truth->historical_record));
-    CHECK(NonEmpty(c->truth->claim_assessment));
 }
 
 /* Evidence index with the highest strength that supports `category`, or -1. */
@@ -160,8 +176,6 @@ static void TestCarefulPlayWins(void)
     }
     CHECK(d.outcome == RF_OUTCOME_VICTORY);
     CHECK(d.exchange <= c->max_exchanges);
-    CHECK(NonEmpty(rf_debate_result_line(&d)));
-    CHECK(strcmp(rf_debate_result_line(&d), c->truth->victory_line) == 0);
 }
 
 /* Careless play: takes the riskiest available argument first and cites
@@ -207,8 +221,6 @@ static void TestCarelessPlayLoses(void)
     }
     CHECK(d.outcome == RF_OUTCOME_DEFEAT);
     CHECK(misused == 1);
-    CHECK(NonEmpty(rf_debate_result_line(&d)));
-    CHECK(strcmp(rf_debate_result_line(&d), c->truth->defeat_line) == 0);
 }
 
 /* Uncollected evidence cannot be cited. */

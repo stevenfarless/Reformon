@@ -1,32 +1,40 @@
 # Reformon
 
-Reformon is a humorous, historically grounded role-playing game about Martin Luther and the early Protestant Reformation. It is built on **Pokémon FireRed** (Game Boy Advance) with the [pret/pokefirered](https://github.com/pret/pokefirered) decompilation project.
+Reformon is a funny, historically grounded Pokémon-style adventure about Martin Luther and the Reformation. You play a monk with a thesis, a printing press down the street, and a salesman in a red hat selling forgiveness by the soul. Debates replace Pokémon battles: pick an argument, back it with evidence, and break your opponent's credibility and composure before the crowd stops listening.
+
+It is built on **Pokémon FireRed** (Game Boy Advance) with the [pret/pokefirered](https://github.com/pret/pokefirered) decompilation project.
 
 - **Campaign:** 1517–1521: Wittenberg, Heidelberg, Leipzig, Worms and the Wartburg.
-- **Tone:** historical humor and satire, told with an academic and historically critical voice.
-- **Battles:** Pokémon battles are replaced by theological debates. Arguments (with strength, limited uses, counterarguments, credibility, composure and momentum) combine with collectible evidence (biblical passages, documents, church fathers, theological writings, manuscripts and historical records).
+- **Debates:** arguments have strength, limited uses, counters and risk; evidence records (biblical passages, documents, church fathers, theological writings, manuscripts, historical records) support the right argument and hurt the wrong one.
+- **Tone:** history first, then jokes. The humor comes from real people, real arguments and the real absurdities of the indulgence trade.
 - **Title:** the official title is simply **Reformon**.
 
 ## Project status
 
-**The first playable chapter runs in an emulator from a patched base ROM: an original boot screen starts a new game directly as Luther in Wittenberg (no FireRed intro, Oak speech or naming screens), plays the opening dialogue and one full debate against Tetzel with a readable UI and a how-to-win guide, shows the truth panel, and returns to the overworld. Most of the game is still placeholders.**
+**The first playable chapter is in the v0.2.0 patches: an original boot screen starts a new game directly as Luther in Wittenberg, plays the opening scene and one full battle-style debate against Tetzel, and returns to the overworld for a short closing scene. Most of the game is still placeholders.**
 
 What exists today:
 
-- Repository documentation, game design, historical and theological review rules, and a roadmap.
+- Repository documentation, game design, sources and roadmap.
 - Scripts that fetch the pinned upstream decompilation, apply our overlay and build the ROM on Linux.
 - GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
 - A working private base ROM pipeline: the `develop` patch job fetches the base ROM from a private repository, checks its SHA-1, builds the ROM and uploads only patch files, checksums and metadata.
 - Dependency-free Python tools that create and apply BPS and IPS patches, with tests.
-- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 242 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 147 checks.
-- The first playable (milestone 3, in progress): an original boot screen (NEW GAME / CONTINUE), a direct new-game start in Wittenberg, the chapter map, labelled opening dialogue, three NPCs, the debate screens (intro and how-to-win pages, argument menu, evidence menu that marks supporting evidence, unsupported-evidence warning, exchange pages, an evidence journal on START, and the truth panel), a field START menu with SAVE and EXIT only, and a return to the overworld after victory or defeat.
-- Verified in mGBA 0.11.0: the locally built v0.1.1 ROM boots to the Reformon title screen, starts a new game directly in Wittenberg, plays the debate on the victory path and on the defeat path, shows the truth panel and the evidence journal, and returns to the overworld with a SAVE/EXIT start menu; the v0.1.0 release patches were also applied to the base ROM and played, and the v0.1.1 BPS and IPS patches applied to the base ROM give the same SHA-256 as the locally built ROM and boot to the title screen. See [CHANGELOG.md](CHANGELOG.md) and [docs/BUILDING.md](docs/BUILDING.md) section 13.
+- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 238 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 166 checks.
+- The first playable chapter (milestone 3, in progress):
+  - Original boot screen (NEW GAME / CONTINUE) and a direct new-game start in Wittenberg as Luther, with fast text speed by default.
+  - The chapter map (Pallet Town exterior as a placeholder), a short opening scene, and three NPCs: the printer's apprentice, Tetzel and a townswoman.
+  - A battle-style debate screen: a hall backdrop, sprites for Luther and Tetzel, CRED and COMP meters on both sides, a battle message box, the action menu ARGUE / CITE / NOTES / HELP, move-style argument and evidence menus, supporting evidence preselected and marked, a warning before citing evidence that does not fit, short exchange messages with crowd reactions, automatic yield when a side runs out of arguments, and a win or lose moment.
+  - An optional NOTES card (excerpt) and SOURCE card (reliability and citation) for each evidence record.
+  - No source tags, citation keys or truth panel: the debate ends with a short result and Tetzel's reaction, then control returns to the overworld.
+  - A field START menu with SAVE and EXIT only.
+- Verified in mGBA 0.11.0 (locally built v0.2.0 ROM, driven headlessly): the boot screen and new game start, the opening scene, the apprentice and townswoman scenes, a full winning debate (careful play) and a full losing debate (risky arguments and unsupported evidence with the warning), the HELP, NOTES and CITE flows, HUD and meter changes, the result moment, the return to the overworld, and Tetzel's victory and defeat scenes. The v0.2.0 BPS and IPS patches applied to the base ROM give the same SHA-256 as the built ROM, and the patched ROM boots to the title screen and plays the chapter. See [CHANGELOG.md](CHANGELOG.md) and [docs/BUILDING.md](docs/BUILDING.md) section 13.
 
 What does **not** exist yet:
 
 - Dedicated Wittenberg maps and tiles (the chapter map is the Pallet Town exterior as a placeholder), custom character sprites, music and sound, and the remaining chapters and screens.
 - Save data for debate and evidence progress: the chapter reuses Pallet Town map variables for the session; saving and reloading the chapter has not been tested.
-- A stable release with dedicated maps, graphics, audio and save data. The current download, v0.1.1, is a development preview published as patches only (see "Play it" above).
+- A stable release with dedicated maps, graphics, audio and save data. The current download, v0.2.0, is a development preview published as patches only (see "Play it" below).
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine and UI status.
 
@@ -35,21 +43,21 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICA
 Reformon is distributed as a **patch only**. You need your own clean copy of **Pokémon FireRed, revision 0 (English)** (`pokefirered.gba`, 16,777,216 bytes, SHA-1 `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`). No ROM is provided or uploaded.
 
 1. Download the latest patch from the [Releases page](https://github.com/stevenfarless/Reformon/releases/latest):
-   - [reformon-0.1.1.bps](https://github.com/stevenfarless/Reformon/releases/latest/download/reformon-0.1.1.bps) (recommended: checks the base ROM and stops if it is wrong)
-   - [reformon-0.1.1.ips](https://github.com/stevenfarless/Reformon/releases/latest/download/reformon-0.1.1.ips) (for tools that only take IPS)
+   - [reformon-0.2.0.bps](https://github.com/stevenfarless/Reformon/releases/latest/download/reformon-0.2.0.bps) (recommended: checks the base ROM and stops if it is wrong)
+   - [reformon-0.2.0.ips](https://github.com/stevenfarless/Reformon/releases/latest/download/reformon-0.2.0.ips) (for tools that only take IPS)
    - `SHA256SUMS`, `patch-info.json` and `RELEASE_NOTES.md` are on the same release.
 2. Apply the patch to your base ROM. Your base ROM is not changed.
    - With the repo tool (needs Python 3 only):
      ```bash
-     python3 tools/apply_patch.py reformon-0.1.1.bps pokefirered.gba reformon.gba
+     python3 tools/apply_patch.py reformon-0.2.0.bps pokefirered.gba reformon.gba
      ```
    - Or with [Flips](https://github.com/Alcaro/Flips):
      ```bash
-     flips --apply reformon-0.1.1.bps pokefirered.gba reformon.gba
+     flips --apply reformon-0.2.0.bps pokefirered.gba reformon.gba
      ```
-3. Open `reformon.gba` in [mGBA](https://mgba.io/). On the Reformon title screen choose NEW GAME. You start in Wittenberg as Luther, talk to the apprentice and to Tetzel, and play the first debate.
+3. Open `reformon.gba` in [mGBA](https://mgba.io/). On the Reformon title screen choose NEW GAME. You start in Wittenberg as Luther. Talk to the apprentice, then to Tetzel, and win the room.
 
-**Current content (v0.1.1, development preview):** one Wittenberg chapter on a placeholder map (Pallet Town exterior), an original boot screen, opening dialogue, three evidence records, one debate against Tetzel with a how-to-win guide, readable debate text, an evidence journal and victory and defeat paths, the truth panel, a SAVE/EXIT start menu, and a return to the overworld. Most graphics and audio are still FireRed placeholders. Saving and reloading the chapter is not tested yet.
+**Current content (v0.2.0, development preview):** one Wittenberg chapter on a placeholder map (Pallet Town exterior), an original boot screen, a short opening scene, three evidence records, one battle-style debate against Tetzel, an optional evidence NOTES/SOURCE card, victory and defeat scenes, a SAVE/EXIT start menu, and a return to the overworld. Most graphics and audio are still FireRed placeholders. Saving and reloading the chapter is not tested yet.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list and [docs/BUILDING.md](docs/BUILDING.md) section 9 for more patch options, including building the patch yourself.
 
@@ -98,7 +106,7 @@ This keeps our changes small and reviewable, makes upstream updates a one-line c
 
 ## Releases and the base ROM
 
-Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows it). A patch changes a clean, legally obtained Pokémon FireRed ROM into the Reformon ROM. The current release is [v0.1.1](https://github.com/stevenfarless/Reformon/releases/tag/v0.1.1); download links and steps are in "Play it" above.
+Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows it). A patch changes a clean, legally obtained Pokémon FireRed ROM into the Reformon ROM. The current release is [v0.2.0](https://github.com/stevenfarless/Reformon/releases/tag/v0.2.0); download links and steps are in "Play it" above.
 
 - The base ROM is not in this repository and is never uploaded to a release or CI artifact.
 - The base ROM must be **Pokémon FireRed, revision 0 (English)**, file `pokefirered.gba`, 16,777,216 bytes, SHA-1 `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`.

@@ -131,6 +131,7 @@ enum {
  */
 typedef struct {
     const char *id;       /* Stable id, for example "arg_indulgence_mercy". */
+    const char *name;     /* Short battle label, for example "REPENT!". */
     const char *text;     /* What the character says. */
     u8 category;          /* RF_CAT_* */
     u8 strength;          /* 1..5 base force */
@@ -192,14 +193,6 @@ typedef struct {
     const char *spoiler_key;   /* may be NULL */
 } RfEvidence;
 
-/* The "What did this debate prove?" panel (GAME_DESIGN 6.5). Never optional. */
-typedef struct {
-    const char *victory_line;      /* Debate result line when the player wins. */
-    const char *defeat_line;       /* Debate result line when the player loses. */
-    const char *historical_record; /* What sources say happened, with citations. */
-    const char *claim_assessment;  /* What the evidence supports and does not. */
-} RfTruthPanel;
-
 /* Starting values for one side. */
 typedef struct {
     s8 credibility;    /* 0..100 */
@@ -246,7 +239,6 @@ typedef struct {
     RfSideDef player_def;
     RfSideDef opp_def;
     u8 max_exchanges;         /* 1..RF_MAX_EXCHANGES */
-    const RfTruthPanel *truth; /* required; the panel cannot be disabled */
 } RfDebateConfig;
 
 /* Runtime state of a debate. */
@@ -290,10 +282,6 @@ u8 rf_debate_player_concede(RfDebate *debate);
  * the player answers with the best counter. If the opponent has no argument
  * left, it concedes. Returns 1 when accepted, 0 when rejected. */
 u8 rf_debate_opponent_act(RfDebate *debate);
-
-/* Line for the truth panel: victory_line or defeat_line for the outcome, or
- * "" while the debate is ongoing or when no truth panel is set. */
-const char *rf_debate_result_line(const RfDebate *debate);
 
 #ifdef __cplusplus
 }

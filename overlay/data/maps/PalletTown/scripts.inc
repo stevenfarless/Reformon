@@ -2,7 +2,7 @@
 @
 @ The layout reuses the Pallet Town tilemap as a placeholder (compressed
 @ geography, see docs/GAME_DESIGN.md section 8 and docs/HISTORICAL_SOURCES.md).
-@ The meeting with Tetzel near Wittenberg is fictional compression (FICT).
+@ The meeting with Tetzel near Wittenberg is a compressed setting.
 @
 @ This overlays the Pallet Town exterior map: the map keeps the id
 @ MAP_PALLET_TOWN and layout LAYOUT_PALLET_TOWN as a placeholder, and the

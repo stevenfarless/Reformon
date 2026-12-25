@@ -8,30 +8,86 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+Course corrections: natural dialogue, a battle-style debate screen, fast text
+by default and a game-project voice in the repo. Debate rules and balance are
+unchanged.
+
+### Added
+
+- Battle-style debate screen in `overlay/src/reformon/debate_ui.c`: a
+  procedural hall backdrop, procedural 64x64 Luther and Tetzel sprites, status
+  boxes with CRED and COMP bars, a bottom battle message box, and a 2x2 action
+  menu (ARGUE, CITE, NOTES, HELP).
+- ARGUE picks an argument and then evidence; CITE picks evidence first and
+  shows which arguments it supports. Supported evidence is preselected and
+  marked `+`; unsupported evidence is marked `-` and warns before citing
+  ("That evidence does not support this argument. A: cite it  B: back").
+- NOTES and SOURCE cards on the debate menu: each evidence record shows its
+  excerpt, reliability class and citation (A next, B back, L/R change record).
+- `RfArgument.name`: short battle labels for menus and messages (`REPENT!`,
+  `THE COIN!`, `PURGATORY!`, `TREASURY!`, `THE KEYS!`, `MERCY!`).
+- `scripts/validate-repo.sh` rejects source tags and citation keys in map
+  dialogue text.
+
+### Changed
+
+- All on-screen text rewritten as natural speech: opening scene, apprentice,
+  townswoman, Tetzel, debate battle lines and result lines. No `(DOC)`,
+  `(REPORTED)`, `(FICT)`, `(LEGEND)` tags, citation keys or stage directions
+  appear on screen. Source classes and citations stay in `wittenberg.c`.
+- Debate turns play out as short battle messages (`LUTHER used REPENT!`,
+  `LUTHER cites 95 Theses!`, `TETZEL: ...`), crowd reactions, meter changes
+  and a small screen shake, then a result moment (`TETZEL yields the floor!` /
+  `LUTHER wins the room!`, or the reverse on defeat) and the return to the
+  overworld for Tetzel's closing scene.
+- New games start on fast text speed, and custom debate text draws at once
+  and advances on A (`overlay/src/new_game.c`, `debate_ui.c`).
+- README, design, review, sources, architecture, roadmap, overlay, agent and
+  contributor docs and the GitHub templates rewritten in the game-project
+  voice (`docs/COURSE_CORRECTIONS.md`).
+
+### Removed
+
+- Truth panel: `RfTruthPanel`, `RfDebateConfig.truth` and
+  `rf_debate_result_line` are gone, and no claim-assessment or history panel
+  follows a debate.
+- On-screen source labels, the full-screen text debate pages, the three
+  debate intro pages and the START evidence journal.
+
 ### Verified
 
-- `Release` workflow on tag `v0.1.1` (run 51637560829, commit `0b7014d0`)
-  passed and published
-  https://github.com/stevenfarless/Reformon/releases/tag/v0.1.1 with
-  `reformon-0.1.1.bps`, `reformon-0.1.1.ips`, `SHA256SUMS`, `patch-info.json`
-  and `RELEASE_NOTES.md` (patches and metadata only).
-- The download links in the README (`releases/latest/download/...`) work for
-  v0.1.1: `sha256sum -c SHA256SUMS` passed for both patches, applying either
-  patch to the base ROM gave SHA-256 `0f23e299…`, the same as the ROM
-  recorded in `patch-info.json` and the locally built ROM, and the patched
-  ROM booted to the Reformon title screen and started a new game in
-  Wittenberg in mGBA 0.11.0.
-- `Release` workflow on tag `v0.1.0` (run 51589843226, commit `c6320869`)
-  passed and published the GitHub release
-  https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0 with
-  `reformon-0.1.0.bps`, `reformon-0.1.0.ips`, `SHA256SUMS`, `patch-info.json`
-  and `RELEASE_NOTES.md` (patches and metadata only).
-- The download links in the README (`releases/latest/download/...`) work:
-  `sha256sum -c SHA256SUMS` passed for both patches, applying
-  `reformon-0.1.0.bps` to the base ROM gave SHA-256 `72adfa85…`, the same as
-  the ROM recorded in `patch-info.json` and the locally built ROM, and the
-  patched ROM ran the victory path in mGBA 0.11.0 with screenshots identical
-  to the built ROM run.
+- Host tests: `scripts/test-engine.sh` passed (debate engine 238 checks,
+  Wittenberg data 166 checks). `python3 -m unittest discover -s tools/tests`
+  passed (34 tests). `bash scripts/validate-repo.sh` and `bash -n scripts/*.sh`
+  passed.
+- ROM build: `scripts/build-rom.sh` built the 16,777,216-byte ROM with
+  SHA-256 `3607a1aff03a52166371c93b345af888fde8c58c86bf4c8574c29483e9a3162a`.
+- Patch round trip: `scripts/make-patch.sh --version 0.2.0` wrote
+  `reformon-0.2.0.bps` (6,945,937 bytes, SHA-256 `a4dc51872153d6808aca06dd59dbefb1fc7e72682412f595a35412a8410e4fe7`),
+  `reformon-0.2.0.ips` (7,909,255 bytes, SHA-256 `82aec19ccf2ab6aa16dc0ae82c32ba7eb1a6dc73661e2eeaf91f0f9bda0ca271`),
+  `SHA256SUMS`, `patch-info.json` and `RELEASE_NOTES.md`; `sha256sum -c
+  SHA256SUMS` passed. Applying either patch to the FireRed rev 0 base ROM gave
+  SHA-256 `3607a1af…`, identical to the built ROM.
+- Emulator run in mGBA 0.11.0 (built ROM and BPS-patched ROM, driven
+  headlessly; the runner is not part of the repository): boot screen, NEW
+  GAME, direct start in Wittenberg with fast text, the opening scene, the
+  apprentice and townswoman scenes, Tetzel's challenge, the battle-style
+  debate screen, HELP pages, NOTES and SOURCE cards and close, the CITE flow,
+  the unsupported-evidence warning and B-back to the argument grid, a full
+  victory path (5 player turns, 31 messages, ending `TETZEL yields the
+  floor!` / `LUTHER wins the room!`), a full defeat path (4 player turns,
+  3 unsupported-evidence warnings, ending `LUTHER yields the floor!` /
+  `TETZEL wins the room!`), the return to the overworld, Tetzel's victory and
+  defeat scenes, and free movement afterwards.
+
+### Not yet verified for 0.2.0
+
+- Real hardware and emulators other than mGBA 0.11.0 have not been tested.
+- Saving and reloading the chapter has not been tested.
+- No release workflow run is recorded here yet; the v0.2.0 tag is published
+  from this commit.
 
 ## [0.1.1] - 2026-12-24
 
@@ -75,6 +131,31 @@ Clarity and presentation update for the first playable chapter.
 
 - Text pages could run past their buffer end and show garbled text, and
   wrapped lines could overflow the window.
+
+### Verified
+
+- `Release` workflow on tag `v0.1.1` (run 51637560829, commit `0b7014d0`)
+  passed and published
+  https://github.com/stevenfarless/Reformon/releases/tag/v0.1.1 with
+  `reformon-0.1.1.bps`, `reformon-0.1.1.ips`, `SHA256SUMS`, `patch-info.json`
+  and `RELEASE_NOTES.md` (patches and metadata only).
+- The download links in the README (`releases/latest/download/...`) work for
+  v0.1.1: `sha256sum -c SHA256SUMS` passed for both patches, applying either
+  patch to the base ROM gave SHA-256 `0f23e299…`, the same as the ROM
+  recorded in `patch-info.json` and the locally built ROM, and the patched
+  ROM booted to the Reformon title screen and started a new game in
+  Wittenberg in mGBA 0.11.0.
+- `Release` workflow on tag `v0.1.0` (run 51589843226, commit `c6320869`)
+  passed and published the GitHub release
+  https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0 with
+  `reformon-0.1.0.bps`, `reformon-0.1.0.ips`, `SHA256SUMS`, `patch-info.json`
+  and `RELEASE_NOTES.md` (patches and metadata only).
+- The download links in the README (`releases/latest/download/...`) work:
+  `sha256sum -c SHA256SUMS` passed for both patches, applying
+  `reformon-0.1.0.bps` to the base ROM gave SHA-256 `72adfa85…`, the same as
+  the ROM recorded in `patch-info.json` and the locally built ROM, and the
+  patched ROM ran the victory path in mGBA 0.11.0 with screenshots identical
+  to the built ROM run.
 
 ## [0.1.0] - 2026-12-24
 
@@ -190,5 +271,7 @@ the first playable Wittenberg chapter, published as patches only.
   object sprites as placeholders; dedicated Wittenberg maps, graphics, music
   and sound are not made yet.
 
-[Unreleased]: https://github.com/stevenfarless/Reformon/compare/v0.1.0...develop
+[Unreleased]: https://github.com/stevenfarless/Reformon/compare/v0.2.0...develop
+[0.2.0]: https://github.com/stevenfarless/Reformon/releases/tag/v0.2.0
+[0.1.1]: https://github.com/stevenfarless/Reformon/releases/tag/v0.1.1
 [0.1.0]: https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0

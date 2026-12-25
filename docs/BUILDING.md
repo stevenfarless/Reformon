@@ -222,7 +222,7 @@ sha256sum -c SHA256SUMS
 ## 9. Apply a patch
 
 Published patches are on the [Releases page](https://github.com/stevenfarless/Reformon/releases/latest)
-(for example `reformon-0.1.1.bps` and `reformon-0.1.1.ips`, with `SHA256SUMS`
+(for example `reformon-0.2.0.bps` and `reformon-0.2.0.ips`, with `SHA256SUMS`
 and `patch-info.json`). A development build from `develop` is on the
 `reformon-patch-dev-<sha>` artifact of the latest `Build` run (artifacts expire
 after 30 days), or you can make one yourself with section 8.
@@ -230,7 +230,7 @@ after 30 days), or you can make one yourself with section 8.
 With the repository's own helper (needs only Python 3):
 
 ```bash
-python3 tools/apply_patch.py reformon-0.1.1.bps baserom.gba reformon.gba
+python3 tools/apply_patch.py reformon-0.2.0.bps baserom.gba reformon.gba
 ```
 
 With [Floating IPS (Flips)](https://github.com/Alcaro/Flips), if your
@@ -238,7 +238,7 @@ distribution packages it (`sudo apt install flips`) or you build it from
 source:
 
 ```bash
-flips --apply reformon-0.1.1.bps baserom.gba reformon.gba
+flips --apply reformon-0.2.0.bps baserom.gba reformon.gba
 ```
 
 Then run `reformon.gba` in mGBA:
@@ -364,47 +364,30 @@ before tagging.
 
 ## 13. What has and has not been verified
 
-At the time this document was written:
+Recorded checks, latest first:
 
-- The patch tools and their 34 tests passed locally with synthetic data.
-- ShellCheck and `bash -n` passed on all scripts locally.
-- `Validate` passed on `main` and on pull request #45 (run 51552222843).
-- `Build` → `Compile ROM` passed on pull request #45 (run 51552222767).
-- `Build` → `Generate patches (private base ROM)` passed on `develop`
-  (run 51553041196, commit `7149ac52`): the base ROM was fetched from the
-  private assets repository, its SHA-1 matched the pinned value, agbcc and the
-  ROM built, and the artifact `reformon-patch-dev-7149ac52…` (6,727 bytes)
-  held only the BPS and IPS patches, `SHA256SUMS`, `patch-info.json` and
-  `RELEASE_NOTES.md`.
-- With the real base ROM, `sha256sum -c SHA256SUMS` passed for both patches
-  and applying either patch gave SHA-256 `2cd53305…`, the same as the ROM
-  compiled from that commit.
-- First playable run in mGBA 0.11.0 (built from source in the development
-  sandbox and driven headlessly; the runner is not part of this repository):
-  the locally built ROM and the BPS and IPS patches applied to the base ROM
-  boot, pass the FireRed intro, warp from the bedroom to Wittenberg, play the
-  opening dialogue and a full debate against Tetzel on the victory path and
-  on the defeat path, show all truth panel pages and return to the
-  overworld.
-- Applying the BPS or the IPS patch to the base ROM gives a file identical
-  (SHA-256) to the locally built ROM.
-- `Release` ran on tag `v0.1.0` (run 51589843226) and published the release
-  with `reformon-0.1.0.bps`, `reformon-0.1.0.ips`, `SHA256SUMS`,
-  `patch-info.json` and `RELEASE_NOTES.md`. Downloading the assets through the
-  README links, `sha256sum -c SHA256SUMS` passed, applying the BPS patch to
-  the base ROM gave the SHA-256 recorded in `patch-info.json`, and the patched
-  ROM ran the victory path in mGBA 0.11.0.
-- v0.1.1 emulator run in mGBA 0.11.0 (locally built ROM, driven headlessly;
-  the runner is not part of this repository): the boot screen shows the
-  REFORMON logo and NEW GAME; NEW GAME starts directly in Wittenberg as
-  Luther with no FireRed intro, Oak speech or naming screens; the opening
-  dialogue, the three debate intro pages, a full victory path (default
-  evidence, 7 exchanges), a full defeat path (risky arguments and unsupported
-  evidence), the unsupported-evidence warning, the START evidence journal
-  (excerpt and source pages), all truth panel pages, the return to the
-  overworld, the victory and defeat dialogues and the field START menu
-  (SAVE and EXIT only; the save prompt shows player name and play time) were
-  seen.
+- v0.2.0 local checks (2026-12-25): `scripts/test-engine.sh` passed (debate
+  engine 238 checks, Wittenberg data 166 checks), `python3 -m unittest
+  discover -s tools/tests` passed (34 tests), `bash scripts/validate-repo.sh`
+  and `bash -n scripts/*.sh` passed.
+- v0.2.0 build and patches: `scripts/build-rom.sh` built the 16,777,216-byte
+  ROM with SHA-256 `3607a1af…`. `scripts/make-patch.sh --version 0.2.0`
+  wrote `reformon-0.2.0.bps` (6,945,937 bytes, SHA-256 `a4dc5187…`),
+  `reformon-0.2.0.ips` (7,909,255 bytes, SHA-256 `82aec19c…`),
+  `SHA256SUMS`, `patch-info.json` and `RELEASE_NOTES.md`; `sha256sum -c
+  SHA256SUMS` passed. Applying either patch to the base ROM gave SHA-256
+  `3607a1af…`, identical to the built ROM.
+- v0.2.0 emulator run in mGBA 0.11.0 (locally built ROM and BPS-patched ROM,
+  driven headlessly; the runner is not part of this repository): boot screen,
+  NEW GAME, direct start in Wittenberg with fast text, opening scene,
+  apprentice and townswoman scenes, Tetzel's challenge, the battle-style
+  debate screen (sprites, CRED/COMP bars, message box, action menu), HELP
+  pages, NOTES and SOURCE cards with close, the CITE flow, the
+  unsupported-evidence warning and B-back to the argument grid, a full
+  victory path (5 player turns, 31 messages, `TETZEL yields the floor!` /
+  `LUTHER wins the room!`), a full defeat path (4 player turns, 3 warnings,
+  `LUTHER yields the floor!` / `TETZEL wins the room!`), the return to the
+  overworld, Tetzel's victory and defeat scenes and free movement afterwards.
 - `Release` ran on tag `v0.1.1` (run 51637560829) and published the release
   with `reformon-0.1.1.bps`, `reformon-0.1.1.ips`, `SHA256SUMS`,
   `patch-info.json` and `RELEASE_NOTES.md`. Downloading the assets through
@@ -412,7 +395,19 @@ At the time this document was written:
   to the base ROM gave SHA-256 `0f23e299…` (the value recorded in
   `patch-info.json` and the locally built ROM), and the BPS-patched ROM booted
   to the Reformon title screen and started a new game in Wittenberg in mGBA
-  0.11.0.
+  0.11.0. The v0.1.1 emulator run (built ROM) saw the boot screen, the open
+  game start, the debate intro pages, victory and defeat paths, the
+  unsupported-evidence warning, the START evidence journal, the truth panel
+  and the SAVE/EXIT field menu.
+- `Release` ran on tag `v0.1.0` (run 51589843226) and published the release
+  with `reformon-0.1.0.bps`, `reformon-0.1.0.ips`, `SHA256SUMS`,
+  `patch-info.json` and `RELEASE_NOTES.md`; downloading the assets through
+  the README links, `sha256sum -c SHA256SUMS` passed, applying the BPS patch
+  to the base ROM gave SHA-256 `72adfa85…`, and the patched ROM ran the
+  victory path in mGBA 0.11.0.
+- `Validate`, `Build` and develop patch runs for v0.1.0 and v0.1.1 are
+  recorded in `CHANGELOG.md`.
+
 - Real hardware and other emulators have **not** been tested.
 - Saving and reloading the chapter has **not** been tested.
 

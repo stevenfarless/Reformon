@@ -33,7 +33,7 @@ extern const RfDebateConfig gReformonWittenbergDebate;
 
 /* Entry function called from a map script with `callnative`. It hands the
  * screen over to the debate UI (CB2) and returns to the overworld when the
- * debate and the truth panel are finished. */
+ * debate is finished. */
 void Reformon_StartDebate(void);
 
 #endif /* REFORMON_WITTENBERG_H */

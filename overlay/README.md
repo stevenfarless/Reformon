@@ -30,34 +30,43 @@ Current contents:
 - `src/new_game.c`: upstream copy; `WarpToPlayersRoom()` warps to Pallet Town
   at (11, 12) instead of the bedroom, so a new game starts directly in
   Wittenberg. The boot screen pre-sets the player name LUTHER and the rival
-  name TETZEL.
+  name TETZEL. New games start with fast text speed (`SetDefaultOptions` and
+  `NewGameInitData`).
 - `src/start_menu.c`: upstream copy; the field START menu has SAVE and EXIT
   only, and the save screen shows the player name and play time (no location
   header, badges or Pokédex count).
 - `include/reformon/debate.h`, `src/reformon/debate.c`: the debate engine core
   (milestone 2). It is compiled into the ROM by the upstream Makefile and is
-  also built for the host tests in `tests/host/`.
+  also built for the host tests in `tests/host/`. Each argument has a short
+  battle `name` and its source class in the data; there is no truth panel.
 - `include/reformon/wittenberg.h`, `src/reformon/wittenberg.c`: the first
   playable chapter data (milestone 3): three player arguments, three opponent
-  arguments, four counters, three evidence records with full source metadata
-  and the truth panel lines. The text is compiled in with the charmap, so
-  every text is declared as a `static const u8 name[] = _("...")` array; the
-  FireRed preproc only accepts `_()` in an array initializer. The charmap has
-  no `[` or `]` characters, so citation keys are written in parentheses.
-- `src/reformon/debate_ui.c`: the full-screen debate UI. It draws white text
-  with a shadow on a dark navy backdrop (one text window on BG0, backdrop on
-  BG1), wraps text at word boundaries with the real glyph widths, and
-  paginates long texts (exchange pages, journal excerpts and sources, truth
-  panel). States: intro and how-to-win pages, argument menu, evidence menu
-  (each record is marked `- supports` or `- no support`, with the best
-  supporting record preselected), unsupported-evidence warning, exchange
-  pages, START evidence journal, truth panel and exit. There is no manual
-  concede: the player yields automatically when no argument uses remain. It
-  returns to the overworld through `CB2_ReturnToFieldContinueScript` so the
-  calling map script resumes after `waitstate`. The result is written to
-  `gSpecialVar_Result` (1 = victory, 2 = defeat). The UI state lives on the
-  heap because the linker script only places `src/*.o(ewram_data)` in EWRAM,
-  not `src/reformon/*.o(ewram_data)`.
+  arguments, four counters, three evidence records with full source metadata,
+  and short result lines. Battle names and messages are compiled in with the
+  charmap, so every text is declared as a `static const u8 name[] = _("...")`
+  array; the FireRed preproc only accepts `_()` in an array initializer. The
+  charmap has no `[` or `]` characters, so citation keys are written in
+  parentheses. Citation keys and source classes live here and in the optional
+  SOURCE card, never in spoken dialogue.
+- `src/reformon/debate_ui.c`: the battle-style debate UI. It draws a
+  procedural hall backdrop on BG1, procedural 64×64 sprites for Luther and
+  Tetzel on OBJ, status boxes with CRED and COMP bars, a battle message box
+  and a 2×2 action menu (ARGUE, CITE, NOTES, HELP) across eight BG0 windows.
+  States: initial draw, message pages, action menu, move-style argument grid,
+  evidence grid, unsupported-evidence warning, NOTES/SOURCE cards and exit.
+  ARGUE picks an argument and then evidence (supported evidence is preselected
+  and marked `+`, unsupported evidence is marked `-` and warns before citing);
+  CITE picks evidence and then argument; NOTES opens the excerpt and source
+  cards (A next, B back, L/R change record); HELP shows two hint lines.
+  Exchange messages are short battle lines with crowd reactions and meter
+  changes. There is no manual concede: the player yields automatically when no
+  argument uses remain. The UI returns to the overworld through
+  `CB2_ReturnToFieldContinueScript` so the calling map script resumes after
+  `waitstate`. The result is written to `gSpecialVar_Result` (1 = victory,
+  2 = defeat). The UI state lives on the heap because the linker script only
+  places `src/*.o(ewram_data)` in EWRAM, not `src/reformon/*.o(ewram_data)`;
+  the first four fields of the state struct (`buf`, `wrap`, `pages`, `art`)
+  are followed by `tiles`, which must stay 4-byte aligned for DMA.
 - `data/maps/PalletTown_PlayersHouse_2F/scripts.inc`: legacy entry hook.
   New games no longer pass through the bedroom, but this hook still warps
   the player to the chapter map if an older save or a warp puts them there;
@@ -69,9 +78,10 @@ Current contents:
   `MAP_PALLET_TOWN` as placeholders (compressed geography, see
   `docs/GAME_DESIGN.md` section 8); the map name is not shown. The townswoman
   object keeps the local id `LOCALID_PALLET_FAT_MAN` because the unreachable
-  Route 21 clones that object. The entry warp, the opening dialogue, the
-  apprentice, Tetzel and the woman are defined here. The map script
-  `ON_TRANSITION` sets the respawn (Pallet Town heal location, placeholder).
+  Route 21 clones that object. The entry warp, the opening scene, the
+  apprentice, Tetzel and the woman are defined here. Dialogue is natural
+  speech: no source tags and no citation keys. The map script `ON_TRANSITION`
+  sets the respawn (Pallet Town heal location, placeholder).
 
 Save state for the first playable reuses Pallet Town map variables (see
 `include/reformon/wittenberg.h`): `VAR_MAP_SCENE_PALLET_TOWN_PLAYERS_HOUSE_2F`
