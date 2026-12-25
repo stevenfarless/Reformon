@@ -6,7 +6,7 @@ Humans should read [CONTRIBUTING.md](CONTRIBUTING.md) instead.
 ## Current state
 
 The repository contains documentation, scripts, patch tools, CI and the first
-playable Wittenberg chapter (v0.2.0): the debate engine, Wittenberg data, the
+playable Wittenberg chapter (v0.2.1): the debate engine, Wittenberg data, the
 battle-style debate screen, boot screen, new-game start and map scripts. Open
 work is tracked in GitHub issues and in [docs/ROADMAP.md](docs/ROADMAP.md).
 

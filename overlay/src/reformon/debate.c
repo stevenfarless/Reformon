@@ -104,10 +104,12 @@ static void SnapshotStanding(RfDebate *debate)
     report->momentum = debate->momentum;
 }
 
-/* Best counter against `arg` for the defender: highest base strength among
- * counters that answer the argument's category or tags. When none answers,
- * the strongest counter overall is returned and *missed is set to 1. */
-static u8 PickCounter(const RfDebateConfig *config, const RfArgument *arg, u8 *missed)
+/* Best counter of `defender` against `arg`: highest base strength among the
+ * defender's counters that answer the argument's category or tags. When none
+ * answers, the defender's strongest counter is returned and *missed is set to
+ * 1. Counters of the other side are never chosen; when the defender has no
+ * counters at all, 0xFF is returned. */
+static u8 PickCounter(const RfDebateConfig *config, const RfArgument *arg, u8 defender, u8 *missed)
 {
     u8 best = 0xFF;
     u8 bestStrength = 0;
@@ -117,6 +119,8 @@ static u8 PickCounter(const RfDebateConfig *config, const RfArgument *arg, u8 *m
     for (i = 0; i < config->counter_count && i < RF_MAX_COUNTERS; i++) {
         const RfCounter *counter = &config->counters[i];
 
+        if (counter->side != defender)
+            continue;
         if ((counter->answers_categories & RF_CAT_BIT(arg->category)) == 0
             && (counter->answers_tags & arg->tags) == 0)
             continue;
@@ -128,15 +132,18 @@ static u8 PickCounter(const RfDebateConfig *config, const RfArgument *arg, u8 *m
     if (best != 0xFF)
         return best;
 
-    *missed = 1;
     for (i = 0; i < config->counter_count && i < RF_MAX_COUNTERS; i++) {
         const RfCounter *counter = &config->counters[i];
 
+        if (counter->side != defender)
+            continue;
         if (best == 0xFF || counter->strength > bestStrength) {
             best = i;
             bestStrength = counter->strength;
         }
     }
+    if (best != 0xFF)
+        *missed = 1;
     return best;
 }
 
@@ -285,7 +292,7 @@ static void ResolveExchange(RfDebate *debate, u8 actor, u8 argIndex, s8 evidence
             }
         }
 
-        counterIndex = PickCounter(config, arg, &counterMissed);
+        counterIndex = PickCounter(config, arg, defender, &counterMissed);
         if (counterIndex != 0xFF) {
             counter = &config->counters[counterIndex];
             if (!counterMissed) {

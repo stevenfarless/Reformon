@@ -81,6 +81,7 @@ static const u8 sStr39[] = _("Greek; Latin Vulgate");
 static const u8 sStr40[] = _("The Vulgate reads 'paenitentiam agite' (do penance), the Greek 'metanoeite' (repent, change your mind). The difference is disputed, not the text.");
 static const u8 sStr41[] = _("From that time Jesus began to preach, and to say, Repent: for the kingdom of heaven is at hand.");
 static const u8 sStr42[] = _("Carried by Luther from the start of the chapter.");
+static const u8 sStr43[] = _("The Fathers prayed\nfor the dead.");
 
 /*
  * Player arguments (Martin Luther). Three arguments with limited uses.
@@ -148,36 +149,50 @@ static const RfArgument sOppArgs[] = {
 };
 
 /*
- * Counters. The engine has one counter table: the defender answers with the
- * strongest counter that matches the argument's category. Counters that
- * answer scriptural and pastoral arguments are the objections raised against
- * Luther; counters that answer scholastic and procedural arguments are the
- * objections raised against Tetzel's side.
+ * Counters. Each counter names the debater who speaks it (`side`), and the
+ * defender answers only with counters of its own side. `ct_keys`,
+ * `ct_treasury` and `ct_prayer_for_dead` are Tetzel's replies to Luther;
+ * `ct_promise` and `ct_earthly_keys` are Luther's replies to Tetzel.
+ * `ct_prayer_for_dead` answers a polemical attack: Tetzel appeals to the
+ * Church's prayer for the dead (patristic practice; see HISTORICAL_SOURCES,
+ * AUGUSTINE-CONF and DENZ-CUM). Its category and strength keep the old fallback
+ * numbers for `PURGATORY!` unchanged.
  */
 static const RfCounter sCounters[] = {
     {
         "ct_keys",
         (const char *)sStr6,
         RF_CAT_PROCEDURAL, 3, 0, RF_SRC_DOC,
+        RF_SIDE_OPPONENT,
         RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0
     },
     {
         "ct_treasury",
         (const char *)sStr7,
         RF_CAT_SCHOLASTIC, 3, 1, RF_SRC_DOC,
+        RF_SIDE_OPPONENT,
         RF_CAT_BIT(RF_CAT_PASTORAL), 0
     },
     {
         "ct_promise",
         (const char *)sStr8,
         RF_CAT_SCRIPTURAL, 4, 1, RF_SRC_DOC,
+        RF_SIDE_PLAYER,
         RF_CAT_BIT(RF_CAT_SCHOLASTIC), 0
     },
     {
         "ct_earthly_keys",
         (const char *)sStr9,
         RF_CAT_PASTORAL, 3, 0, RF_SRC_DOC,
+        RF_SIDE_PLAYER,
         RF_CAT_BIT(RF_CAT_PROCEDURAL), 0
+    },
+    {
+        "ct_prayer_for_dead",
+        (const char *)sStr43,
+        RF_CAT_PATRISTIC, 2, 0, RF_SRC_DOC,
+        RF_SIDE_OPPONENT,
+        RF_CAT_BIT(RF_CAT_POLEMICAL), 0
     },
 };
 

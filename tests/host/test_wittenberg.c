@@ -88,6 +88,7 @@ static void TestShape(void)
         CHECK(k->category < RF_CAT_COUNT);
         CHECK(k->strength >= 1 && k->strength <= 5);
         CHECK(k->answers_categories != 0 || k->answers_tags != 0);
+        CHECK(k->side == RF_SIDE_PLAYER || k->side == RF_SIDE_OPPONENT);
     }
     for (i = 0; i < c->evidence_count; i++) {
         const RfEvidence *e = &c->evidence[i];
@@ -236,9 +237,60 @@ static void TestCollectedMask(void)
     CHECK(rf_debate_evidence_left(&d, RF_EV_ALBRECHT_INSTRUCTION) == 0);
 }
 
+/* Each debater answers with its own lines only: Tetzel never speaks a line
+ * written for Luther, and Luther never speaks a line written for Tetzel. */
+static void TestCountersStayOnTheirSide(void)
+{
+    RfDebate d;
+    const RfDebateConfig *c = &gReformonWittenbergDebate;
+    int guard = 0;
+    int tetzelLines = 0;
+    int lutherLines = 0;
+
+    /* Luther's polemical PURGATORY! is answered by Tetzel's own counter. */
+    rf_debate_init(&d, c);
+    d.momentum = 1;
+    CHECK(rf_debate_player_act(&d, 2, -1) == 1);
+    CHECK(d.last.counter_index != 0xFF);
+    CHECK(d.last.counter_missed == 0);
+    CHECK(c->counters[d.last.counter_index].side == RF_SIDE_OPPONENT);
+    CHECK(strcmp(c->counters[d.last.counter_index].id, "ct_prayer_for_dead") == 0);
+    CHECK(d.last.force == 2);
+
+    /* In a full game every reply belongs to the debater who gives it. */
+    rf_debate_init(&d, c);
+    while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
+        if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+            int a;
+            for (a = 0; a < c->player_arg_count; a++) {
+                if (d.side[RF_SIDE_PLAYER].arg_uses[a] > 0)
+                    break;
+            }
+            if (a >= c->player_arg_count) {
+                CHECK(rf_debate_player_concede(&d) == 1);
+                continue;
+            }
+            CHECK(rf_debate_player_act(&d, (u8)a, BestEvidence(&d, c->player_args[a].category)) == 1);
+        } else {
+            CHECK(rf_debate_opponent_act(&d) == 1);
+        }
+        if (d.last.counter_index != 0xFF) {
+            u8 responder = (u8)(d.last.actor ^ 1);
+            CHECK(c->counters[d.last.counter_index].side == responder);
+            if (responder == RF_SIDE_OPPONENT)
+                tetzelLines++;
+            else
+                lutherLines++;
+        }
+    }
+    CHECK(tetzelLines > 0);
+    CHECK(lutherLines > 0);
+}
+
 int main(void)
 {
     TestShape();
+    TestCountersStayOnTheirSide();
     TestCarefulPlayWins();
     TestCarelessPlayLoses();
     TestCollectedMask();

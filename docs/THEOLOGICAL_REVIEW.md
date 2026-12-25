@@ -108,6 +108,8 @@ Checklist for a doctrinal exchange:
 - [ ] Is there a real counterargument from the other side that answers the
       strongest point, rather than an easy one?
 - [ ] Does the losing side in the scene still get its best objection heard?
+- [ ] Does each debater use only arguments and counters written for that side
+      (the engine filters counters by `RfCounter.side`)?
 - [ ] Is every line's source class recorded in the C data, with a citation key
       for `DOC`, `REPORTED` and `LEGEND` lines?
 - [ ] Does on-screen text stay natural speech, with no source tags, citation
@@ -157,6 +159,7 @@ Add one row per reviewed piece of content. Do not delete rows.
 | ID | Content (chapter / record / scene) | Reviewer | Date | Result | Notes |
 | --- | --- | --- | --- | --- | --- |
 | W17-1 | Wittenberg 1517: opening scene, apprentice, townswoman and Tetzel scenes, three evidence records (WA-95, KOHLER-INSTR, Matt 4:17), debate arguments and counters, result lines (v0.2.0 text) | Author self-check (maintainer as author) | 2026-12-25 | Self-check done; independent sign-off pending | On-screen text is natural speech with no source tags or citation keys; source classes and citations live in `wittenberg.c` and `HISTORICAL_SOURCES.md`; the border-town meeting and Tetzel's closing lines are fictional. Needs a second reviewer per section 6. |
+| W17-2 | Wittenberg 1517 (v0.2.1): Tetzel's reply to `PURGATORY!` ("The Fathers prayed for the dead.") and side-filtered counters | Author self-check (maintainer as author) | 2026-12-25 | Self-check done; independent sign-off pending | Tetzel answers only with his own lines; the new counter appeals to the Church's established practice of prayer for the dead (patristic; `AUGUSTINE-CONF`, `DENZ-CUM`), not to a Tridentine definition. Category and strength keep the exchange numbers unchanged. Needs a second reviewer per section 6. |
 
 ## 8. What review does not decide
 

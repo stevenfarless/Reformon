@@ -38,11 +38,34 @@ Current contents:
 - `include/reformon/debate.h`, `src/reformon/debate.c`: the debate engine core
   (milestone 2). It is compiled into the ROM by the upstream Makefile and is
   also built for the host tests in `tests/host/`. Each argument has a short
-  battle `name` and its source class in the data; there is no truth panel.
+  battle `name` and its source class in the data; `RfCounter.side` belongs to
+  the debater who speaks the counter, and `PickCounter` only selects counters
+  of the defender's side (no own-side counter means no counter line). There
+  is no truth panel.
+- `graphics/object_events/pics/people/{luther,tetzel}.png`: original
+  overworld sprite sheets for Luther (the player) and Tetzel (160×32, ten
+  16×32 frames, 4bpp indexed PNG, PNG palette equals the existing
+  `player.pal` and `npc_white.pal`). Luther: black Augustinian habit, tonsure,
+  white collar, belt with a gold buckle. Tetzel: red biretta, white habit
+  with red trim and cowl, gold pouch.
+- `include/constants/event_objects.h`,
+  `src/data/object_events/object_event_graphics.h`,
+  `object_event_pic_tables.h`, `object_event_graphics_info.h`,
+  `object_event_graphics_info_pointers.h`: upstream copies that register
+  `OBJ_EVENT_GFX_LUTHER` (152) and `OBJ_EVENT_GFX_TETZEL` (153) with the
+  standard 16×32 OAM, `sAnimTable_Standard`, the existing player and white
+  NPC palettes, and 10-frame picture tables (frame 9 repeats the south stand
+  pose for the raise-hand animation).
+- `src/field_player_avatar.c`: upstream copy; the male normal player avatar
+  uses `OBJ_EVENT_GFX_LUTHER`.
+- `spritesheet_rules.mk`: upstream copy with `-mwidth 2 -mheight 4` rules for
+  the two new PNG sheets, so gbagfx stores the 16×32 frames in OAM tile order
+  (the generic PNG rule stores tiles row-major across the whole sheet).
 - `include/reformon/wittenberg.h`, `src/reformon/wittenberg.c`: the first
   playable chapter data (milestone 3): three player arguments, three opponent
-  arguments, four counters, three evidence records with full source metadata,
-  and short result lines. Battle names and messages are compiled in with the
+  arguments, five counters (three for Tetzel, two for Luther; `RfCounter.side`
+  names the speaker), three evidence records with full source metadata, and
+  short result lines. Battle names and messages are compiled in with the
   charmap, so every text is declared as a `static const u8 name[] = _("...")`
   array; the FireRed preproc only accepts `_()` in an array initializer. The
   charmap has no `[` or `]` characters, so citation keys are written in
@@ -76,7 +99,8 @@ Current contents:
   (Wittenberg, 1517) as an override of the Pallet Town exterior. It reuses
   `LAYOUT_PALLET_TOWN`, `MAPSEC_PALLET_TOWN`, `MUS_PALLET` and the map id
   `MAP_PALLET_TOWN` as placeholders (compressed geography, see
-  `docs/GAME_DESIGN.md` section 8); the map name is not shown. The townswoman
+  `docs/GAME_DESIGN.md` section 8); the map name is not shown. Tetzel's
+  object uses `OBJ_EVENT_GFX_TETZEL`; the player is `OBJ_EVENT_GFX_LUTHER`. The townswoman
   object keeps the local id `LOCALID_PALLET_FAT_MAN` because the unreachable
   Route 21 clones that object. The entry warp, the opening scene, the
   apprentice, Tetzel and the woman are defined here. Dialogue is natural
@@ -90,4 +114,4 @@ Save state for the first playable reuses Pallet Town map variables (see
 result). A dedicated save block is still to be designed.
 
 See `docs/ROADMAP.md` for what remains open (custom Wittenberg maps and
-graphics, save data, audio, further chapters).
+tiles, final character art and audio, save data, further chapters).
