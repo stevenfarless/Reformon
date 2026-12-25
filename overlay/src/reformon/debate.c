@@ -466,14 +466,3 @@ u8 rf_debate_opponent_act(RfDebate *debate)
     }
     return 1;
 }
-
-const char *rf_debate_result_line(const RfDebate *debate)
-{
-    if (debate->config == 0 || debate->config->truth == 0)
-        return "";
-    if (debate->outcome == RF_OUTCOME_VICTORY)
-        return debate->config->truth->victory_line;
-    if (debate->outcome == RF_OUTCOME_DEFEAT)
-        return debate->config->truth->defeat_line;
-    return "";
-}

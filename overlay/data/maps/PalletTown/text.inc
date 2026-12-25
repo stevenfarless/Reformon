@@ -1,67 +1,78 @@
 @ Reformon first playable: Wittenberg dialogue.
-@ Every line carries a source label: (DOC), (REPORTED) or (FICT).
-@ Citation keys refer to docs/HISTORICAL_SOURCES.md.
+@ Natural speech only: no source tags, no citation keys. Provenance lives in
+@ overlay/src/reformon/wittenberg.c and docs/HISTORICAL_SOURCES.md.
 @
-@ The FireRed message box holds two lines of up to 36 characters. Each page
-@ below is written out with explicit line breaks so the box never has to
-@ scroll a longer block of text.
+@ The FireRed message box holds two lines per page. Each page below is
+@ written out with explicit line breaks so the box never has to scroll.
 
 Reformon_Text_OpeningTown:
-	.string "(FICT) Wittenberg, 1517.\p"
-	.string "A small town in Electoral\nSaxony.\p"
-	.string "People talk of little but the\npreachers of indulgences nearby.$"
+	.string "Wittenberg, 1517.\p"
+	.string "A small Saxon town with\na new university.\p"
+	.string "Lately its biggest trade\nis selling forgiveness.$"
 
 Reformon_Text_OpeningThesis:
-	.string "(DOC) 95 Theses, thesis 1:\p"
-	.string "Our Lord and Master Jesus\nChrist, in saying 'Repent',\p"
-	.string "meant that the whole life of\nbelievers should be repentance.\p"
-	.string "(WA-95, WA 1:233; LW 31:25)$"
+	.string "You are Brother Martin\nLuther, teacher of Bible.\p"
+	.string "Your first thesis makes\none point:\p"
+	.string "Christ says 'Repent'.\p"
+	.string "Not 'Pay'. Not 'buy a\ncertificate'. Repent.\p"
+	.string "People are talking about\nit. One man is not happy.$"
 
 Reformon_Text_OpeningTetzel:
-	.string "(REPORTED) A preacher named\nJohann Tetzel has preached\p"
-	.string "indulgences in this region.\p"
-	.string "People say that when the coin\nrings in the chest, a soul\p"
-	.string "flies free from purgatory.\p"
-	.string "(WA-95, thesis 27;\nTETZEL-1518)$"
+	.string "A preacher named Johann\nTetzel is working nearby.\p"
+	.string "His sales pitch is simple:\p"
+	.string "'A coin in the chest.\p"
+	.string "A soul flies free from\npurgatory.'\p"
+	.string "The crowds love it.\p"
+	.string "The chest is getting heavy.$"
 
 Reformon_Text_OpeningChallenge:
-	.string "(FICT) TETZEL: You are the\nWittenberg monk who attacks\p"
-	.string "holy indulgences?\p"
-	.string "Then answer me with arguments,\nnot with theses on a door.$"
+	.string "TETZEL: Well, well. The\nmonk from Wittenberg.\p"
+	.string "I hear you have written\nsome theses about my work.\p"
+	.string "Then defend them, Brother.\p"
+	.string "Talk is cheap. Let us see\nwhat you can prove.$"
 
 Reformon_Text_OpeningEvidence:
-	.string "(FICT) You carry your\nNinety-five Theses and\p"
-	.string "the text of Matthew 4:17\nas evidence.\p"
-	.string "Speak to Tetzel to begin\nthe debate.\p"
-	.string "The printer's apprentice has\nthe Instructio for preachers.$"
+	.string "You have your theses, and\nthe words of Christ.\p"
+	.string "Speak to Tetzel when you\nare ready to argue.\p"
+	.string "The printer's apprentice\nhas the preachers' rulebook.\p"
+	.string "It may be useful. Talk to\nhim first.$"
 
 Reformon_Text_TetzelBefore:
-	.string "TETZEL: Come, monk. Let us see\nwhether your theses can stand.$"
+	.string "TETZEL: Come on, monk.\p"
+	.string "Show me what your little\ntheses are worth.$"
 
 Reformon_Text_TetzelAfterVictory:
-	.string "(FICT) TETZEL: The room is\nyours today.\p"
-	.string "But a debate is not a council,\nand Rome will answer you.$"
+	.string "TETZEL: The crowd is yours\ntoday, monk.\p"
+	.string "Enjoy it.\p"
+	.string "Heidelberg will hear your\ntheology next spring.\p"
+	.string "God help them.\p"
+	.string "Rome keeps sharper pens\nthan mine.\p"
+	.string "You will meet them soon\nenough.$"
 
 Reformon_Text_TetzelAfterDefeat:
-	.string "(FICT) TETZEL: The Church's\nmercy is not for sale.\p"
-	.string "Go and study, monk.$"
+	.string "TETZEL: Not today, Brother.\p"
+	.string "Go and read your Bible.\p"
+	.string "Come back when you have\na better answer.\p"
+	.string "I will keep the chest\nwarm for you.$"
 
 Reformon_Text_ApprenticeBefore:
-	.string "(FICT) APPRENTICE: Brother\nMartin! I printed the Instructio\p"
-	.string "for the indulgence preachers.\p"
-	.string "Look at the conditions in it.$"
+	.string "APPRENTICE: Brother Martin!\p"
+	.string "I printed the preachers'\ninstructions today.\p"
+	.string "Look at this. Four\nconditions for an indulgence.\p"
+	.string "And a price list for\nalms, sorted by rank.\p"
+	.string "Here, take a copy.$"
 
 Reformon_Text_ApprenticeAfter:
-	.string "(DOC) Instructio summaria\n(1517):\p"
-	.string "The grace of the indulgence\nrequires contrition, confession,\p"
-	.string "communion and prayer for the\nPope.\p"
-	.string "The alms are set by rank.\p"
-	.string "(KOHLER-INSTR) The record is\nadded to your evidence journal.$"
+	.string "APPRENTICE: Four conditions:\ncontrition, confession,\p"
+	.string "communion, and prayer for\nthe Pope.\p"
+	.string "Then the alms. Princes pay\nmore than poor folk.\p"
+	.string "I put it with your papers.$"
 
 Reformon_Text_ApprenticeDone:
-	.string "APPRENTICE: The press is busy,\nbrother.\p"
-	.string "If I print your Theses, will\nthey sell?$"
+	.string "APPRENTICE: The press is\nbusy, brother.\p"
+	.string "If I print your Theses,\nwill they sell?$"
 
 Reformon_Text_Woman:
-	.string "(FICT) WOMAN: They say a coin\nfrees a soul from purgatory.\p"
-	.string "Is that true, Doctor Luther?$"
+	.string "WOMAN: They say a coin in\nthe chest frees a soul.\p"
+	.string "Is that true, Doctor\nLuther?\p"
+	.string "My husband says the coin\nbuys dinner instead.$"

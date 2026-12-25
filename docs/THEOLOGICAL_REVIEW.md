@@ -1,10 +1,10 @@
 # Reformon — Theological Review
 
-Reformon is a comedy, but it is a comedy about real theological arguments.
-This document defines how the project keeps that treatment accurate and fair.
-The first playable chapter text (opening dialogue, debate arguments, evidence
-records, truth panel) has had an author self-check only; an independent
-reviewer sign-off is still pending (section 7).
+Reformon is a comedy about real theological arguments. This document gives the
+editorial rules that keep the treatment accurate and fair. The first playable
+chapter text (opening scene, apprentice and Tetzel scenes, debate arguments,
+counters, evidence records and result lines) has had an author self-check
+only; an independent reviewer sign-off is still pending (section 6).
 
 ## 1. Purpose
 
@@ -51,7 +51,7 @@ Catholic positions 1517–1521, drawn from the same period:
 Remember that Catholic theology was not one block. Thomists, Scotists and
 nominalists differed on merit, grace and the power of the keys. Where a
 character is a Thomist (Cajetan) or a Dominican preacher (Tetzel), let them
-argue from that school, and note the distinction in the source panel.
+argue from that school, and note the distinction in the sources.
 
 ## 3. Forbidden anachronisms
 
@@ -79,7 +79,7 @@ These are the most common mistakes. Treat each as a review blocker.
    Protestation; "Lutheran" was originally a polemical label used by
    opponents; "Roman Catholic" as a common name is later. Characters may use
    "evangelical", "the Church", "the Roman Church", "papists" (polemical) in
-   period-appropriate ways, and the source panel can explain the terms.
+   period-appropriate ways, and the sourcing notes can explain the terms.
 6. **Modern categories on doctrine.** "Works-righteousness", "conservative",
    "liberal", "fundamentalist", "literalist", "social justice" are modern
    labels. Describe positions in the terms of the period.
@@ -101,18 +101,17 @@ the other side's conclusion."
 Checklist for a doctrinal exchange:
 
 - [ ] Does the argument quote or fairly paraphrase an actual primary text from
-      the period, cited in `HISTORICAL_SOURCES.md`?
+      the period, listed in `HISTORICAL_SOURCES.md`?
 - [ ] Would a defender of that position in 1517–1521 recognise it as their
       own, not a version invented at the time of the Council of Trent or the
       19th century?
 - [ ] Is there a real counterargument from the other side that answers the
       strongest point, rather than an easy one?
 - [ ] Does the losing side in the scene still get its best objection heard?
-- [ ] Does the game avoid stating that a debate outcome proves a doctrinal
-      conclusion? (See the "What did this debate prove?" panel in
-      `GAME_DESIGN.md`.)
-- [ ] Is every line labelled `DOC`, `REPORTED`, `LEGEND` or `FICT`, with a
-      citation for the first three?
+- [ ] Is every line's source class recorded in the C data, with a citation key
+      for `DOC`, `REPORTED` and `LEGEND` lines?
+- [ ] Does on-screen text stay natural speech, with no source tags, citation
+      keys, footnotes or stage directions?
 
 ## 5. Satire rules
 
@@ -127,23 +126,23 @@ Checklist for a doctrinal exchange:
 - Satire must not make a historically false statement for a laugh. If the
   laugh depends on a falsehood, rewrite the scene; this is the "history
   first" rule.
-- The player may enjoy defeating Tetzel in a debate. The game then shows the
-  source panel: what Tetzel actually argued, and what the indulgence doctrine
-  actually claimed.
+- The player may enjoy defeating Tetzel in a debate. Tetzel still argues his
+  case at full strength in the exchange, and the historical notes stay in the
+  docs and in the optional SOURCE card.
 
 ## 6. Review process
 
-1. **Author self-check:** the author fills in the checklist and attaches
-   citation keys for every `DOC`/`REPORTED`/`LEGEND` line and every evidence
-   record.
-2. **Historical check:** dates, places, attendance and sequence of events
-   against `HISTORICAL_SOURCES.md`.
-3. **Theological check:** the timeline table in section 2, the forbidden
-   anachronisms, and the steelman test.
-4. **Source panel check:** the "What did this debate prove?" panel states
-   what is historical, what is disputed and what is fiction.
-5. **Sign-off:** the reviewer records the result below. A pull request with
-   unreviewed historical or theological content is not merged into
+One source check per chapter. It happens outside the game and never appears
+on screen.
+
+1. **Author check:** the author fills in the checklist, records the source
+   class and citation key for every argument, counter and evidence record in
+   the C data, and checks the scenes against `HISTORICAL_SOURCES.md`.
+2. **Source check:** dates, places, attendance and sequence of events against
+   `HISTORICAL_SOURCES.md`; the timeline table in section 2, the forbidden
+   anachronisms and the steelman test.
+3. **Sign-off:** the reviewer records the result in section 7. A pull request
+   with unreviewed historical or theological content is not merged into
    `develop`.
 
 Roles: for now the maintainer acts as both author and reviewer, so at least
@@ -157,13 +156,11 @@ Add one row per reviewed piece of content. Do not delete rows.
 
 | ID | Content (chapter / record / scene) | Reviewer | Date | Result | Notes |
 | --- | --- | --- | --- | --- | --- |
-| W17-1 | Wittenberg 1517: opening dialogue, apprentice and Tetzel scenes, three evidence records (WA-95, KOHLER-INSTR, Matt 4:17), debate arguments and counters, truth panel | Author self-check (maintainer as author) | 2026-12-24 | Self-check done; independent sign-off pending | Every `DOC`/`REPORTED` line is labelled and cited; the border-town meeting and Tetzel's closing lines are marked `FICT`; the truth panel says a debate does not establish a claim. Needs a second reviewer per section 6. |
+| W17-1 | Wittenberg 1517: opening scene, apprentice, townswoman and Tetzel scenes, three evidence records (WA-95, KOHLER-INSTR, Matt 4:17), debate arguments and counters, result lines (v0.2.0 text) | Author self-check (maintainer as author) | 2026-12-25 | Self-check done; independent sign-off pending | On-screen text is natural speech with no source tags or citation keys; source classes and citations live in `wittenberg.c` and `HISTORICAL_SOURCES.md`; the border-town meeting and Tetzel's closing lines are fictional. Needs a second reviewer per section 6. |
 
 ## 8. What review does not decide
 
 The review checks accuracy and fairness. It does not settle the theological
-disputes themselves. Where Catholics and Protestants still disagree (for
-example, on the rule of faith, justification, or the sacraments), the game
-presents both readings and leaves the judgment open, with sources. The panel
-may say "Catholics and Lutherans read this differently; here is each reading",
-but it must not say "the debate proves X is true."
+disputes themselves. Where Catholics and Protestants disagree (for example,
+on the rule of faith, justification, or the sacraments), the game gives each
+side its best case and lets the player enjoy the argument.

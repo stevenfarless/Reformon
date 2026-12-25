@@ -6,10 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Reformon is a satirical but historically serious RPG. Content proposals must
-        state their historical basis and must not present fictional dialogue as
-        documented history. See `docs/HISTORICAL_SOURCES.md` and
-        `docs/THEOLOGICAL_REVIEW.md`.
+        Reformon is a funny, historically grounded RPG. Content proposals should
+        name their historical basis and keep fictional scenes apart from documented
+        history. See `docs/HISTORICAL_SOURCES.md` and `docs/THEOLOGICAL_REVIEW.md`.
   - type: textarea
     id: summary
     attributes:

@@ -17,9 +17,10 @@ are all welcome. You do not need to be an expert programmer to help.
 5. **Keep documentation in sync.** If you change behaviour, scripts or
    workflows, update the matching document in the same pull request.
 6. **Cite your sources for historical and theological claims.** Use the format
-   in [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md). Mark dialogue
-   as documented or fictional as described in
-   [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
+   in [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md). Record source
+   classes and citations in the data. On-screen dialogue is natural speech:
+   no source tags, citation keys or stage directions (see
+   [docs/COURSE_CORRECTIONS.md](docs/COURSE_CORRECTIONS.md)).
 7. **Do not use AI attribution.** Do not add AI co-author lines, "generated
    by" notes or similar text to commits, pull requests, documentation or
    releases. You are responsible for what you submit.
@@ -124,7 +125,8 @@ dialogue:
 - Add or update the source entry in [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md).
 - Follow the rules in [docs/THEOLOGICAL_REVIEW.md](docs/THEOLOGICAL_REVIEW.md):
   present the strongest defensible form of each side, do not project later
-  theology backward, and label fiction as fiction.
+  theology backward, and keep history and fiction apart in the data and the
+  review log.
 - Keep satire aimed at institutions, arguments and human folly, not at
   believers as people.
 

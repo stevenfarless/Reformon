@@ -1,10 +1,11 @@
 # Reformon — Game Design
 
 Status: the debate rules in section 6 are implemented in the host-tested engine
-core (`overlay/src/reformon/debate.c`); section 6.8 records the exact
-constants. There are no maps, dialogue, graphics or game data yet. Numbers and
-lists marked "proposal" outside section 6.8 are starting points for later
-milestones, not implemented behaviour.
+core (`overlay/src/reformon/debate.c`) and played on the battle-style screen
+in `overlay/src/reformon/debate_ui.c`. Section 6.7 records the exact
+constants. The first playable chapter (section 8) runs against Tetzel.
+Numbers and lists marked "proposal" outside section 6.7 are starting points
+for later milestones, not implemented behaviour.
 
 ## 1. Identity
 
@@ -18,7 +19,6 @@ Martin Luther and the early Protestant Reformation, built on Pokémon FireRed
 | Base game | Pokémon FireRed, revision 0 (English), GBA decompilation |
 | Campaign period | 1517–1521 |
 | Tone | Historical humor and satire |
-| Narrative perspective | Academic and historically critical |
 | Battle system | Theological debate + collectible evidence |
 
 ### Design pillars
@@ -30,14 +30,14 @@ Martin Luther and the early Protestant Reformation, built on Pokémon FireRed
    in their best defensible form for the year in which they are spoken.
    Satire targets arguments, institutions and human folly, not the dignity of
    believers.
-3. **Persuasion is not truth.** Winning a debate is a game event. Whether a
-   claim is historically or theologically true is a separate question, shown
-   in a source panel. The game never equates the two.
+3. **Play it straight.** The game is a story, not a lecture. Characters talk,
+   the crowd reacts, the player enjoys winning and feels the sting of losing,
+   and the story goes on either way.
 4. **Luther in his own time.** The protagonist is the Luther of 1517–1521, not
    a later Lutheran or Reformed system. See section 5 and
    [THEOLOGICAL_REVIEW.md](THEOLOGICAL_REVIEW.md).
-5. **The player is a reader and an advocate.** The player collects evidence,
-   checks its provenance, and decides what to cite. Evidence can be misused.
+5. **The player is an advocate.** The player collects evidence, checks its
+   provenance, and decides what to cite. Evidence can be misused.
 
 ## 2. Campaign structure
 
@@ -55,10 +55,10 @@ Martin Luther and the early Protestant Reformation, built on Pokémon FireRed
 preacher in Wittenberg. The indulgence campaign of Archbishop Albrecht of
 Mainz is preached by Johann Tetzel near Jüterbog, outside Saxony; Wittenberg
 people crossed the border to buy indulgences. Luther writes the *Ninety-five
-Theses* and sends them to Albrecht on 31 October 1517. Note: the story that
-Luther nailed the theses to the castle church door on that day is a later
-account; the letters are the firm evidence. The game may show the door scene,
-but the source panel must say exactly that. See
+Theses* and sends them to Albrecht on 31 October 1517. The story that Luther
+nailed the theses to the castle church door on that day is a later account;
+the letter to Albrecht is the firm evidence. The game may show the door scene
+as a scene; its source class in the data is `REPORTED`. See
 [HISTORICAL_SOURCES.md](HISTORICAL_SOURCES.md).
 
 **2. Heidelberg, 1518.** At the Augustinian chapter, Luther defends a
@@ -77,14 +77,15 @@ Rome.
 
 **4. Worms, 1521.** Luther appears before the Diet under a safe-conduct from
 Emperor Charles V. Asked to recant his writings, he asks for a night to think
-and returns with a refusal (the exact words of the famous "Here I stand"
-sentence are reported in later printed accounts; see the sources document).
-The Edict of Worms declares him an outlaw. Frederick the Wise protects him.
+and returns with a refusal. The exact words of the famous "Here I stand"
+sentence come from later printed accounts; its source class is `REPORTED` (see
+[HISTORICAL_SOURCES.md](HISTORICAL_SOURCES.md)). The Edict of Worms declares
+him an outlaw. Frederick the Wise protects him.
 
 **5. Wartburg, 1521.** "Junker Jörg" hides in Wartburg Castle and begins the
 German New Testament from Erasmus's Greek text. The full German New Testament
 (*September Testament*) appears in September 1522. The ink-stain story is a
-later legend (17th century) and must be labelled as legend.
+17th-century legend; its source class is `LEGEND`.
 
 ## 3. Cast
 
@@ -108,29 +109,38 @@ Minor figures who may appear with source checks: Johann von Staupitz,
 Archbishop Albrecht of Mainz, Johannes Bugenhagen, Johannes Brenz, Jan Hus
 (1409–1415, as a remembered figure), and the Wittenberg students.
 
-## 4. Dialogue and source labelling
+## 4. Dialogue and provenance
 
-Every line of scripted dialogue in the game data carries a source type. The
-in-game "source panel" (opened with a button) and the evidence journal show
-it.
+On screen, characters speak like people. Dialogue and narration carry no
+source tags, no citation keys and no stage directions.
 
-| Tag | Meaning | Display |
-| --- | --- | --- |
-| `DOC` | Documented: close paraphrase or translation of a text that survives and is cited. | Green "Documented" with citation |
-| `REPORTED` | Reported by later or secondary sources; the wording or event is uncertain. | Amber "Reported, source uncertain" with citation |
-| `LEGEND` | Later legend or tradition, not contemporary evidence. | Purple "Later legend" with explanation |
-| `FICT` | Fictional dialogue written for the game, consistent with the person's documented positions. | Grey "Fictional dialogue" |
+Provenance lives in the data and in the docs:
+
+| Tag (internal only) | Meaning |
+| --- | --- |
+| `DOC` | Documented: close paraphrase or translation of a text that survives and is cited. |
+| `REPORTED` | Reported by later or secondary sources; the wording or event is uncertain. |
+| `LEGEND` | Later legend or tradition, not contemporary evidence. |
+| `FICT` | Fictional dialogue written for the game, consistent with the person's documented positions. |
 
 Rules:
 
+- Every debate argument, opponent line and counter carries its source class in
+  the C data (`RfArgument.source_type`, `RfCounter.source_type`).
+- Every evidence record carries full provenance metadata (section 7). The
+  debate's NOTES card shows the excerpt; its SOURCE card shows the reliability
+  class and citation. Both are optional back matter opened on purpose.
+- Opening scenes and chapter dialogue are checked against
+  [HISTORICAL_SOURCES.md](HISTORICAL_SOURCES.md) and logged in
+  [THEOLOGICAL_REVIEW.md](THEOLOGICAL_REVIEW.md).
 - A character never states a position they did not hold in that year.
-- Humor in `DOC` and `REPORTED` lines comes from the real wording and
-  context. Jokes in `FICT` lines must not distort the argument.
-- Every `DOC`, `REPORTED` and `LEGEND` line has a citation key from
-  [HISTORICAL_SOURCES.md](HISTORICAL_SOURCES.md).
+- Humor in `DOC` and `REPORTED` lines comes from the real wording and context.
+  Jokes in `FICT` lines must not distort the argument.
 - The "Here I stand" speech is `REPORTED` (later printed accounts), not `DOC`.
 - The "nailed to the door" scene is `REPORTED`.
 - The ink-stain story at the Wartburg is `LEGEND`.
+- Tetzel preached near Jüterbog, not in Wittenberg. The encounter is a
+  border-town meeting and its source class is `FICT`.
 
 ## 5. Theological guardrails
 
@@ -152,22 +162,22 @@ These are binding for writers and reviewers:
 4. **Distinguish doctrines from abuses.** Indulgence marketing, simony and
    clerical ignorance are real targets of contemporary satire; they do not
    by themselves refute Catholic doctrine.
-5. **Name the genre of every claim.** "Luther argued X in 1520" (historical),
-   "Catholic theology holds Y" (doctrinal), and "the game's Luther says Z"
-   (fictional) are different statements. See
-   [THEOLOGICAL_REVIEW.md](THEOLOGICAL_REVIEW.md) for the review checklist.
+5. **Keep history and fiction apart.** "Luther argued X in 1520" (historical),
+   "Catholic theology holds Y" (doctrinal) and "the game's Luther says Z"
+   (fictional) are different statements; the data, the review log and the
+   sources list keep them apart. See [THEOLOGICAL_REVIEW.md](THEOLOGICAL_REVIEW.md)
+   for the review checklist.
 
 ## 6. Debate system
 
-Pokémon battles are replaced by debates. This section specifies the rules the
-milestone 2 prototype must implement. It uses two independent layers:
-**arguments** (what you say) and **evidence** (what you cite).
+Pokémon battles are replaced by debates. The system uses two independent
+layers: **arguments** (what you say) and **evidence** (what you cite).
 
 ### 6.1 State
 
 Each side (player and opponent) has:
 
-| Variable | Meaning | Range (proposal) | Loss condition |
+| Variable | Meaning | Range | Loss condition |
 | --- | --- | --- | --- |
 | Credibility | How much weight the listeners give your case overall | 0–100, starts 50 | ≤ 0 → you lose the debate |
 | Composure | Self-control under attack | 0–100, starts 50 | ≤ 0 → you lose by breaking down or ranting |
@@ -175,7 +185,7 @@ Each side (player and opponent) has:
 
 Shared state:
 
-| Variable | Meaning | Range (proposal) |
+| Variable | Meaning | Range |
 | --- | --- | --- |
 | Momentum | Who currently has the initiative and the attention of the room | −10 to +10 (positive favours the player) |
 | Exchange count | Number of exchanges resolved | 0–N (debate specific) |
@@ -189,12 +199,13 @@ the bonus of the next exchange, but it never wins a debate on its own.
 
 ### 6.2 Arguments
 
-Every argument the player can use is a record:
+Every argument on the debate menu is a record:
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `id` | string | Stable identifier, for example `arg_indulgence_mercy` |
-| `text` | script string | What the character says |
+| `name` | battle label | Short shout for menus and messages, for example `REPENT!` |
+| `text` | script string | What the character says in the message box |
 | `category` | enum | `scriptural`, `patristic`, `scholastic`, `pastoral`, `polemical`, `procedural` |
 | `strength` | 1–5 | Base force in an exchange |
 | `uses` | 1–3 | How often it may be used in one debate |
@@ -202,12 +213,12 @@ Every argument the player can use is a record:
 | `countered_by` | list of argument tags | Categories or tags that answer it well |
 | `counters` | list of argument tags | Tags it answers well |
 | `risk` | enum | `low`, `medium`, `high`: how badly it backfires when answered |
-| `source_type` | `DOC`/`REPORTED`/`FICT` | Source classification of the line itself |
+| `source_type` | `DOC`/`REPORTED`/`FICT` | Source classification of the line in the data (never shown on screen) |
 | `evidence_slots` | list | Which evidence categories can support it (usually `match`) |
 | `flavor_group` | enum | Tone: `serious`, `sharp`, `wry`, `pastoral` |
 
-**Categories and matchup (proposal).** Each category answers one other and is
-answered by another, like a triangular pattern but with a few cross-links:
+**Categories and matchup.** Each category answers one other and is answered by
+another, like a triangular pattern but with a few cross-links:
 
 | Category | Strong against | Weak against | Notes |
 | --- | --- | --- | --- |
@@ -247,7 +258,7 @@ Rules:
 
 ### 6.4 Exchange resolution
 
-One exchange (proposal, to be tuned in milestone 2):
+One exchange:
 
 1. Turn order is decided by momentum (tie: the opponent opens).
 2. The active side picks an argument with uses left and, optionally, one
@@ -271,44 +282,27 @@ One exchange (proposal, to be tuned in milestone 2):
    Otherwise the debate ends after N exchanges, and the side with the better
    combined standing (credibility, then composure, then momentum) wins.
 
-### 6.5 Winning an exchange is not establishing truth
-
-This is a core requirement. After each debate the game shows a
-**"What did this debate prove?"** panel, which reports three separate things:
-
-| Line | Meaning |
-| --- | --- |
-| Debate result | Who won the room, as a game outcome |
-| Historical record | What sources say actually happened (with citation keys) |
-| Claim assessment | For each thesis tested: what the evidence supports, what it does not, and where Catholic and Protestant interpreters still disagree |
-
-For example, if the player wins the Leipzig debate as Luther, the panel still
-states that Luther's claim that a council can err was condemned by the
-Catholic side and became a principal reason for his condemnation; and that the
-game's portrayal is a re-enactment. A "victory" line may read: "You won the
-exchange. Winning did not settle the question." The source panel is not
-optional and cannot be disabled by the player.
-
-### 6.6 Outcomes
+### 6.5 Outcomes
 
 - **Victory:** opponent reaches 0 credibility or 0 composure, or the player
   leads on the tiebreak after the last exchange.
 - **Defeat:** the player reaches 0 credibility or 0 composure, or trails on
   the tiebreak.
 - **Return to the overworld:** both outcomes return to the overworld. Defeat
-  is not a game over: the story continues, with different dialogue, and the
-  source panel explains what the defeat means. (For the first playable
-  chapter, the defeat still shows the truth panel and returns the player to
-  Wittenberg.)
+  is not a game over: the story continues with different dialogue.
+- **Result scene:** the battle screen ends on a short result message (one side
+  yields the floor, the other wins the room). Back in the overworld the
+  opponent reacts in character for a few lines and play continues. There is
+  no panel, essay or history lecture after a debate.
 - **Concession:** the player may choose to concede before resolving an
   exchange. It costs credibility and momentum but restores some composure and
   may unlock a different outcome branch. This models Luther's willingness to
   be corrected when shown a better argument (a real theme of the 1518
-  proceedings). In the first playable chapter (v0.1.1) the debate menu has
-  no manual concede option: the player yields automatically when no argument
-  has a use left, and the exchange limit ends the debate on standing.
+  proceedings). In the first playable chapter the debate menu has no manual
+  concede option: the player yields automatically when no argument has a use
+  left, and the exchange limit ends the debate on standing.
 
-### 6.7 Progression (later milestones)
+### 6.6 Progression (later milestones)
 
 - New arguments are learned from study, conversations and story events.
 - Evidence is found in libraries, letters, and through debate.
@@ -318,7 +312,7 @@ optional and cannot be disabled by the player.
   underlying FireRed battle code is bypassed by the debate engine, not
   skinned.
 
-### 6.8 Implementation notes (prototype, milestone 2)
+### 6.7 Implementation notes (prototype, milestone 2)
 
 The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
 `overlay/include/reformon/debate.h`. The prototype fixes these numbers:
@@ -361,23 +355,35 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
   the same exchange, the speaking side loses.
 - After the last exchange: higher credibility, then higher composure, then
   momentum above 0 wins. A full tie goes to the opponent.
-- Truth panel: the result, historical record and claim assessment lines are
-  required data (`RfTruthPanel`), chosen by the outcome; the panel cannot be
-  disabled.
-- First playable (milestone 3, v0.1.1) on top of the engine: the Wittenberg
-  debate allows 7 exchanges (v0.1.0 had 10). The player chooses an argument
-  and cites evidence or none; the opponent is still answered automatically
-  with the best counter. Argument and evidence lists shrink as uses run out;
-  with no argument left the player yields automatically (there is no manual
-  concede option). The debate UI opens with three intro pages (setting, how
-  to win, your scores), shows a status header with credibility, composure,
-  exchange counter and whose turn it is, marks each evidence record
-  `- supports` or `- no support`, preselects the strongest supporting record,
-  warns before unsupported evidence is cited, and opens the evidence journal
-  with START (excerpt and source pages per record). It ends with the
-  mandatory truth panel after victory or defeat (four sections, fully
-  paginated; the result line is selected by the outcome). Exchange pages and
-  result pages are paginated so that no text is cut off.
+- Results are written to `VAR_RESULT` (1 = victory, 2 = defeat) for the map
+  script that called the debate.
+- First playable (milestone 3; battle-style presentation in v0.2.0) on top of
+  the engine: the Wittenberg debate allows 7 exchanges. The player chooses an
+  argument and cites evidence or none; the opponent is still answered
+  automatically with the best counter. Argument and evidence lists shrink as
+  uses run out; with no argument left the player yields automatically (there
+  is no manual concede option).
+- The screen (v0.2.0) is a battle encounter, not a text page: a hall backdrop
+  on BG1 and sprites for Luther and Tetzel on OBJ, status boxes with CRED and
+  COMP meters (shown as coloured bars), a bottom battle message box, and a
+  2×2 action menu: ARGUE, CITE, NOTES, HELP. ARGUE picks an argument first,
+  then evidence; CITE picks evidence first, then argument, so the player can
+  see which arguments (if any) an evidence record supports. In the argument
+  grid each entry shows the battle name and uses left; in ARGUE-first flow each
+  shows how many evidence records support it (`+`) or not (`-`). Supported
+  evidence is preselected and marked `+`; unsupported evidence is marked `-`
+  and triggers a warning ("That evidence does not support this argument.
+  A: cite it  B: back"). "No evidence" lets the player speak without a
+  citation. NOTES opens the evidence journal as cards (NOTES card with the
+  excerpt and SOURCE card with reliability and citation; A next, B back, L/R
+  changes record). HELP shows two short hint lines. Exchange messages are
+  short: `LUTHER used REPENT!`, `LUTHER cites 95 Theses!`, `TETZEL: ...`,
+  crowd reactions and meter-drop lines, with a small screen shake on a hit.
+  The debate ends with `... yields the floor!` and `LUTHER wins the room!` or
+  `TETZEL wins the room!`, then returns to the overworld. All custom debate
+  text draws at once; pressing A advances to the next message. The player's
+  and opponent's sprites are generated procedurally in code; no retail art is
+  used.
 - Not yet in the game: the player choosing `rebut`, `concede` or `cite` when
   the opponent speaks; audience disposition; dedicated save data (chapter
   state uses Pallet Town map variables for now).
@@ -407,69 +413,66 @@ writing, manuscript or historical record) has this metadata:
 | `supports` | yes | Argument categories or tags the record genuinely supports |
 | `strength` | yes | 1–5: effect when cited appropriately |
 | `uses` | yes | Uses per debate |
-| `countered_by` | no | Counterarguments that can answer this record |
 | `availability` | yes | Where and when the player can collect it |
 | `spoiler_key` | no | Link to the historical event it relates to |
 
-Minimum viable record for milestone 3: `id`, `title`, `category`, `author`,
-`date`, `context`, `source_class`, `reliability`, `reliability_note`,
-`citation`, `game_text`, `supports`, `strength`, `uses`, `availability`.
+Minimum viable record: `id`, `title`, `category`, `author`, `date`, `context`,
+`source_class`, `reliability`, `reliability_note`, `citation`, `game_text`,
+`supports`, `strength`, `uses`, `availability`.
 
 ## 8. First playable chapter (milestone 3)
 
-Scope, exactly as requested for the first playable milestone:
+Scope for the first playable milestone:
 
 - Martin Luther as the playable protagonist.
 - A small Wittenberg overworld (proposal: three small maps: university
-  square, town church and market, town gate; compressed geography, noted in
-  the source panel).
+  square, town church and market, town gate; compressed geography).
 - Johann Tetzel as an encounter. Because Tetzel preached near Jüterbog and
   not in Wittenberg, the encounter is written as a border-town meeting; this
-  is a deliberate fictional compression, labelled `FICT`.
-- The opening dialogue (labelled by source type; the indulgence scene uses
-  `REPORTED`/`DOC`).
+  is a deliberate fictional compression (`FICT` in the data).
+- A short opening scene written as natural speech, with no source tags or
+  citation keys.
 - One complete theological debate against Tetzel: three player arguments,
   limited uses, counters, credibility, composure, momentum, evidence use.
-- Three initial evidence records, with full metadata. Proposal (to be
-  confirmed with sources and theological review):
+- Three initial evidence records, with full metadata:
   1. *Ninety-five Theses*, especially theses 1, 5, 27–28 and 52 (1517) —
      historical document, primary, firm.
   2. Archbishop Albrecht of Mainz, *Instruction to the Subcommissary*
      concerning the indulgence (1517, printed in the *Instruktion* and
-     related documents) — historical record, primary, firm. (Exact edition to
-     be confirmed; see HISTORICAL_SOURCES.)
+     related documents) — historical record, primary, firm; edition in
+     [HISTORICAL_SOURCES.md](HISTORICAL_SOURCES.md).
   3. Matthew 4:17 as the starting text of Luther's theses ("Do penance...") —
      biblical passage, primary, firm, with a note on the Vulgate
      *paenitentiam agite* and the translation debate.
-- Victory and defeat outcomes, each followed by the "What did this debate
-  prove?" panel.
-- Return to the overworld after either outcome.
+- Victory and defeat outcomes, each ending in a short in-world scene and a
+  return to the overworld.
 
-Implementation status (v0.1.1): a build with this content runs in mGBA
-0.11.0 from the locally built ROM; the v0.1.1 BPS/IPS patches apply to the
+Implementation status (v0.2.0): a build with this content runs in mGBA
+0.11.0 from the locally built ROM; the v0.2.0 BPS/IPS patches apply to the
 base ROM and give the same ROM (SHA-256), which boots to the title screen and
-starts in Wittenberg; v0.1.0 was also run from its BPS/IPS patches applied
-to the FireRed rev 0 base ROM. An original boot screen
-starts a new game directly as Luther in Wittenberg (no FireRed intro, Oak
-speech or naming screens); the opening dialogue, the debate, victory, defeat,
-the truth panel, the evidence journal and the return to the overworld have
-been played, and the field START menu offers only SAVE and EXIT (see
-`CHANGELOG.md`). Placeholders that remain open for the milestone: the
+plays the chapter. An original boot screen starts a new game directly as
+Luther in Wittenberg (no FireRed intro, Oak speech or naming screens), with
+fast text speed by default. The opening scene, the apprentice and townswoman
+scenes, the battle-style debate against Tetzel on victory and defeat, the
+NOTES/SOURCE card, the result and closing scene, and the return to the
+overworld have been played; the field START menu offers only SAVE and EXIT
+(see `CHANGELOG.md`). Placeholders that remain open for the milestone: the
 overworld is one map (the Pallet Town exterior override, not three maps),
 with the upstream tiles, sprites and music and no map-name label; save and
-reload is untested; the theological review entry must be updated to match
-the shipped text. See [ROADMAP.md](ROADMAP.md).
+reload is untested; the independent theological review entry is pending. See
+[ROADMAP.md](ROADMAP.md).
 
 ## 9. Open design questions (to close in issues)
 
 1. **Decided (milestone 2):** plain C constant tables of the structs in
    `overlay/include/reformon/debate.h`; no JSON step, no new dependency. See
-   section 6.8.
+   section 6.7.
 2. **Decided (milestone 2):** deterministic exchanges in the prototype; add
    seeded variance only if playtests show it helps.
-3. How much of the FireRed overworld engine to reuse for maps, movement and
-   text boxes, and how to enter the debate engine from a scripted event (see
-   [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)).
-4. Save data: where debate progress and collected evidence are stored within
+3. Save data: where debate progress and collected evidence are stored within
    FireRed's save blocks.
-5. How the source panel is opened on a GBA (button combination and layout).
+4. Later chapters: how far to reuse the FireRed overworld engine for new maps
+   and scripted events (see
+   [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)).
+5. Whether later chapters add a manual concede or a player choice of rebuttal
+   when the opponent speaks.

@@ -3,11 +3,12 @@
 Status: the infrastructure described here exists in the repository. The
 debate engine core is host-tested (section 6.1). The first playable chapter
 exists and runs in mGBA: original boot screen, direct new-game start in
-Wittenberg, chapter map on the Pallet Town exterior, opening dialogue, debate
-UI, truth panel, SAVE/EXIT start menu and return to the overworld (section
-6.3). Custom maps and graphics, save data, audio, further
-chapters and screens do **not** exist yet; sections marked "planned" describe
-decisions to be implemented in later milestones.
+Wittenberg with fast text, chapter map on the Pallet Town exterior, opening
+scene, battle-style debate screen, optional NOTES/SOURCE cards, SAVE/EXIT
+start menu and return to the overworld (section 6.2). Custom maps and
+graphics, save data, audio, further chapters and screens do **not** exist yet;
+sections marked "planned" describe decisions to be implemented in later
+milestones.
 
 ## 1. What upstream actually is
 
@@ -151,7 +152,7 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   ROM without a Makefile edit.
 - **Data format decision:** plain C constant tables of the structs in
   `overlay/include/reformon/debate.h` (`RfArgument`, `RfCounter`,
-  `RfEvidence`, `RfTruthPanel`, `RfDebateConfig`). No JSON step and no new
+  `RfEvidence`, `RfDebateConfig`). No JSON step and no new
   build dependency; data is reviewed like code.
 - **Debate engine core:** `overlay/src/reformon/debate.c` with the API in
   `debate.h`. It is deterministic, uses no dynamic memory and has no
@@ -160,16 +161,17 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
 - **Covered rules:** credibility, composure, momentum, category matchups,
   limited argument and evidence uses, counter selection (including the
   half-effect miss), evidence bonus, misuse penalty and reliability
-  challenges, risk-weighted losses, concession, knockout, tiebreak and the
-  truth panel lines. Exact numbers are in `docs/GAME_DESIGN.md` section 6.8.
+  challenges, risk-weighted losses, concession, knockout and tiebreak. Exact
+  numbers are in `docs/GAME_DESIGN.md` section 6.7.
 - **Host tests:** `tests/host/test_debate.c`, built and run by
   `scripts/test-engine.sh` (needs `gcc` only, no ROM). `validate.yml` runs it
   on every pull request.
-- **Truth panel data:** the panel's result, historical record and claim
-  assessment lines are required fields of `RfDebateConfig`; the engine
-  selects the result line by outcome.
+- **Data provenance:** `RfArgument.name` holds the short battle label for
+  menus and messages; `RfArgument.source_type` and `RfCounter.source_type`
+  hold the source class in the data. There is no truth panel (removed in
+  v0.2.0) and no on-screen source label.
 
-### 6.3 Implemented in the first playable (milestone 3)
+### 6.2 Implemented in the first playable (milestone 3)
 
 - **Boot entry:** `overlay/src/main.c` (upstream copy) changes
   `InitMainCallbacks` to `SetMainCallback2(Reformon_BootMain)`.
@@ -180,9 +182,11 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   then calls `CB2_NewGame`; CONTINUE calls `CB2_ContinueSavedGame`. The
   FireRed copyright screen, intro, title, main menu, Oak speech, controls
   guide and naming screens do not run.
-- **New-game start:** `overlay/src/new_game.c` (upstream copy) differs only
-  in `WarpToPlayersRoom()`, which warps to Pallet Town at (11, 12) instead of
-  the bedroom. The Pallet Town map script `ON_TRANSITION` sets the respawn.
+- **New-game start:** `overlay/src/new_game.c` (upstream copy) warps to
+  Pallet Town at (11, 12) instead of the bedroom, so a new game starts in
+  Wittenberg. It also sets fast text speed in `SetDefaultOptions` and
+  `NewGameInitData`. The Pallet Town map script `ON_TRANSITION` sets the
+  respawn.
 - **Entry hook (legacy):** `overlay/data/maps/PalletTown_PlayersHouse_2F/scripts.inc`.
   New games never enter the bedroom, but `ON_FRAME` still checks
   `VAR_MAP_SCENE_PALLET_TOWN_PLAYERS_HOUSE_2F == 0`, sets it to 1, locks
@@ -194,8 +198,9 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   id, layout, map section and music as placeholders and hides the map name.
   Objects: Tetzel, an apprentice and the townswoman. All dialogue is
   pre-wrapped in `text.inc` because the FireRed message box scrolls slowly
-  for long pages. Source labels (`DOC`, `REPORTED`, `FICT`) open each quoted
-  line; the border-town meeting is marked `FICT`.
+  for long pages. It is natural speech: no source tags, citation keys or
+  stage directions. Source classes and citations of debate lines and evidence
+  live in `wittenberg.c`; the review log records the chapter check.
 - **State:** Pallet Town map variables (see `overlay/README.md`) and
   `VAR_RESULT`. The evidence bit mask is built up by the apprentice script
   and passed to the engine as `RfDebateConfig.collected_evidence`.
@@ -203,28 +208,44 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   menu appends only SAVE and EXIT (no Pokédex, Pokémon, Bag, Player or
   Option entries), and `PrintSaveStats` shows only the player name and play
   time (no location header, badges or Pokédex count).
-- **Debate UI:** `overlay/src/reformon/debate_ui.c`, one text window on BG0
-  over a solid navy backdrop on BG1, `FONT_NORMAL` with a shadow palette,
-  word-wrapped by the UI itself using real glyph widths and paginated into
-  fixed pages. States: intro and how-to-win pages, argument menu, evidence
-  menu (each record labelled `- supports` or `- no support`, best supporting
-  record preselected), unsupported-evidence warning, exchange pages,
-  evidence journal opened with START, truth panel, exit. The player yields
-  automatically when no argument uses remain (no manual concede). The
-  opponent's turns still use the engine's automatic counter selection. The
-  chapter allows 7 exchanges.
-- **Exit:** the UI fades out, writes `gSpecialVar_Result`
-  (`RF_SCRIPT_RESULT_VICTORY` = 1, `RF_SCRIPT_RESULT_DEFEAT` = 2), frees its
-  heap state and calls `CB2_ReturnToFieldContinueScript`. That field callback
-  fades the overworld in and calls `ScriptContext_Enable()`, so the Tetzel
-  script continues after `waitstate` and shows the victory or defeat line.
+- **Debate UI:** `overlay/src/reformon/debate_ui.c` stages a debate as a
+  battle encounter. A procedural stone hall backdrop is drawn on BG1; two
+  procedural 64×64 sprites (Luther and Tetzel) use OBJ; eight BG0 windows
+  hold the status boxes (CRED and COMP bars for both sides), the bottom
+  battle message box, the 2×2 action menu (ARGUE, CITE, NOTES, HELP), the
+  move-style argument grid (battle name, uses left, evidence marks), the
+  evidence grid (uses left, `+`/`-` support marks, "No evidence"),
+  unsupported-evidence warning, and the full-width NOTES/SOURCE cards.
+  ARGUE picks an argument and then evidence; supported evidence is
+  preselected and unsupported evidence triggers a warning before citing.
+  CITE picks evidence first so the supporting arguments are shown. NOTES
+  opens excerpt cards (NOTES) and source cards (SOURCE; reliability and
+  citation) with A next, B back and L/R to change record. HELP shows two
+  short hint lines. Exchange messages are short: `LUTHER used REPENT!`,
+  `LUTHER cites 95 Theses!`, `TETZEL: ...`, crowd reactions and stat-drop
+  lines, with a short screen shake. Custom text draws at once and A
+  advances. The player yields automatically when no argument uses remain
+  (no manual concede); the opponent's turns use the engine's automatic
+  counter selection. The chapter allows 7 exchanges. Victory ends with
+  `TETZEL yields the floor!` / `LUTHER wins the room!`, defeat with
+  `LUTHER yields the floor!` / `TETZEL wins the room!`. There is no intro
+  page, no START journal and no truth panel.
+- **Exit:** after the result messages, the UI fades out, writes
+  `gSpecialVar_Result` (`RF_SCRIPT_RESULT_VICTORY` = 1,
+  `RF_SCRIPT_RESULT_DEFEAT` = 2), frees its heap state and calls
+  `CB2_ReturnToFieldContinueScript`. That field callback fades the overworld
+  in and calls `ScriptContext_Enable()`, so the Tetzel script continues after
+  `waitstate` and shows the victory or defeat scene.
   (`CB2_ReturnToFieldFromDiploma` was tried first but never re-enables the
   script, so the victory and defeat lines were skipped.)
 - **Memory:** the UI state and the backdrop tilemap are allocated with
   `AllocZeroed` and freed on exit, because the upstream linker script places
   only `src/*.o(ewram_data)` in EWRAM, not `src/reformon/*.o(ewram_data)`.
+  The state struct starts with four pointer/size fields followed by its tile
+  buffer, and the tile buffer stays 4-byte aligned for DMA (a misaligned
+  buffer corrupted sprite tiles in testing).
 
-### 6.2 Planned (milestones 2 and 3)
+### 6.3 Planned (later milestones)
 
 - **Entry point:** a FireRed scripted event (map script / `field_specials`
   style hook) launches the debate engine instead of starting a Pokémon
@@ -232,12 +253,11 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   `src/battle_script_commands.c`, `src/battle_controllers.c`,
   `src/battle_ai_script_commands.c` and related files) is the reference for
   turn-based screens, input and text boxes.
-- **UI:** attack and evidence menus, standing bars, exchange log, evidence
-  journal, source panel and the mandatory truth panel. When the opponent
-  speaks, the prototype answers automatically with the best counter.
+- **UI:** richer evidence collection screens, manual concede or rebuttal
+  choice for later chapters, and screens from milestone 4 onward. When the
+  opponent speaks, the prototype answers automatically with the best counter.
 - **Overworld:** reuse FireRed map, movement, text and object-event systems;
-  new maps are added to the overlay. The first Wittenberg map set is kept
-  small (three maps) for milestone 3.
+  new maps are added to the overlay for later chapters.
 - **Save data:** debate flags, collected evidence and chapter progress must
   fit in FireRed's existing save structure. Where to place them is still
   open and needs a review of `src/save.c` and the save-block layout. The
@@ -332,5 +352,5 @@ Repository variables used:
 - Save data for debate and evidence progress (chapter state is held in
   Pallet Town map variables; saving uses FireRed's save system and reloading
   the chapter is untested).
-- Evidence journal beyond the list of collected records, and other screens
+- Richer evidence screens beyond the NOTES/SOURCE cards, and other screens
   from milestone 4 onward.

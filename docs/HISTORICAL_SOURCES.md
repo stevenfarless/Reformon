@@ -1,9 +1,12 @@
 # Reformon — Historical Sources
 
-This document is the source base for Reformon's writing. Every `DOC`,
-`REPORTED` or `LEGEND` line in the game and every evidence record must carry
-a citation key from this list, together with a section or page reference. New
-sources are added here first, in the same pull request that uses them.
+This document is the source base for Reformon's writing. Every debate
+argument, counter, evidence record and historical scene must carry a citation
+key from this list in the data or docs, together with a section or page
+reference. On-screen dialogue is natural speech: source classes and citation
+keys never appear in spoken lines. The optional SOURCE card shows the citation
+of an evidence record. New sources are added here first, in the same pull
+request that uses them.
 
 No text on this page is copied from a copyrighted translation. Use public
 domain editions, or quote very short passages with attribution.
@@ -21,12 +24,12 @@ Example for an evidence record:
 theses 27–28; WA 1:233–238; English: LW 31:25–33 (trans. Harold J. Grimm).
 ```
 
-For dialogue lines, store the key and the exact thesis, paragraph or page in
-the script metadata.
+For debate lines and chapter scenes, store the source class, the key and the
+exact thesis, paragraph or page in the C data or in the review log.
 
 ## 2. Reliability classes for evidence records
 
-| Class | Meaning | Game label |
+| Class | Meaning | SOURCE card label |
 | --- | --- | --- |
 | `firm` | Autograph, contemporary print, or a well-attested text; date and author not seriously disputed. | Reliable |
 | `contested` | Survives only in copies, the attribution or exact wording is debated, or the text is a report of what someone said. | Contested |
@@ -122,13 +125,13 @@ not put in characters' mouths.
 
 ## 7. Known source problems to show honestly
 
-| Claim or scene | Status | How the game must present it |
+| Claim or scene | Status | How the game handles it |
 | --- | --- | --- |
-| Luther nailed the Theses to the castle church door on 31 Oct 1517 | `REPORTED` (first told by Melanchthon in 1546, after Luther's death) | Show only with a source note: the letter to Albrecht is the firm evidence; the door story is a later report. |
-| "Here I stand, I can do no other" | `REPORTED` (early printed accounts; not in the earliest notes) | Quote with the note that the wording is reported, not verbatim from the earliest record. |
-| Tetzel's jingle "As soon as the coin in the coffer rings..." | `REPORTED` (attributed; earliest known wording is later) | Mark as attributed and note the earliest record is later. |
-| Tetzel preached in Wittenberg | Not supported; he preached near Jüterbog, outside Saxony | The encounter in Wittenberg is a fictional compression (`FICT`), and the game says so. |
-| Luther threw ink at the devil at the Wartburg | `LEGEND` (17th-century story) | Label as later legend. |
+| Luther nailed the Theses to the castle church door on 31 Oct 1517 | `REPORTED` (first told by Melanchthon in 1546, after Luther's death) | The door may be shown as a scene; the data marks it `REPORTED`, and the review log notes that the letter to Albrecht is the firm evidence. |
+| "Here I stand, I can do no other" | `REPORTED` (early printed accounts; not in the earliest notes) | If quoted, the data marks it `REPORTED`; the wording is reported, not verbatim from the earliest record. |
+| Tetzel's jingle "As soon as the coin in the coffer rings..." | `REPORTED` (attributed; earliest known wording is later) | Attributed; the data marks it `REPORTED`. In the chapter Tetzel's pitch is paraphrased ("A coin in the chest. A soul flies free from purgatory."). |
+| Tetzel preached in Wittenberg | Not supported; he preached near Jüterbog, outside Saxony | The encounter is a border-town meeting; the data marks it `FICT`, and the review log records it. |
+| Luther threw ink at the devil at the Wartburg | `LEGEND` (17th-century story) | Marked `LEGEND` in the data; if shown, it is shown as a later story. |
 | Luther translated the whole Bible at the Wartburg in 1521 | Wrong: he began the New Testament there; the complete Bible appeared in 1534 | Show only the start of the New Testament translation in 1521. |
 | Indulgence was "forgiveness of sins for money" | Oversimplified | Show the actual doctrine: the Church applies the treasury of merits to remit temporal punishment; the dispute is about the power, its scope and its pastoral effects. |
 | Councils are infallible (Catholic side at Leipzig) | Eck's position; Luther's denial was the turning point | Present both with the 1519 context; note that later Catholic teaching (Vatican I, 1870) is not the same formulation as 1519. |
@@ -138,5 +141,5 @@ not put in characters' mouths.
 1. Find the key and add a row (or a new key) to the correct table.
 2. Give the edition you actually checked and the section or page.
 3. State its reliability class and why, in one sentence.
-4. Update the evidence record or script metadata that cites it.
+4. Update the evidence record or data that cites it (source class and key).
 5. Ask for a theological review if the source is used to support a doctrinal claim.

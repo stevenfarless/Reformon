@@ -1,10 +1,13 @@
 /*
  * Reformon first playable: debate content for the Wittenberg chapter.
  *
- * Sources: docs/HISTORICAL_SOURCES.md and docs/THEOLOGICAL_REVIEW.md.
- * Every DOC line and every evidence record carries a citation key. The
- * border-town setting of the Tetzel meeting is fictional compression (FICT):
- * Tetzel preached near Jueterbog, not in Wittenberg.
+ * Sources for every argument, counter and evidence record are listed in
+ * docs/HISTORICAL_SOURCES.md and reviewed under docs/THEOLOGICAL_REVIEW.md.
+ * Provenance stays in this data (source_type, citation, reliability); the
+ * on-screen text is natural speech and carries no labels or citation keys.
+ *
+ * The meeting with Tetzel near Wittenberg is a compressed setting: Tetzel
+ * preached near Jueterbog, not in Wittenberg.
  *
  * Compiles for the GBA target and for the host tests (REFORMON_HOST_TEST).
  */
@@ -18,16 +21,33 @@
 #include "global.h"
 #endif
 
-static const u8 sStr0[] = _("Thesis 1: Our Lord and Master Jesus Christ, in saying 'Repent', meant that the whole life of believers should be repentance.");
-static const u8 sStr1[] = _("Thesis 27: They preach human doctrines who say that as soon as the coin rings in the chest, the soul flies free from purgatory.");
-static const u8 sStr2[] = _("Thesis 82: Why does the Pope not empty purgatory out of holy love, which is the greatest of all reasons, if he empties it for the sake of wretched money?");
-static const u8 sStr3[] = _("The Church applies the infinite merit of Christ and the saints to the temporal penalty that remains after sin is forgiven.");
-static const u8 sStr4[] = _("The Pope is the vicar of Christ on earth and holds the keys. The indulgence is an exercise of the power to bind and to loose.");
-static const u8 sStr5[] = _("To the penitent who fears hell, indulgences preach hope: the mercy of God is greater than the penalty of sin.");
-static const u8 sStr6[] = _("The keys were given to Peter, and the Church's minister acts in her name. Who is one monk to set aside the settled judgment of the Church?");
-static const u8 sStr7[] = _("The treasury of merits is infinite because the merit of Christ is infinite; the Church may apply it to those who are truly penitent.");
-static const u8 sStr8[] = _("Christ says 'Repent', not 'Pay'. Where Scripture promises the free forgiveness of sins, no treasury of merits need be sold.");
-static const u8 sStr9[] = _("The canons of penance bind the living. The keys loose on earth; they give no command to the dead.");
+/* Player argument lines. Each line is a short spoken version of a thesis. */
+static const u8 sStr0[] = _("Christ says 'Repent'.\nThe whole life is repentance.");
+static const u8 sStr1[] = _("'A coin rings, a soul flies'?\nThat is not the Gospel.");
+static const u8 sStr2[] = _("If the Pope can empty purgatory,\nwhy sell it?");
+
+/* Opponent argument lines, in their strongest form. */
+static const u8 sStr3[] = _("The Church draws on an\ninfinite treasury of merit.");
+static const u8 sStr4[] = _("The Pope holds the keys.\nHe can loose what he binds.");
+static const u8 sStr5[] = _("Indulgences preach hope:\nGod's mercy beats the penalty.");
+
+/* Counter lines. */
+static const u8 sStr6[] = _("The keys were given\nto Peter, not to one monk.");
+static const u8 sStr7[] = _("Christ's merit has no end.\nThe Church may apply it.");
+static const u8 sStr8[] = _("Christ says 'Repent',\nnot 'Pay'. Grace is free.");
+static const u8 sStr9[] = _("The keys bind here on earth,\nnot among the dead.");
+
+/* Short battle labels for the argument grids and exchange messages. */
+static const u8 sName0[] = _("REPENT!");
+static const u8 sName1[] = _("THE COIN!");
+static const u8 sName2[] = _("PURGATORY!");
+static const u8 sName3[] = _("TREASURY!");
+static const u8 sName4[] = _("THE KEYS!");
+static const u8 sName5[] = _("MERCY!");
+
+/* Evidence metadata and source notes. The citation keys are for the
+ * optional sources card in the debate and for docs/HISTORICAL_SOURCES.md;
+ * they never appear in speech. */
 static const u8 sStr10[] = _("Ninety-five Theses");
 static const u8 sStr11[] = _("Martin Luther");
 static const u8 sStr12[] = _("1517");
@@ -61,19 +81,16 @@ static const u8 sStr39[] = _("Greek; Latin Vulgate");
 static const u8 sStr40[] = _("The Vulgate reads 'paenitentiam agite' (do penance), the Greek 'metanoeite' (repent, change your mind). The difference is disputed, not the text.");
 static const u8 sStr41[] = _("From that time Jesus began to preach, and to say, Repent: for the kingdom of heaven is at hand.");
 static const u8 sStr42[] = _("Carried by Luther from the start of the chapter.");
-static const u8 sStr43[] = _("You won the room. Winning did not settle the question.");
-static const u8 sStr44[] = _("You lost the room. Losing did not settle the question either.");
-static const u8 sStr45[] = _("Historical record: Luther sent his Theses to Albrecht of Mainz on 31 October 1517 (WA-LETTER-ALBRECHT). Tetzel preached indulgences near Jueterbog in the same period (TETZEL-1518). Tetzel did not meet Luther in Wittenberg; this border-town meeting is fictional compression (FICT).");
-static const u8 sStr46[] = _("Claim assessment: The Theses questioned the pastoral abuse and the reach of indulgences; the doctrine of the Church's treasury of merits was explained by Leo X in Cum postquam (1518). Catholics and Lutherans still differ on penance, authority and indulgences.");
 
 /*
  * Player arguments (Martin Luther). Three arguments with limited uses.
- * Source classes follow GAME_DESIGN section 4; DOC lines paraphrase the
+ * Source classes follow GAME_DESIGN section 4; the lines paraphrase the
  * cited text, they are not a copyrighted translation.
  */
 static const RfArgument sPlayerArgs[] = {
     {
         "arg_theses_1",
+        (const char *)sName0,
         (const char *)sStr0,
         RF_CAT_SCRIPTURAL, 4, 2, RF_RISK_LOW, RF_SRC_DOC, RF_FLAVOUR_SERIOUS,
         0, 0, 0,
@@ -81,6 +98,7 @@ static const RfArgument sPlayerArgs[] = {
     },
     {
         "arg_theses_27",
+        (const char *)sName1,
         (const char *)sStr1,
         RF_CAT_PASTORAL, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, RF_FLAVOUR_WRY,
         0, 0, 0,
@@ -88,6 +106,7 @@ static const RfArgument sPlayerArgs[] = {
     },
     {
         "arg_theses_82",
+        (const char *)sName2,
         (const char *)sStr2,
         RF_CAT_POLEMICAL, 4, 1, RF_RISK_HIGH, RF_SRC_DOC, RF_FLAVOUR_SHARP,
         0, 0, 0,
@@ -104,6 +123,7 @@ static const RfArgument sPlayerArgs[] = {
 static const RfArgument sOppArgs[] = {
     {
         "opp_treasury",
+        (const char *)sName3,
         (const char *)sStr3,
         RF_CAT_SCHOLASTIC, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, RF_FLAVOUR_SERIOUS,
         0, 0, 0,
@@ -111,6 +131,7 @@ static const RfArgument sOppArgs[] = {
     },
     {
         "opp_keys",
+        (const char *)sName4,
         (const char *)sStr4,
         RF_CAT_PROCEDURAL, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, RF_FLAVOUR_SERIOUS,
         0, 0, 0,
@@ -118,6 +139,7 @@ static const RfArgument sOppArgs[] = {
     },
     {
         "opp_mercy",
+        (const char *)sName5,
         (const char *)sStr5,
         RF_CAT_SCHOLASTIC, 4, 1, RF_RISK_MEDIUM, RF_SRC_REPORTED, RF_FLAVOUR_PASTORAL,
         0, 0, 0,
@@ -226,17 +248,6 @@ static const RfEvidence sEvidence[] = {
     },
 };
 
-/*
- * The mandatory "What did this debate prove?" panel (GAME_DESIGN 6.5).
- * A debate result never settles the doctrinal question.
- */
-static const RfTruthPanel sTruth = {
-    (const char *)sStr43,
-    (const char *)sStr44,
-    (const char *)sStr45,
-    (const char *)sStr46,
-};
-
 const RfDebateConfig gReformonWittenbergDebate = {
     sPlayerArgs,
     ARRAY_COUNT(sPlayerArgs),
@@ -249,6 +260,5 @@ const RfDebateConfig gReformonWittenbergDebate = {
     (1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION) | (1u << RF_EV_MATTHEW_4_17),
     {50, 50, 0},
     {50, 50, 0},
-    7,
-    &sTruth
+    7
 };

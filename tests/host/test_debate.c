@@ -31,19 +31,13 @@ static RfArgument gOppArgs[MAX_ARGS];
 static RfCounter gCounters[MAX_COUNTERS];
 static RfEvidence gEvidence[MAX_EVIDENCE];
 
-static const RfTruthPanel gTruth = {
-    "You won the exchange. Winning did not settle the question.",
-    "You lost the exchange. The question is still open.",
-    "Historical record: test text with citation TEST-1.",
-    "Claim assessment: test text."
-};
-
 static RfArgument MakeArg(const char *id, u8 category, u8 strength, u8 uses, u8 risk)
 {
     RfArgument a;
 
     memset(&a, 0, sizeof(a));
     a.id = id;
+    a.name = id;
     a.text = id;
     a.category = category;
     a.strength = strength;
@@ -105,7 +99,6 @@ static RfDebateConfig EmptyConfig(void)
     c.opp_def.credibility = 50;
     c.opp_def.composure = 50;
     c.max_exchanges = 10;
-    c.truth = &gTruth;
     return c;
 }
 
@@ -180,7 +173,6 @@ static void TestInitAndOpeningSide(void)
     count = rf_debate_available_args(&d, RF_SIDE_PLAYER, list, 4);
     CHECK(count == 1);
     CHECK(list[0] == 0);
-    CHECK(strcmp(rf_debate_result_line(&d), "") == 0);
 }
 
 static void TestOpponentOpens(void)
@@ -538,7 +530,6 @@ static void TestDefeatByKnockout(void)
     CHECK(d.side[RF_SIDE_PLAYER].credibility == 46);
     CHECK(d.last.result == RF_EXCHANGE_WON);
     CHECK(d.last.actor == RF_SIDE_OPPONENT);
-    CHECK(strcmp(rf_debate_result_line(&d), gTruth.defeat_line) == 0);
     CHECK(rf_debate_opponent_act(&d) == 0);
     CHECK(rf_debate_player_act(&d, 0, -1) == 0);
     CHECK(rf_debate_player_concede(&d) == 0);
@@ -578,7 +569,6 @@ static void TestVictoryByKnockoutAndArgumentEffects(void)
     CHECK(d.side[RF_SIDE_PLAYER].credibility == 56);
     CHECK(d.side[RF_SIDE_PLAYER].composure == 52);
     CHECK(d.momentum == 7);
-    CHECK(strcmp(rf_debate_result_line(&d), gTruth.victory_line) == 0);
     CHECK(d.last.credibility[RF_SIDE_PLAYER] == 56);
     CHECK(d.last.composure[RF_SIDE_OPPONENT] == 0);
     CHECK(rf_debate_player_act(&d, 0, -1) == 0);
@@ -620,7 +610,6 @@ static void TestDrawsAndTiebreak(void)
     CHECK(d.outcome == RF_OUTCOME_DEFEAT);
     CHECK(d.end_reason == RF_END_TIEBREAK);
     CHECK(d.side[RF_SIDE_OPPONENT].arg_uses[0] == 0);
-    CHECK(strcmp(rf_debate_result_line(&d), gTruth.defeat_line) == 0);
 }
 
 static void TestTiebreakMomentumWin(void)

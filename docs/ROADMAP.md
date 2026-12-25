@@ -10,8 +10,8 @@ link to the issues once they are created in the repository.
 | --- | --- | --- |
 | 0 | Repository and automation setup | Done (this setup) |
 | 1 | Development environment and original FireRed build | Done (build, patch, emulator run and release v0.1.0 recorded) |
-| 2 | Debate engine prototype | In progress (engine, UI, entry hook and truth panel done; save data decision open) |
-| 3 | First playable Wittenberg chapter | In progress (runs end to end in mGBA; placeholder map/graphics, theological review open) |
+| 2 | Debate engine prototype | Done except the save data decision (engine, battle-style UI, entry hook and tests done) |
+| 3 | First playable Wittenberg chapter | In progress (v0.2.0 runs end to end in mGBA; placeholder map/graphics, independent review and save data open) |
 | 4 | Historical campaign implementation | Open |
 | 5 | Graphics, audio, balancing, testing and release | Open |
 
@@ -58,16 +58,20 @@ Scope (checked items are done on `develop`):
   `docs/GAME_DESIGN.md`: categories, strength, limited uses, special effects,
   counterarguments, credibility, composure and momentum.
 - [x] Implement evidence records with metadata: author, date, context, source
-  class, reliability class and note, citation (as engine structs; game data
-  comes with milestone 3).
+  class, reliability class and note, citation.
 - [x] Implement the deterministic exchange resolution, concession and outcome
   detection.
-- [x] "What did this debate prove?" panel: four pages, shown after victory or
-  defeat; the result line is selected by the outcome.
 - [x] Wire the engine into FireRed: the Tetzel map script calls the debate
-  UI through `callnative`, the UI handles argument, evidence and journal
+  UI through `callnative`, the UI handles argument, evidence, NOTES and HELP
   input, and returns to the overworld through
   `CB2_ReturnToFieldContinueScript` so the script resumes.
+- [x] Battle-style debate screen (v0.2.0): hall backdrop, Luther and Tetzel
+  sprites, CRED and COMP bars, battle message box, ARGUE / CITE / NOTES /
+  HELP menu, move-style argument and evidence menus, unsupported-evidence
+  warning, short exchange messages and result moment.
+- [x] Remove the v0.1.1 truth panel and on-screen source labels; provenance
+  lives in the data and the optional NOTES/SOURCE card
+  (`docs/COURSE_CORRECTIONS.md`).
 - [ ] Decide and document where debate and evidence progress is stored in the
   save data.
 - [x] Automated tests for the state machine: host-side tests in
@@ -77,7 +81,8 @@ Done when:
 
 - A debate can be started from a test map in an emulator, won and lost, and
   the player returns to the map. (Seen on the Wittenberg chapter map in
-  mGBA 0.11.0: victory and defeat paths, truth panel, return to the map.)
+  mGBA 0.11.0 on v0.2.0: victory and defeat paths, result messages, closing
+  scene, return to the map.)
 - The state machine logic is covered by automated tests that run in CI.
 - Data schema and engine behaviour are documented in `docs/`.
 
@@ -85,33 +90,33 @@ Done when:
 
 **Goal:** the first complete chapter, played from start to finish.
 
-Required content (from the project brief):
+Required content:
 
 - Martin Luther as the playable protagonist.
 - A small Wittenberg overworld (proposal: three maps).
 - Johann Tetzel as an encounter.
-- The opening dialogue, labelled by source type.
+- A short opening scene written as natural speech.
 - One complete theological debate with three player arguments, limited uses,
   counters, evidence use, credibility, composure and momentum.
 - Three collectible evidence records with full source metadata.
-- Victory and defeat outcomes, each followed by the truth panel.
+- Victory and defeat outcomes, each with a short in-world scene.
 - Return to the overworld after either outcome.
 
-Progress: the full loop (boot screen, new game in Wittenberg, opening
-dialogue, apprentice evidence, Tetzel encounter, debate with intro pages and
-evidence journal, victory and defeat, truth panel, return to the overworld,
-SAVE/EXIT start menu) has been played in mGBA 0.11.0 on the built ROM
-(v0.1.1) and, for v0.1.0, on the BPS/IPS patches applied to the base ROM.
-Still open: dedicated Wittenberg maps and graphics, the theological review
-entry for the shipped text, save data, and updating the milestone issue.
+Progress: the full loop (boot screen, new game in Wittenberg with fast text,
+opening scene, apprentice evidence, townswoman, Tetzel encounter, battle-style
+debate with NOTES/SOURCE card and victory and defeat paths, closing scene,
+return to the overworld, SAVE/EXIT start menu) has been played in mGBA 0.11.0
+on the v0.2.0 build and on the BPS/IPS patches applied to the base ROM. Still
+open: dedicated Wittenberg maps and graphics, independent review of the
+shipped text, save data, and updating the milestone issue.
 
 Done when:
 
 - A build from source patched onto a legal base ROM can be played from the
-  opening dialogue through the debate to each ending and back to the
-  overworld.
-- All dialogue and evidence carry source labels and citations, and the
-  chapter has a theological review entry in `docs/THEOLOGICAL_REVIEW.md`.
+  opening scene through the debate to each ending and back to the overworld.
+- Every argument, counter and evidence record carries its source class and
+  citation in the data, on-screen dialogue carries none, and the chapter has
+  a review entry in `docs/THEOLOGICAL_REVIEW.md`.
 - A development patch artifact is produced and applied successfully.
 
 ## Milestone 4: Historical campaign implementation
@@ -129,7 +134,7 @@ Scope:
 - Character roster and position matrix covering Luther, Tetzel, Eck,
   Leo X, Frederick the Wise, Cajetan, Karlstadt, Melanchthon, Erasmus and
   Charles V.
-- Theological review pass over every chapter before merge.
+- Source check over every chapter before merge.
 - New arguments and evidence for each chapter; maps and dialogue for each
   location.
 
@@ -137,7 +142,7 @@ Done when:
 
 - All five chapters are playable in sequence or from a chapter menu (decided
   during the milestone).
-- Every chapter has reviewed sources and a truth panel.
+- Every chapter has reviewed sources and a review log entry.
 - The campaign builds, passes CI and has been played through in an emulator.
 
 ## Milestone 5: Graphics, audio, balancing, testing and release
@@ -146,8 +151,8 @@ Done when:
 
 Scope:
 
-- Graphics for the debate screen, evidence journal, source panel and Luther's
-  overworld sprite; final Wittenberg/Luther character art.
+- Graphics for the debate screen, evidence cards and Luther's overworld
+  sprite; final Wittenberg/Luther character art.
 - Audio: music and sound effects suited to the period and to the game's tone
   (no copied retail assets without a licence).
 - Balancing: account for debate length, argument usefulness, evidence value,
