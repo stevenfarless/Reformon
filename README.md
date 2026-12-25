@@ -28,7 +28,7 @@ What exists today:
   - An optional NOTES card (excerpt) and SOURCE card (reliability and citation) for each evidence record.
   - No source tags, citation keys or truth panel: the debate ends with a short result and Tetzel's reaction, then control returns to the overworld.
   - A field START menu with SAVE and EXIT only.
-- Verified in mGBA 0.11.0 (locally built v0.2.0 ROM, driven headlessly): the boot screen and new game start, the opening scene, the apprentice and townswoman scenes, a full winning debate (careful play) and a full losing debate (risky arguments and unsupported evidence with the warning), the HELP, NOTES and CITE flows, HUD and meter changes, the result moment, the return to the overworld, and Tetzel's victory and defeat scenes. The v0.2.0 BPS and IPS patches applied to the base ROM give the same SHA-256 as the built ROM, and the patched ROM boots to the title screen and plays the chapter. See [CHANGELOG.md](CHANGELOG.md) and [docs/BUILDING.md](docs/BUILDING.md) section 13.
+- Verified in mGBA 0.11.0 (locally built v0.2.0 ROM, driven headlessly): the boot screen and new game start, the opening scene, the apprentice and townswoman scenes, a full winning debate (careful play) and a full losing debate (risky arguments and unsupported evidence with the warning), the HELP, NOTES and CITE flows, HUD and meter changes, the result moment, the return to the overworld, and Tetzel's victory and defeat scenes. The released v0.2.0 BPS and IPS patches pass `SHA256SUMS`, apply to the base ROM to give the same SHA-256 as the built ROM, and the patched ROM boots to the title screen and plays the chapter. See [CHANGELOG.md](CHANGELOG.md) and [docs/BUILDING.md](docs/BUILDING.md) section 13.
 
 What does **not** exist yet:
 

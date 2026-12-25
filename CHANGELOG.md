@@ -58,6 +58,15 @@ unchanged.
 
 ### Verified
 
+- `Release` workflow on tag `v0.2.0` (run 51795912445, commit `f0fbaa81`)
+  passed and published
+  https://github.com/stevenfarless/Reformon/releases/tag/v0.2.0 with
+  `reformon-0.2.0.bps`, `reformon-0.2.0.ips`, `SHA256SUMS`, `patch-info.json`
+  and `RELEASE_NOTES.md` (patches and metadata only). The README download
+  links (`releases/latest/download/...`) returned the files,
+  `sha256sum -c SHA256SUMS` passed for both patches, and applying either
+  downloaded patch to the base ROM gave SHA-256 `3607a1af…`, identical to the
+  value in `patch-info.json` and the locally built ROM.
 - Host tests: `scripts/test-engine.sh` passed (debate engine 238 checks,
   Wittenberg data 166 checks). `python3 -m unittest discover -s tools/tests`
   passed (34 tests). `bash scripts/validate-repo.sh` and `bash -n scripts/*.sh`
@@ -86,8 +95,6 @@ unchanged.
 
 - Real hardware and emulators other than mGBA 0.11.0 have not been tested.
 - Saving and reloading the chapter has not been tested.
-- No release workflow run is recorded here yet; the v0.2.0 tag is published
-  from this commit.
 
 ## [0.1.1] - 2026-12-24
 
