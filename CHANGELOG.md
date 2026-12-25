@@ -8,6 +8,75 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-25
+
+Fixes the opponent's debate replies and replaces the placeholder overworld
+sprites for Luther and Tetzel. Debate balance and the battle-screen art are
+unchanged.
+
+### Fixed
+
+- Counters now belong to the debater who speaks them (`RfCounter.side`), and
+  the engine picks only the defender's own counters. Previously Tetzel could
+  answer with Luther's line ("Christ says 'Repent', not 'Pay'. Grace is
+  free.") when no Tetzel counter answered the argument.
+- Tetzel answers Luther's `PURGATORY!` with his own counter, "The Fathers
+  prayed for the dead." (`ct_prayer_for_dead`, patristic, strength 2); the
+  exchange numbers for `PURGATORY!` stay the same.
+- If the defender has no counter of its own side, the reply has no counter
+  line and the argument keeps full force (no borrowing from the other side).
+
+### Added
+
+- Original overworld sprites for Luther (the player) and Tetzel
+  (`OBJ_EVENT_GFX_LUTHER`, `OBJ_EVENT_GFX_TETZEL`; ten 16×32 frames per sheet,
+  4bpp indexed PNGs under `overlay/graphics/object_events/pics/people/`).
+  Luther wears the black Augustinian habit, tonsure, white collar and a belt
+  with a gold buckle; Tetzel wears a red biretta, a white habit with red trim
+  and cowl, and a gold pouch. Both reuse existing palettes (`player.pal`,
+  `npc_white.pal`).
+- Overlay copies of the object-event graphics tables, `field_player_avatar.c`
+  (male normal player avatar uses `OBJ_EVENT_GFX_LUTHER`),
+  `spritesheet_rules.mk` (`-mwidth 2 -mheight 4` rules for the two sheets) and
+  the chapter map (Tetzel uses `OBJ_EVENT_GFX_TETZEL`).
+- Host tests for side-filtered counter selection (debate engine 256 checks,
+  Wittenberg data 199 checks).
+
+### Verified
+
+- Local checks (2026-12-25): `scripts/test-engine.sh` passed (debate engine
+  256 checks, Wittenberg data 199 checks); `python3 -m unittest discover -s
+  tools/tests` passed (34 tests); `bash scripts/validate-repo.sh` and `bash -n
+  scripts/*.sh` passed.
+- ROM build: `scripts/build-rom.sh` built the 16,777,216-byte ROM with
+  SHA-256 `00bd319735607a77946a3a8674f8de54c60314ee6b401e051033ab708c0f5457`.
+- Patch round trip: `scripts/make-patch.sh --version 0.2.1` wrote
+  `reformon-0.2.1.bps` (7,048,830 bytes, SHA-256
+  `98f6c8a0471456528a93f1ee2af03768af87d22314118f9fc61a755ac798c63e`),
+  `reformon-0.2.1.ips` (8,020,782 bytes, SHA-256
+  `9b32f62d3f75938e18317f826522fd28054e764f544e7db1a596a5178d63dc94`),
+  `SHA256SUMS`, `patch-info.json` and `RELEASE_NOTES.md`; `sha256sum -c
+  SHA256SUMS` passed. Applying either patch to the FireRed rev 0 base ROM gave
+  SHA-256 `00bd3197…`, identical to the built ROM.
+- Emulator run in mGBA 0.11.0 (locally built ROM and BPS-patched ROM, driven
+  headlessly; the runner is not part of the repository): boot screen, NEW
+  GAME, direct start in Wittenberg with fast text, the opening scene, the
+  apprentice and townswoman scenes, Luther's and Tetzel's new overworld
+  sprites in all four directions and while walking, Tetzel's challenge, the
+  battle-style debate screen, HELP, NOTES/SOURCE and CITE flows, the
+  unsupported-evidence warning and B-back, a full victory path (5 player
+  turns, 31 messages, Tetzel answering `PURGATORY!` with "The Fathers prayed
+  for the dead.", no borrowed Lutheran line, ending `TETZEL yields the
+  floor!` / `LUTHER wins the room!`), a full defeat path (4 player turns, 3
+  warnings, ending `LUTHER yields the floor!` / `TETZEL wins the room!`), the
+  return to the overworld, Tetzel's victory and defeat scenes, and free
+  movement afterwards.
+
+### Not yet verified for 0.2.1
+
+- Real hardware and emulators other than mGBA 0.11.0 have not been tested.
+- Saving and reloading the chapter has not been tested.
+
 ## [0.2.0] - 2026-12-25
 
 Course corrections: natural dialogue, a battle-style debate screen, fast text

@@ -5,10 +5,11 @@ debate engine core is host-tested (section 6.1). The first playable chapter
 exists and runs in mGBA: original boot screen, direct new-game start in
 Wittenberg with fast text, chapter map on the Pallet Town exterior, opening
 scene, battle-style debate screen, optional NOTES/SOURCE cards, SAVE/EXIT
-start menu and return to the overworld (section 6.2). Custom maps and
-graphics, save data, audio, further chapters and screens do **not** exist yet;
-sections marked "planned" describe decisions to be implemented in later
-milestones.
+start menu and return to the overworld (section 6.2). Luther (the player) and
+Tetzel have original overworld sprites; the chapter map is still the Pallet
+Town exterior and most other graphics are placeholders. Custom maps, save
+data, audio, further chapters and screens do **not** exist yet; sections
+marked "planned" describe decisions to be implemented in later milestones.
 
 ## 1. What upstream actually is
 
@@ -160,16 +161,20 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   when `REFORMON_HOST_TEST` is defined.
 - **Covered rules:** credibility, composure, momentum, category matchups,
   limited argument and evidence uses, counter selection (including the
-  half-effect miss), evidence bonus, misuse penalty and reliability
-  challenges, risk-weighted losses, concession, knockout and tiebreak. Exact
-  numbers are in `docs/GAME_DESIGN.md` section 6.7.
+  half-effect miss and side filtering), evidence bonus, misuse penalty and
+  reliability challenges, risk-weighted losses, concession, knockout and
+  tiebreak. `RfCounter.side` names the debater who speaks each counter;
+  `PickCounter` only considers counters of the defender's side, and returns
+  `0xFF` when the defender has none (the reply then has no counter line and
+  the argument keeps full force; counters of the other side are never
+  borrowed). Exact numbers are in `docs/GAME_DESIGN.md` section 6.7.
 - **Host tests:** `tests/host/test_debate.c`, built and run by
   `scripts/test-engine.sh` (needs `gcc` only, no ROM). `validate.yml` runs it
   on every pull request.
 - **Data provenance:** `RfArgument.name` holds the short battle label for
-  menus and messages; `RfArgument.source_type` and `RfCounter.source_type`
-  hold the source class in the data. There is no truth panel (removed in
-  v0.2.0) and no on-screen source label.
+  menus and messages; `RfArgument.source_type`, `RfCounter.source_type`
+  and `RfCounter.side` hold the source class and speaker side in the data.
+  There is no truth panel (removed in v0.2.0) and no on-screen source label.
 
 ### 6.2 Implemented in the first playable (milestone 3)
 
@@ -204,6 +209,20 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
 - **State:** Pallet Town map variables (see `overlay/README.md`) and
   `VAR_RESULT`. The evidence bit mask is built up by the apprentice script
   and passed to the engine as `RfDebateConfig.collected_evidence`.
+- **Overworld sprites (v0.2.1):** original Luther and Tetzel overworld sheets
+  (`overlay/graphics/object_events/pics/people/{luther,tetzel}.png`; 160×32,
+  ten 16×32 frames, 4bpp indexed PNG, reusing `player.pal` and
+  `npc_white.pal`) registered as graphics IDs `OBJ_EVENT_GFX_LUTHER` (152)
+  and `OBJ_EVENT_GFX_TETZEL` (153). Overlay copies of
+  `include/constants/event_objects.h` and the object-event tables in
+  `src/data/object_events/` add the IDs, pictures, 10-frame picture tables,
+  graphics info (standard 16×32 OAM and `sAnimTable_Standard`) and pointer
+  entries. `overlay/src/field_player_avatar.c` points the male
+  `PLAYER_AVATAR_GFX_NORMAL` entry at `OBJ_EVENT_GFX_LUTHER`, and Tetzel's
+  map object uses `OBJ_EVENT_GFX_TETZEL`. `overlay/spritesheet_rules.mk` adds
+  `-mwidth 2 -mheight 4` rules for the two PNG sheets; without them the
+  generic PNG rule stores tiles row-major across the sheet instead of in
+  per-frame OAM order.
 - **Start menu:** `overlay/src/start_menu.c` (upstream copy). The field
   menu appends only SAVE and EXIT (no Pokédex, Pokémon, Bag, Player or
   Option entries), and `PrintSaveStats` shows only the player name and play
@@ -226,7 +245,8 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   lines, with a short screen shake. Custom text draws at once and A
   advances. The player yields automatically when no argument uses remain
   (no manual concede); the opponent's turns use the engine's automatic
-  counter selection. The chapter allows 7 exchanges. Victory ends with
+  counter selection, filtered to the opponent's own counters. The chapter
+  allows 7 exchanges. Victory ends with
   `TETZEL yields the floor!` / `LUTHER wins the room!`, defeat with
   `LUTHER yields the floor!` / `TETZEL wins the room!`. There is no intro
   page, no START journal and no truth panel.
@@ -255,7 +275,8 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   turn-based screens, input and text boxes.
 - **UI:** richer evidence collection screens, manual concede or rebuttal
   choice for later chapters, and screens from milestone 4 onward. When the
-  opponent speaks, the prototype answers automatically with the best counter.
+  opponent speaks, the prototype answers automatically with the best counter
+  of its own side.
 - **Overworld:** reuse FireRed map, movement, text and object-event systems;
   new maps are added to the overlay for later chapters.
 - **Save data:** debate flags, collected evidence and chapter progress must
@@ -346,9 +367,11 @@ Repository variables used:
 
 ## 9. Not implemented yet
 
-- Dedicated Wittenberg maps and tiles, custom sprites and music; the chapter
-  map uses the Pallet Town exterior and its sprites, and the debate UI uses
-  the standard font and no sound beyond the menu select sound.
+- Dedicated Wittenberg maps and tiles, final character art and music. The
+  chapter map uses the Pallet Town exterior and its tiles and other NPC
+  sprites; Luther and Tetzel overworld sprites exist since v0.2.1, the
+  battle-screen sprites are procedural placeholders, and the UI uses the
+  standard font and no sound beyond the menu select sound.
 - Save data for debate and evidence progress (chapter state is held in
   Pallet Town map variables; saving uses FireRed's save system and reloading
   the chapter is untested).

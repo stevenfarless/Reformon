@@ -11,7 +11,7 @@ link to the issues once they are created in the repository.
 | 0 | Repository and automation setup | Done (this setup) |
 | 1 | Development environment and original FireRed build | Done (build, patch, emulator run and release v0.1.0 recorded) |
 | 2 | Debate engine prototype | Done except the save data decision (engine, battle-style UI, entry hook and tests done) |
-| 3 | First playable Wittenberg chapter | In progress (v0.2.0 runs end to end in mGBA; placeholder map/graphics, independent review and save data open) |
+| 3 | First playable Wittenberg chapter | In progress (v0.2.1 runs end to end in mGBA; placeholder map and remaining graphics, independent review and save data open) |
 | 4 | Historical campaign implementation | Open |
 | 5 | Graphics, audio, balancing, testing and release | Open |
 
@@ -69,6 +69,8 @@ Scope (checked items are done on `develop`):
   sprites, CRED and COMP bars, battle message box, ARGUE / CITE / NOTES /
   HELP menu, move-style argument and evidence menus, unsupported-evidence
   warning, short exchange messages and result moment.
+- [x] Overworld sprites for Luther (the player) and Tetzel, and side-filtered
+  counters so each debater answers only with its own lines (v0.2.1).
 - [x] Remove the v0.1.1 truth panel and on-screen source labels; provenance
   lives in the data and the optional NOTES/SOURCE card
   (`docs/COURSE_CORRECTIONS.md`).
@@ -106,9 +108,10 @@ Progress: the full loop (boot screen, new game in Wittenberg with fast text,
 opening scene, apprentice evidence, townswoman, Tetzel encounter, battle-style
 debate with NOTES/SOURCE card and victory and defeat paths, closing scene,
 return to the overworld, SAVE/EXIT start menu) has been played in mGBA 0.11.0
-on the v0.2.0 build and on the BPS/IPS patches applied to the base ROM. Still
-open: dedicated Wittenberg maps and graphics, independent review of the
-shipped text, save data, and updating the milestone issue.
+on the v0.2.1 build and on the BPS/IPS patches applied to the base ROM.
+Luther and Tetzel use original overworld sprites. Still open: dedicated
+Wittenberg maps and tiles, final character art and audio, independent review
+of the shipped text, save data, and updating the milestone issue.
 
 Done when:
 
@@ -151,8 +154,9 @@ Done when:
 
 Scope:
 
-- Graphics for the debate screen, evidence cards and Luther's overworld
-  sprite; final Wittenberg/Luther character art.
+- Final Wittenberg tiles and character art, including the debate screen,
+  evidence cards and the remaining cast (original Luther and Tetzel overworld
+  sprites exist since v0.2.1).
 - Audio: music and sound effects suited to the period and to the game's tone
   (no copied retail assets without a licence).
 - Balancing: account for debate length, argument usefulness, evidence value,

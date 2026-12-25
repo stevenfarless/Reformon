@@ -47,7 +47,7 @@ static RfArgument MakeArg(const char *id, u8 category, u8 strength, u8 uses, u8 
     return a;
 }
 
-static RfCounter MakeCounter(const char *id, u8 category, u8 strength, u8 answers, u8 challenges)
+static RfCounter MakeCounterSide(const char *id, u8 category, u8 strength, u8 answers, u8 challenges, u8 side)
 {
     RfCounter c;
 
@@ -59,7 +59,14 @@ static RfCounter MakeCounter(const char *id, u8 category, u8 strength, u8 answer
     c.answers_categories = answers;
     c.challenges_evidence = challenges;
     c.source_type = RF_SRC_FICT;
+    c.side = side;
     return c;
+}
+
+/* A counter spoken by the opponent (the usual defender in the tests). */
+static RfCounter MakeCounter(const char *id, u8 category, u8 strength, u8 answers, u8 challenges)
+{
+    return MakeCounterSide(id, category, strength, answers, challenges, RF_SIDE_OPPONENT);
 }
 
 static RfEvidence MakeEvidence(const char *id, u8 supports, u8 strength, u8 uses, u8 reliability)
@@ -212,10 +219,11 @@ static void TestPlayerTurnAfterOpponentLoses(void)
 
     gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 3, 2, RF_RISK_LOW);
     gOppArgs[0] = MakeArg("o0", RF_CAT_PROCEDURAL, 1, 2, RF_RISK_LOW);
-    gCounters[0] = MakeCounter("c0", RF_CAT_POLEMICAL, 2, RF_CAT_BIT(RF_CAT_PROCEDURAL), 0);
+    gCounters[0] = MakeCounterSide("c0", RF_CAT_POLEMICAL, 2, RF_CAT_BIT(RF_CAT_PROCEDURAL), 0, RF_SIDE_PLAYER);
+    gCounters[1] = MakeCounter("c1", RF_CAT_SCHOLASTIC, 2, RF_CAT_BIT(RF_CAT_PATRISTIC), 0);
     cfg.player_arg_count = 1;
     cfg.opp_arg_count = 1;
-    cfg.counter_count = 1;
+    cfg.counter_count = 2;
 
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_opponent_act(&d) == 1);
@@ -511,7 +519,7 @@ static void TestDefeatByKnockout(void)
     gPlayerArgs[0] = MakeArg("p0", RF_CAT_POLEMICAL, 1, 3, RF_RISK_HIGH);
     gOppArgs[0] = MakeArg("o0", RF_CAT_SCRIPTURAL, 5, 3, RF_RISK_LOW);
     gOppArgs[1] = MakeArg("o1", RF_CAT_SCRIPTURAL, 5, 3, RF_RISK_LOW);
-    gCounters[0] = MakeCounter("c0", RF_CAT_SCRIPTURAL, 1, 0x3F, 0);
+    gCounters[0] = MakeCounterSide("c0", RF_CAT_SCRIPTURAL, 1, 0x3F, 0, RF_SIDE_PLAYER);
     cfg.player_arg_count = 1;
     cfg.opp_arg_count = 2;
     cfg.counter_count = 1;
@@ -584,7 +592,7 @@ static void TestDrawsAndTiebreak(void)
      * standings equal, so the opponent keeps the room. */
     gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 2, 1, RF_RISK_LOW);
     gOppArgs[0] = MakeArg("o0", RF_CAT_SCRIPTURAL, 3, 2, RF_RISK_LOW);
-    gCounters[0] = MakeCounter("c0", RF_CAT_SCHOLASTIC, 3, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0);
+    gCounters[0] = MakeCounterSide("c0", RF_CAT_SCHOLASTIC, 3, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0, RF_SIDE_PLAYER);
     cfg.player_arg_count = 1;
     cfg.opp_arg_count = 1;
     cfg.counter_count = 1;
@@ -626,7 +634,7 @@ static void TestTiebreakMomentumWin(void)
     gOppArgs[0].eff_self_cred = 5;
     gOppArgs[0].eff_self_comp = 2;
     gOppArgs[0].eff_opp_cred = 1;
-    gCounters[0] = MakeCounter("c0", RF_CAT_SCRIPTURAL, 2, RF_CAT_BIT(RF_CAT_POLEMICAL), 0);
+    gCounters[0] = MakeCounterSide("c0", RF_CAT_SCRIPTURAL, 2, RF_CAT_BIT(RF_CAT_POLEMICAL), 0, RF_SIDE_PLAYER);
     cfg.player_arg_count = 1;
     cfg.opp_arg_count = 1;
     cfg.counter_count = 1;
@@ -713,6 +721,63 @@ static void TestBadInputs(void)
     CHECK(d.last.result == RF_EXCHANGE_CONCESSION);
 }
 
+static void TestCountersBelongToDefender(void)
+{
+    RfDebateConfig cfg = EmptyConfig();
+    RfDebate d;
+
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 3, 1, RF_RISK_LOW);
+    gOppArgs[0] = MakeArg("o0", RF_CAT_SCRIPTURAL, 3, 1, RF_RISK_LOW);
+    gCounters[0] = MakeCounterSide("p_reply", RF_CAT_PATRISTIC, 2, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0, RF_SIDE_PLAYER);
+    gCounters[1] = MakeCounter("o_reply", RF_CAT_SCHOLASTIC, 4, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0);
+    cfg.player_arg_count = 1;
+    cfg.opp_arg_count = 1;
+    cfg.counter_count = 2;
+
+    rf_debate_init(&d, &cfg);
+    d.momentum = 1;
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.counter_index == 1);
+    CHECK(d.last.counter_missed == 0);
+    CHECK(cfg.counters[d.last.counter_index].side == RF_SIDE_OPPONENT);
+    CHECK(strcmp(cfg.counters[d.last.counter_index].id, "o_reply") == 0);
+
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(d.last.counter_index == 0);
+    CHECK(d.last.counter_missed == 0);
+    CHECK(cfg.counters[d.last.counter_index].side == RF_SIDE_PLAYER);
+    CHECK(strcmp(cfg.counters[d.last.counter_index].id, "p_reply") == 0);
+}
+
+static void TestNoCounterForDefender(void)
+{
+    RfDebateConfig cfg = EmptyConfig();
+    RfDebate d;
+
+    /* Only the player has a counter. When the opponent defends, it must not
+     * borrow the player's line; it answers with no counter at all. */
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 3, 1, RF_RISK_LOW);
+    gOppArgs[0] = MakeArg("o0", RF_CAT_SCRIPTURAL, 3, 2, RF_RISK_LOW);
+    gCounters[0] = MakeCounterSide("p_reply", RF_CAT_PATRISTIC, 2, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0, RF_SIDE_PLAYER);
+    cfg.player_arg_count = 1;
+    cfg.opp_arg_count = 1;
+    cfg.counter_count = 1;
+
+    rf_debate_init(&d, &cfg);
+    d.momentum = 1;
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.counter_index == 0xFF);
+    CHECK(d.last.counter_missed == 0);
+    CHECK(d.last.force == 3);
+    CHECK(d.last.result == RF_EXCHANGE_WON);
+
+    d.momentum = 0;
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(d.last.counter_index == 0);
+    CHECK(d.last.counter_missed == 0);
+}
+
 static void TestDeterminism(void)
 {
     RfDebateConfig cfg = EmptyConfig();
@@ -724,11 +789,11 @@ static void TestDeterminism(void)
     gPlayerArgs[1] = MakeArg("p1", RF_CAT_PASTORAL, 2, 1, RF_RISK_LOW);
     gOppArgs[0] = MakeArg("o0", RF_CAT_PROCEDURAL, 2, 3, RF_RISK_HIGH);
     gOppArgs[1] = MakeArg("o1", RF_CAT_SCHOLASTIC, 3, 2, RF_RISK_MEDIUM);
-    gCounters[0] = MakeCounter("c0", RF_CAT_PATRISTIC, 2,
-                               RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PASTORAL), 0);
+    gCounters[0] = MakeCounterSide("c0", RF_CAT_PATRISTIC, 2,
+                               RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PASTORAL), 0, RF_SIDE_PLAYER);
     gCounters[1] = MakeCounter("c1", RF_CAT_POLEMICAL, 2,
                                RF_CAT_BIT(RF_CAT_PROCEDURAL) | RF_CAT_BIT(RF_CAT_PASTORAL), 1);
-    gCounters[2] = MakeCounter("c2", RF_CAT_SCHOLASTIC, 3, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 1);
+    gCounters[2] = MakeCounterSide("c2", RF_CAT_SCHOLASTIC, 3, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 1, RF_SIDE_PLAYER);
     gEvidence[0] = MakeEvidence("e0", RF_CAT_BIT(RF_CAT_SCRIPTURAL), 2, 1, RF_RELIABILITY_FIRM);
     gEvidence[1] = MakeEvidence("e1", RF_CAT_BIT(RF_CAT_PASTORAL), 1, 2, RF_RELIABILITY_CONTESTED);
     cfg.player_arg_count = 2;
@@ -774,6 +839,8 @@ int main(void)
     TestTiebreakMomentumWin();
     TestAvailableArgsList();
     TestBadInputs();
+    TestCountersBelongToDefender();
+    TestNoCounterForDefender();
     TestDeterminism();
 
     if (g_failures != 0) {

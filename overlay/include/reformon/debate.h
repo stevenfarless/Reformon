@@ -151,10 +151,12 @@ typedef struct {
 } RfArgument;
 
 /*
- * One reply the defender can make to an argument.
- * A counter answers an argument when its answer mask matches the argument's
- * category, or its answer tags match the argument's tags. If no counter
- * answers, the strongest counter is used at half strength (GAME_DESIGN 6.4
+ * One reply a debater can make to an argument.
+ * `side` is the debater who speaks the counter (RF_SIDE_*): the defender can
+ * only choose counters of its own side. A counter answers an argument when
+ * its answer mask matches the argument's category, or its answer tags match
+ * the argument's tags. If none of the defender's counters answers, the
+ * defender's strongest counter is used at half strength (GAME_DESIGN 6.4
  * rule 5). Only a matching counter can challenge cited evidence.
  */
 typedef struct {
@@ -164,6 +166,7 @@ typedef struct {
     u8 strength;               /* 1..5 */
     u8 challenges_evidence;    /* 1 = can challenge contested or weak evidence */
     u8 source_type;            /* RF_SRC_* */
+    u8 side;                   /* RF_SIDE_*: who speaks this counter */
     u8 answers_categories;     /* RF_CAT_BIT mask */
     u16 answers_tags;          /* tags it answers */
 } RfCounter;

@@ -222,7 +222,7 @@ sha256sum -c SHA256SUMS
 ## 9. Apply a patch
 
 Published patches are on the [Releases page](https://github.com/stevenfarless/Reformon/releases/latest)
-(for example `reformon-0.2.0.bps` and `reformon-0.2.0.ips`, with `SHA256SUMS`
+(for example `reformon-0.2.1.bps` and `reformon-0.2.1.ips`, with `SHA256SUMS`
 and `patch-info.json`). A development build from `develop` is on the
 `reformon-patch-dev-<sha>` artifact of the latest `Build` run (artifacts expire
 after 30 days), or you can make one yourself with section 8.
@@ -230,7 +230,7 @@ after 30 days), or you can make one yourself with section 8.
 With the repository's own helper (needs only Python 3):
 
 ```bash
-python3 tools/apply_patch.py reformon-0.2.0.bps baserom.gba reformon.gba
+python3 tools/apply_patch.py reformon-0.2.1.bps baserom.gba reformon.gba
 ```
 
 With [Floating IPS (Flips)](https://github.com/Alcaro/Flips), if your
@@ -238,7 +238,7 @@ distribution packages it (`sudo apt install flips`) or you build it from
 source:
 
 ```bash
-flips --apply reformon-0.2.0.bps baserom.gba reformon.gba
+flips --apply reformon-0.2.1.bps baserom.gba reformon.gba
 ```
 
 Then run `reformon.gba` in mGBA:
@@ -334,16 +334,16 @@ Releases are built from annotated tags `vX.Y.Z`. The tag must equal
 git switch develop
 git pull
 
-# 1. Edit overlay/include/reformon/version.h: #define REFORMON_VERSION "0.2.0"
-# 2. Edit CHANGELOG.md: move items from Unreleased to [0.2.0] with a date
+# 1. Edit overlay/include/reformon/version.h: #define REFORMON_VERSION "0.2.1"
+# 2. Edit CHANGELOG.md: move items from Unreleased to [0.2.1] with a date
 # 3. Commit and push
 git add overlay/include/reformon/version.h CHANGELOG.md
-git commit -m "release: prepare v0.2.0"
+git commit -m "release: prepare v0.2.1"
 git push
 
 # 4. Tag and push the tag
-git tag -a v0.2.0 -m "Reformon v0.2.0"
-git push origin v0.2.0
+git tag -a v0.2.1 -m "Reformon v0.2.1"
+git push origin v0.2.1
 ```
 
 The **Release** workflow then:
@@ -358,7 +358,7 @@ If you need to redo a release, delete the GitHub release first (and the tag
 if you must), then push the tag again. The release script refuses to
 overwrite an existing release for the same tag.
 
-The version in `version.h` may carry a suffix such as `0.2.0-dev` between
+The version in `version.h` may carry a suffix such as `0.2.1-dev` between
 releases; the tag check requires an exact match, so set the plain version
 before tagging.
 
@@ -366,6 +366,30 @@ before tagging.
 
 Recorded checks, latest first:
 
+- v0.2.1 local checks (2026-12-25): `scripts/test-engine.sh` passed (debate
+  engine 256 checks, Wittenberg data 199 checks), `python3 -m unittest
+  discover -s tools/tests` passed (34 tests), `bash scripts/validate-repo.sh`
+  and `bash -n scripts/*.sh` passed.
+- v0.2.1 build and patches: `scripts/build-rom.sh` built the 16,777,216-byte
+  ROM with SHA-256 `00bd3197…`. `scripts/make-patch.sh --version 0.2.1`
+  wrote `reformon-0.2.1.bps` (7,048,830 bytes, SHA-256 `98f6c8a0…`),
+  `reformon-0.2.1.ips` (8,020,782 bytes, SHA-256 `9b32f62d…`),
+  `SHA256SUMS`, `patch-info.json` and `RELEASE_NOTES.md`; `sha256sum -c
+  SHA256SUMS` passed. Applying either patch to the base ROM gave SHA-256
+  `00bd3197…`, identical to the built ROM.
+- v0.2.1 emulator run in mGBA 0.11.0 (locally built ROM and BPS-patched ROM,
+  driven headlessly; the runner is not part of this repository): boot screen,
+  NEW GAME, direct start in Wittenberg with fast text, opening scene,
+  apprentice and townswoman scenes, the new Luther and Tetzel overworld
+  sprites in all four directions and while walking, Tetzel's challenge, the
+  battle-style debate screen, HELP, NOTES/SOURCE and CITE flows, the
+  unsupported-evidence warning and B-back, a full victory path (5 player
+  turns, 31 messages, Tetzel answering `PURGATORY!` with "The Fathers prayed
+  for the dead.", ending `TETZEL yields the floor!` / `LUTHER wins the
+  room!`), a full defeat path (4 player turns, 3 warnings, ending `LUTHER
+  yields the floor!` / `TETZEL wins the room!`), the return to the
+  overworld, Tetzel's victory and defeat scenes and free movement
+  afterwards.
 - `Release` workflow on tag `v0.2.0` (run 51795912445, commit `f0fbaa81`)
   passed and published
   https://github.com/stevenfarless/Reformon/releases/tag/v0.2.0 with

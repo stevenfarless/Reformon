@@ -232,7 +232,11 @@ another, like a triangular pattern but with a few cross-links:
 **Counters.** A counter is an opponent response that targets the *category*
 and *tag* of the last argument. It may reduce the argument's effect, damage
 the player's composure, or turn the exchange. Some counters can be blocked by
-a matching piece of evidence.
+a matching piece of evidence. Each counter belongs to the debater who speaks
+it (`side` in the data): a defender answers only with counters of its own
+side, never with a line written for the other debater. If the defender has no
+counter of its own side, it answers without a counter line and the argument
+keeps full force.
 
 ### 6.3 Evidence
 
@@ -263,8 +267,9 @@ One exchange:
 1. Turn order is decided by momentum (tie: the opponent opens).
 2. The active side picks an argument with uses left and, optionally, one
    evidence record to support it.
-3. The other side automatically picks its best available counterargument, or
-   the player chooses a disposition (`rebut`, `concede`, `cite`).
+3. The other side automatically picks its best available counterargument of
+   its own side, or the player chooses a disposition (`rebut`, `concede`,
+   `cite`).
 4. Outcome is computed deterministically (no random numbers in the first
    prototype):
    - `force = argument.strength + category_bonus + evidence_bonus + momentum_bonus − counter_strength − opponent_defence`
@@ -277,7 +282,9 @@ One exchange:
      (more if `risk` is `high`); opponent gains momentum.
 5. A counterargument that completely misses the argument's category (for
    example, a `procedural` counter to a `scriptural` argument in a setting
-   where the crowd cares about Scripture) gives only half effect.
+   where the crowd cares about Scripture) gives only half effect. If the
+defender has no counter of its own side at all, no counter is used and the
+argument keeps full force.
 6. A side that reaches 0 credibility or 0 composure loses the debate.
    Otherwise the debate ends after N exchanges, and the side with the better
    combined standing (credibility, then composure, then momentum) wins.
@@ -326,10 +333,13 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
   counter's category, −1 when it is weak against it. A counter's effective
   strength adds the same score of the counter's category against the
   argument's category (never below 0).
-- Counter choice: the defender uses the strongest counter that answers the
-  argument's category or tags. If none answers, the strongest counter is used
-  at half strength (rounded down), with no category bonus and no evidence
-  challenge.
+- Counter choice: the defender uses the strongest counter of its own side
+  (`RfCounter.side`) that answers the argument's category or tags. If none
+  answers, the defender's strongest own counter is used at half strength
+  (rounded down), with no category bonus and no evidence challenge. If the
+  defender has no counter of its own side, no counter is chosen
+  (`counter_index = 0xFF`), the reply has no counter line and the argument
+  keeps full force. Counters written for the other side are never chosen.
 - Evidence: +`strength` when its `supports` mask includes the argument's
   category. Misuse gives −2 force and −3 credibility to the speaker. A
   matching counter with `challenges_evidence` halves the bonus (rounded up)
@@ -447,8 +457,8 @@ Scope for the first playable milestone:
 - Victory and defeat outcomes, each ending in a short in-world scene and a
   return to the overworld.
 
-Implementation status (v0.2.0): a build with this content runs in mGBA
-0.11.0 from the locally built ROM; the v0.2.0 BPS/IPS patches apply to the
+Implementation status (v0.2.1): a build with this content runs in mGBA
+0.11.0 from the locally built ROM; the v0.2.1 BPS/IPS patches apply to the
 base ROM and give the same ROM (SHA-256), which boots to the title screen and
 plays the chapter. An original boot screen starts a new game directly as
 Luther in Wittenberg (no FireRed intro, Oak speech or naming screens), with
@@ -456,10 +466,13 @@ fast text speed by default. The opening scene, the apprentice and townswoman
 scenes, the battle-style debate against Tetzel on victory and defeat, the
 NOTES/SOURCE card, the result and closing scene, and the return to the
 overworld have been played; the field START menu offers only SAVE and EXIT
-(see `CHANGELOG.md`). Placeholders that remain open for the milestone: the
-overworld is one map (the Pallet Town exterior override, not three maps),
-with the upstream tiles, sprites and music and no map-name label; save and
-reload is untested; the independent theological review entry is pending. See
+(see `CHANGELOG.md`). Luther (the player) and Tetzel use original overworld
+sprites (v0.2.1), and each debater answers only with counters of its own side.
+Placeholders that remain open for the milestone: the overworld is one map
+(the Pallet Town exterior override, not three maps), with the upstream tiles,
+other NPC sprites and music and no map-name label; battle-screen sprites and
+other character art are procedural or upstream placeholders; save and reload
+is untested; the independent theological review entry is pending. See
 [ROADMAP.md](ROADMAP.md).
 
 ## 9. Open design questions (to close in issues)

@@ -87,6 +87,7 @@ can be quoted briefly.
 | `ERASMUS-LETTERS` | Erasmus's letters, 1516–1521 | Show his distance from Luther; he later attacks Luther in *De libero arbitrio* (1524), which is outside the campaign. |
 | `AUGUSTINE-SPIRIT` | Augustine, *De spiritu et littera* (On the Spirit and the Letter), 412 | Key patristic text for grace, the letter and the Spirit; cited by both sides. |
 | `AUGUSTINE-GRACE` | Augustine, *De gratia et libero arbitrio* (On Grace and Free Will), 426–427 | Grace and free will; a shared authority with different readings. |
+| `AUGUSTINE-CONF` | Augustine, *Confessiones* (Confessions), c. 397–400 | Book 9 (Monica's death) records prayer for the dead as an established Christian practice. Used for Tetzel's counter on prayer for the dead; a shared patristic practice, not a Tridentine definition. |
 | `VULGATE` | Biblia Sacra Vulgata, ed. R. Weber and R. Gryson, 5th ed. (Stuttgart, 2007) | Standard critical text of the Latin Bible used in the argument over *paenitentiam agite* (Matthew 4:17). |
 | `GREEK-NT` | Greek New Testament (Nestle-Aland, 28th ed., or the ECM) | For the Greek text behind Mark 1:15 / Matthew 4:17 (μετανοεῖτε). |
 
