@@ -10,6 +10,8 @@ cadence. Harmony and accompaniment are original to Reformon.
 
 ### Overworld: calm version
 
+- MuseScore: https://musescore.com/user/33868503/scores/42538020
+
 - Files: `reformon_overworld_mighty_fortress_gba.mid`,
   `reformon_overworld_mighty_fortress_gm_preview.mid`
 - D major, quarter note = 84.
@@ -19,6 +21,8 @@ cadence. Harmony and accompaniment are original to Reformon.
   debate or a menu that uses other music.
 
 ### Debate: intense minor/major loop
+
+- MuseScore: https://musescore.com/user/33868503/scores/42538038
 
 - Files: `reformon_debate_mighty_fortress_gba.mid`,
   `reformon_debate_mighty_fortress_gm_preview.mid`

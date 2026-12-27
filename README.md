@@ -137,6 +137,20 @@ Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows i
 - [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), [AGENTS.md](AGENTS.md)
 - [CHANGELOG.md](CHANGELOG.md)
 
+## Music
+
+Original arrangements of *Ein feste Burg* ("A Mighty Fortress") are published
+on MuseScore:
+
+- [Overworld (calm)](https://musescore.com/user/33868503/scores/42538020):
+  D major, quarter note = 84, for normal exploration.
+- [Debate (intense minor/major loop)](https://musescore.com/user/33868503/scores/42538038):
+  quarter note = 176, D-minor statement repeating in D major and looping back
+  to minor, with constant background arpeggios.
+
+Source MIDI, generator scripts, and integration notes live in
+[`docs/music/mighty-fortress/`](docs/music/mighty-fortress/README.md).
+
 ## Legal notice
 
 Reformon is a non-commercial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures, The Pokémon Company, or the pret project. Pokémon and Pokémon FireRed are trademarks and copyrights of their respective owners. Original Reformon work is licensed under the GNU General Public License
