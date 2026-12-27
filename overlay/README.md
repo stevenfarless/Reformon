@@ -38,10 +38,11 @@ Current contents:
 - `include/reformon/debate.h`, `src/reformon/debate.c`: the debate engine core
   (milestone 2). It is compiled into the ROM by the upstream Makefile and is
   also built for the host tests in `tests/host/`. Each argument has a short
-  battle `name` and its source class in the data; `RfCounter.side` belongs to
-  the debater who speaks the counter, and `PickCounter` only selects counters
-  of the defender's side (no own-side counter means no counter line). There
-  is no truth panel.
+  battle `name`, its source class and a `citation` (key plus section) in the
+  data; counters have a `citation` too; `RfCounter.side` belongs to the
+  debater who speaks the counter, and `PickCounter` only selects counters of
+  the defender's side (no own-side counter means no counter line). There is
+  no truth panel.
 - `graphics/object_events/pics/people/{luther,tetzel}.png`: original
   overworld sprite sheets for Luther (the player) and Tetzel (160×32, ten
   16×32 frames, 4bpp indexed PNG, PNG palette equals the existing
@@ -69,8 +70,10 @@ Current contents:
   charmap, so every text is declared as a `static const u8 name[] = _("...")`
   array; the FireRed preproc only accepts `_()` in an array initializer. The
   charmap has no `[` or `]` characters, so citation keys are written in
-  parentheses. Citation keys and source classes live here and in the optional
-  SOURCE card, never in spoken dialogue.
+  parentheses. Every argument and counter has a `citation` key and section
+  (checked by `tools/validate_content.py`), and evidence records carry full
+  metadata; provenance lives here and in the optional SOURCE card, never in
+  spoken dialogue.
 - `src/reformon/debate_ui.c`: the battle-style debate UI. It draws a
   procedural hall backdrop on BG1, procedural 64×64 sprites for Luther and
   Tetzel on OBJ, status boxes with CRED and COMP bars, a battle message box

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Static checks for repository structure. Runs on every pull request and on
-# pushes to main. Needs no ROM, no network and no compiler.
+# pushes to main and develop. Needs no ROM, no network and no compiler.
+# Content and release metadata checks run separately (tools/validate_content.py
+# and scripts/check-release-metadata.py).
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,8 +27,15 @@ required_files=(
   overlay/include/reformon/version.h
   overlay/include/reformon/debate.h
   overlay/src/reformon/debate.c
+  overlay/src/reformon/wittenberg.c
+  overlay/src/reformon/debate_ui.c
   tests/host/test_debate.c
+  tests/host/test_wittenberg.c
   scripts/test-engine.sh
+  tools/validate_content.py
+  tools/tests/test_content_validator.py
+  scripts/check-release-metadata.py
+  tools/tests/test_release_metadata.py
   docs/GAME_DESIGN.md
   docs/TECHNICAL_ARCHITECTURE.md
   docs/HISTORICAL_SOURCES.md

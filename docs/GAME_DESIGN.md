@@ -214,6 +214,7 @@ Every argument on the debate menu is a record:
 | `counters` | list of argument tags | Tags it answers well |
 | `risk` | enum | `low`, `medium`, `high`: how badly it backfires when answered |
 | `source_type` | `DOC`/`REPORTED`/`FICT` | Source classification of the line in the data (never shown on screen) |
+| `citation` | string | Citation key and section from `HISTORICAL_SOURCES.md`, for example `(WA-95) thesis 27; WA 1:233-238` (never shown on screen) |
 | `evidence_slots` | list | Which evidence categories can support it (usually `match`) |
 | `flavor_group` | enum | Tone: `serious`, `sharp`, `wry`, `pastoral` |
 
@@ -236,7 +237,9 @@ a matching piece of evidence. Each counter belongs to the debater who speaks
 it (`side` in the data): a defender answers only with counters of its own
 side, never with a line written for the other debater. If the defender has no
 counter of its own side, it answers without a counter line and the argument
-keeps full force.
+keeps full force. Every argument and counter also carries `citation`: a
+`(KEY)` reference from `HISTORICAL_SOURCES.md` followed by the thesis,
+paragraph or page. It is reviewed data and never appears in speech.
 
 ### 6.3 Evidence
 
@@ -326,6 +329,9 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
 
 - Data format: plain C constant tables of the structs in `debate.h`. No JSON
   conversion and no new build dependency.
+- Provenance: every argument and counter carries `source_type` and `citation`
+  (key plus section or page); evidence records carry the metadata of section
+  7. `tools/validate_content.py` checks the keys and the content rules in CI.
 - Deterministic: no random numbers.
 - Uses: arguments clamp to 0–3 uses. Evidence starts with its uses when
   collected and 0 when not collected.

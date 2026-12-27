@@ -89,13 +89,17 @@ scripts/
   check-version-tag.sh        Release tag must match version.h
   write-build-report.sh       Hash-only CI build report
   validate-repo.sh            Static repository checks
+  check-release-metadata.py   version.h/CHANGELOG.md/README.md consistency check
   publish-release.py          Create a GitHub release and upload patch assets
 tools/
   patches/bps.py              BPS1 encode/decode (pure Python)
   patches/ips.py              IPS encode/decode (pure Python)
   make_patch.py               Patch generation, verification, metadata
   apply_patch.py              Apply a BPS or IPS patch to a base ROM
+  validate_content.py         Content validator (debate data, dialogue, maps)
   tests/test_patches.py       Unit and CLI tests (synthetic data only)
+  tests/test_content_validator.py  Content validator tests
+  tests/test_release_metadata.py   Release metadata tests
 .github/workflows/            validate.yml, build.yml, release.yml
 docs/                         Design, architecture, sources, review, build, roadmap
 vendor/                       Generated: fetched upstream (git-ignored)
@@ -170,11 +174,13 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   borrowed). Exact numbers are in `docs/GAME_DESIGN.md` section 6.7.
 - **Host tests:** `tests/host/test_debate.c`, built and run by
   `scripts/test-engine.sh` (needs `gcc` only, no ROM). `validate.yml` runs it
-  on every pull request.
+  on every pull request and on pushes to `main` and `develop`.
 - **Data provenance:** `RfArgument.name` holds the short battle label for
-  menus and messages; `RfArgument.source_type`, `RfCounter.source_type`
-  and `RfCounter.side` hold the source class and speaker side in the data.
-  There is no truth panel (removed in v0.2.0) and no on-screen source label.
+  menus and messages; `RfArgument.source_type`, `RfArgument.citation`,
+  `RfCounter.source_type`, `RfCounter.citation` and `RfCounter.side` hold the
+  source class, the citation key with its section or page, and the speaker
+  side in the data. There is no truth panel (removed in v0.2.0) and no
+  on-screen source label.
 
 ### 6.2 Implemented in the first playable (milestone 3)
 
@@ -265,7 +271,39 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   buffer, and the tile buffer stays 4-byte aligned for DMA (a misaligned
   buffer corrupted sprite tiles in testing).
 
-### 6.3 Planned (later milestones)
+### 6.3 Content validation (milestone 3.5)
+
+`tools/validate_content.py` (Python standard library only) reads the C data
+in `overlay/src/reformon/wittenberg.c` using the struct definitions in
+`debate.h`, the chapter maps under `overlay/data/maps/` and
+`docs/HISTORICAL_SOURCES.md`. It fails when:
+
+- a stable ID is missing or duplicated across arguments, counters and
+  evidence records;
+- an argument, counter or evidence record lacks a `(KEY)` citation from
+  `HISTORICAL_SOURCES.md`, gives no section or page reference, or uses an
+  unknown key;
+- evidence metadata is missing, or an enum value, strength or uses count is
+  out of range; each evidence record must support at least one argument
+  category the player uses;
+- an argument has no counter of the other side that answers it and is not
+  listed with a reason in `INTENTIONAL_COUNTER_GAPS`;
+- on-screen text (map dialogue, argument and counter speech, evidence title
+  and excerpt, UI strings) contains a source tag, a citation key, a bracketed
+  stage direction or a banned anachronistic term from the maintained list
+  (for example "Protestant", "Lutheran", "Counter-Reformation");
+- pre-wrapped text breaks the message-box rules: at most two lines of at most
+  36 characters per page (map text) or per speech string, and map text ends
+  with `$`;
+- the config struct disagrees with the tables, the `RF_EV_*` bit indices do
+  not cover the evidence records, or a map refers to a missing graphics ID,
+  song, script label, text label or `callnative` entry point.
+
+Tests in `tools/tests/test_content_validator.py` break each rule in a
+temporary copy of the shipped content. `validate.yml` runs the validator on
+every pull request and on pushes to `main` and `develop`.
+
+### 6.4 Planned (later milestones)
 
 - **Entry point:** a FireRed scripted event (map script / `field_specials`
   style hook) launches the debate engine instead of starting a Pokémon
@@ -331,7 +369,9 @@ round trip fails the run. The base ROM is not copied to the output directory.
 
 - BPS and IPS round trips, corruption handling, compatibility limits,
   `make_patch.py` and `apply_patch.py` are tested with synthetic data
-  (`tools/tests/test_patches.py`, 34 tests).
+  (`tools/tests/test_patches.py`, 34 tests), and the content validator and
+  release metadata check have their own tests (`test_content_validator.py`,
+  `test_release_metadata.py`; 69 tests in total).
 - With the real base ROM (FireRed rev 0, SHA-1 checked by the scripts),
   patches generated from the first playable build were applied back with
   `tools/apply_patch.py`; both the BPS and the IPS output matched the built
@@ -342,10 +382,20 @@ round trip fails the run. The base ROM is not copied to the output directory.
 
 | Workflow | Trigger | Runner | What it does | Artifacts |
 | --- | --- | --- | --- | --- |
-| `validate.yml` | Every pull request; pushes to `main` | GitHub-hosted Ubuntu | Bash syntax, ShellCheck, repository structure, patch tests, upstream pin check | none |
+| `validate.yml` | Every pull request; pushes to `main` and `develop` | GitHub-hosted Ubuntu | Bash syntax, ShellCheck, repository structure, release metadata check, content validation, host debate tests, patch tests, upstream pin check | none |
 | `build.yml` → `compile` | Every pull request; pushes to `develop`; manual | GitHub-hosted Ubuntu | Installs toolchain, fetches upstream, applies overlay, builds agbcc, compiles ROM, writes hash-only report | `build-report-<sha>` (JSON hashes and sizes only, 14 days) |
 | `build.yml` → `develop-patch` | Pushes to `develop`, only if `REFORMON_ROM_JOBS == 'true'` | GitHub-hosted Ubuntu | Fetches private base ROM, builds ROM, makes patches, deletes ROM copies | `reformon-patch-dev-<sha>` (patches and metadata, 30 days) |
 | `release.yml` → `release` | Tag `v*`, only if `REFORMON_ROM_JOBS == 'true'` | GitHub-hosted Ubuntu | Checks tag vs `version.h`, fetches private base ROM, builds, makes patches, publishes GitHub release with patches only | GitHub release assets |
+
+`scripts/check-release-metadata.py` runs in `validate.yml` on every pull
+request and on pushes to `main` and `develop`. It checks that `version.h`
+matches the newest `CHANGELOG.md` heading, that every changelog version
+heading has a release link and the `[Unreleased]` link compares from the
+newest tag to `develop`, and that the README download links, commands and
+its "current release", "current download" and "Current content" mentions all
+name the newest stable (non-prerelease) version. Prereleases such as
+`0.3.0-alpha.2` therefore leave the README download at the latest stable
+release until a stable version is cut.
 
 ### Base ROM security model
 

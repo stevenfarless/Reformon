@@ -8,6 +8,26 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
+### Added
+
+- Citation keys and section references on every Wittenberg argument and
+  counter (`RfArgument.citation`, `RfCounter.citation`), checked against
+  `docs/HISTORICAL_SOURCES.md`.
+- Content validator (`tools/validate_content.py`) for stable IDs, citations,
+  evidence metadata, counter coverage, dialogue rules, message-box line
+  limits and map references, with tests and a Validate workflow step.
+- Release metadata check (`scripts/check-release-metadata.py`) that keeps
+  `version.h`, `CHANGELOG.md` and `README.md` in agreement, with tests.
+
+### Fixed
+
+- `CHANGELOG.md` now has link definitions for 0.2.1, 0.3.0-alpha.1 and
+  0.3.0-alpha.2, and the `[Unreleased]` comparison starts at v0.3.0-alpha.2.
+
+### Changed
+
+- The Validate workflow now also runs on pushes to `develop`.
+
 ## [0.3.0-alpha.2] - 2026-12-27
 
 ### Added
@@ -385,7 +405,10 @@ the first playable Wittenberg chapter, published as patches only.
   object sprites as placeholders; dedicated Wittenberg maps, graphics, music
   and sound are not made yet.
 
-[Unreleased]: https://github.com/stevenfarless/Reformon/compare/v0.2.0...develop
+[Unreleased]: https://github.com/stevenfarless/Reformon/compare/v0.3.0-alpha.2...develop
+[0.3.0-alpha.2]: https://github.com/stevenfarless/Reformon/releases/tag/v0.3.0-alpha.2
+[0.3.0-alpha.1]: https://github.com/stevenfarless/Reformon/releases/tag/v0.3.0-alpha.1
+[0.2.1]: https://github.com/stevenfarless/Reformon/releases/tag/v0.2.1
 [0.2.0]: https://github.com/stevenfarless/Reformon/releases/tag/v0.2.0
 [0.1.1]: https://github.com/stevenfarless/Reformon/releases/tag/v0.1.1
 [0.1.0]: https://github.com/stevenfarless/Reformon/releases/tag/v0.1.0
