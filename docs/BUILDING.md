@@ -386,8 +386,7 @@ Recorded checks, latest first:
   passed in about 90 seconds with the agbcc cache warm; a first local build
   without cache takes roughly 10-20 minutes and about 2 GB of disk. Arch
   package names above were checked against the Arch package database the
-  same day; a full Arch build on the maintainer's Omarchy laptop is still to
-  be recorded here when done.
+  same day.
 
 - `Release` workflow on tag `v0.2.1` (run 51802726411, commit `a961807a`)
   passed and published
