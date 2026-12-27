@@ -429,6 +429,7 @@ void Reformon_StartDebate(void)
 
     QuestLog_CutRecording();
     LockPlayerFieldControls();
+    FadeOutAndPlayNewMapMusic(MUS_RF_DEBATE, 8);
 
     block = AllocZeroed(sizeof(RfUiState) + 0x804);
     sUiPtr = (RfUiState *)block;
@@ -1621,7 +1622,7 @@ static void Task_DebateExit(u8 taskId)
     Free(sUiPtr);
     sUiPtr = NULL;
     sBackdropMap = NULL;
-    SetMainCallback2(CB2_ReturnToFieldContinueScript);
+    SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
 }
 
 /* ---------- input ---------- */

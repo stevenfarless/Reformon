@@ -85,3 +85,21 @@ mGBA loop verification. Record every sample origin and licence in
 - `voicegroup-template.inc.txt` specifies intended voice slots and envelopes.
 
 Preview WAV/MP3 renders are listening aids and are not committed.
+
+## Integration status (2026-12-27)
+
+All three arrangements are wired into the ROM through the overlay:
+
+- `overlay/sound/songs/midi/mus_rf_title.mid` (MUS_RF_TITLE 347), played on
+  the boot/title screen and faded out on NEW GAME/CONTINUE.
+- `overlay/sound/songs/midi/mus_rf_overworld.mid` (MUS_RF_OVERWORLD 348),
+  the Wittenberg map music.
+- `overlay/sound/songs/midi/mus_rf_debate.mid` (MUS_RF_DEBATE 349), started
+  when a debate begins; map music resumes on return to the field.
+
+Program changes in the overlay copies are remapped to stock voicegroup132
+(organ 17, trumpet 56, strings 48, tubular bell 14, square 80/81,
+programmable wave 92, noise 126), so no custom samples or voicegroup file
+are needed. The `docs/music/` MIDI files keep the original slot numbers as
+the arrangement source. Volumes in `midi.cfg`: title -V090, overworld
+-V080, debate -V100, reverb -R50; tune after listening in an emulator.

@@ -76,6 +76,18 @@ validation) `shellcheck`. They are installed from the distribution's package
 repositories and keep their own licences. They are not copied into this
 repository.
 
+## Music
+
+"A Mighty Fortress Is Our God" / *Ein feste Burg ist unser Gott*: words and
+tune by Martin Luther, c. 1529, public domain. The title, overworld, and
+debate arrangements in `docs/music/mighty-fortress/` and
+`overlay/sound/songs/midi/` are original arrangements for Reformon, licensed
+GPL-3.0 with the rest of the project's own work. They use only the stock
+m4a voicegroup already present in the pinned upstream tree (voicegroup132);
+no third-party samples, recordings, or arrangement material are included in
+this repository. The Anthony Burger piano arrangement was used only as a
+style reference for the title version and was not copied.
+
 ## Summary table
 
 | Component | Fetched at build time? | Included in this repo? | Licence status |

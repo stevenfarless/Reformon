@@ -361,6 +361,7 @@ static void BootHandleInput(void)
         sBoot.exitAction = (sBoot.saveExists && sBoot.menuSel == 0)
             ? BOOT_ACTION_CONTINUE
             : BOOT_ACTION_NEW_GAME;
+        FadeOutBGM(8);
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
         sBoot.state = BOOT_STATE_FADE_OUT;
     }
@@ -423,6 +424,7 @@ void Reformon_BootMain(void)
         sBoot.menuSel = 0;
         sBoot.saveExists = 0;
         sBoot.exitAction = BOOT_ACTION_NEW_GAME;
+        PlayBGM(MUS_RF_TITLE);
     }
     CB2_Boot();
 }
