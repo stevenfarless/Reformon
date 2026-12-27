@@ -19,8 +19,8 @@ What exists today:
 - Scripts that fetch the pinned upstream decompilation, apply our overlay and build the ROM on Linux.
 - GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
 - A working private base ROM pipeline: the `develop` patch job fetches the base ROM from a private repository, checks its SHA-1, builds the ROM and uploads only patch files, checksums and metadata.
-- Dependency-free Python tools that create and apply BPS and IPS patches, with tests.
-- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 256 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 199 checks.
+- Dependency-free Python tools that create and apply BPS and IPS patches, a content validator for debate data and dialogue, and a release metadata check, with tests.
+- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 256 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 240 checks.
 - The first playable chapter (milestone 3, in progress):
   - Original boot screen (NEW GAME / CONTINUE) and a direct new-game start in Wittenberg as Luther, with fast text speed by default.
   - The chapter map (Pallet Town exterior as a placeholder), a short opening scene, and three NPCs: the printer's apprentice, Tetzel and a townswoman.
@@ -127,7 +127,7 @@ Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows i
 | `overlay/` | Reformon's source changes, in upstream's directory layout |
 | `config/upstream.lock` | Pinned upstream commits and base ROM identity |
 | `scripts/` | Fetch, overlay, build, patch, verify and release scripts |
-| `tools/` | Pure-Python BPS/IPS patch library, CLIs and tests |
+| `tools/` | Pure-Python BPS/IPS patch library, CLIs, content validator and tests |
 | `docs/` | Design, architecture, sources, review, build and roadmap documents |
 | `.github/` | Workflows, issue forms and pull request template |
 

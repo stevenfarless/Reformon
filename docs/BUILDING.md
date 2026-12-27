@@ -267,7 +267,7 @@ new output file for each patch.
 
 | Workflow | When | Needs base ROM? | What it produces |
 | --- | --- | --- | --- |
-| `Validate` | Every pull request; pushes to `main` | No | No artifacts; fails on script, structure, test or pin problems |
+| `Validate` | Every pull request; pushes to `main` and `develop` | No | No artifacts; fails on script, structure, metadata, content, test or pin problems |
 | `Build` → `Compile ROM` | Every pull request; pushes to `develop`; manual run | No | `build-report-<sha>` JSON with ROM size and hashes (14 days) |
 | `Build` → `Generate patches` | Pushes to `develop`, when `REFORMON_ROM_JOBS` is `true` | Yes (private) | `reformon-patch-dev-<sha>` artifact (30 days) |
 | `Release` | Tag `v*` pushed, when `REFORMON_ROM_JOBS` is `true` | Yes (private) | GitHub release with patch files |
@@ -484,7 +484,9 @@ bash scripts/bootstrap.sh                              # full setup and build
 bash scripts/apply-overlay.sh && bash scripts/build-rom.sh  # rebuild after editing overlay/
 bash scripts/check-upstream.sh                         # verify pin and base SHA-1
 bash scripts/validate-repo.sh                          # structure checks
-python3 -m unittest discover -s tools/tests -v    # patch tool tests
+python3 scripts/check-release-metadata.py              # release metadata check
+python3 tools/validate_content.py                      # content checks
+python3 -m unittest discover -s tools/tests -v    # Python tool tests
 bash scripts/verify-base-rom.sh baserom.gba            # check your base ROM
 bash scripts/make-patch.sh --version dev-local --out dist/patch
 python3 tools/apply_patch.py dist/patch/reformon-dev-local.bps baserom.gba reformon.gba

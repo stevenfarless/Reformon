@@ -47,7 +47,15 @@ work is tracked in GitHub issues and in [docs/ROADMAP.md](docs/ROADMAP.md).
   over the fetched upstream tree. `overlay/README.md` is never copied.
 - `scripts/*.sh` use `set -euo pipefail` and source `scripts/common.sh`.
 - `tools/patches/` is an independent BPS/IPS implementation. `tools/tests/`
-  contains its tests.
+  contains its tests, the content validator tests and the release metadata
+  tests.
+- `tools/validate_content.py` checks the debate data in
+  `overlay/src/reformon/wittenberg.c`, the chapter maps and
+  `docs/HISTORICAL_SOURCES.md`: stable IDs, `(KEY)` citations, evidence
+  metadata, counter coverage, dialogue rules, message-box lines and map
+  references.
+- `scripts/check-release-metadata.py` keeps `overlay/include/reformon/version.h`,
+  `CHANGELOG.md` and the README download links in agreement.
 - The release version string lives in `overlay/include/reformon/version.h`.
   A release tag `vX.Y.Z` must equal that string (checked by
   `scripts/check-version-tag.sh`).
@@ -65,7 +73,13 @@ bash scripts/validate-repo.sh
 bash -n scripts/*.sh
 shellcheck scripts/*.sh          # if installed
 
-# Patch tools or release script
+# Content or dialogue changes
+python3 tools/validate_content.py
+
+# Version, changelog or README release metadata
+python3 scripts/check-release-metadata.py
+
+# Patch tools, release script or validator tests
 python3 -m unittest discover -s tools/tests -v
 
 # Upstream pin or lock file changes

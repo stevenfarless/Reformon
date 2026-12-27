@@ -6,7 +6,8 @@ key from this list in the data or docs, together with a section or page
 reference. On-screen dialogue is natural speech: source classes and citation
 keys never appear in spoken lines. The optional SOURCE card shows the citation
 of an evidence record. New sources are added here first, in the same pull
-request that uses them.
+request that uses them. `tools/validate_content.py` checks every `(KEY)` in
+the game data against the keys in this document.
 
 No text on this page is copied from a copyrighted translation. Use public
 domain editions, or quote very short passages with attribution.
@@ -25,7 +26,11 @@ theses 27–28; WA 1:233–238; English: LW 31:25–33 (trans. Harold J. Grimm).
 ```
 
 For debate lines and chapter scenes, store the source class, the key and the
-exact thesis, paragraph or page in the C data or in the review log.
+exact thesis, paragraph or page in the C data or in the review log. The
+argument, counter and evidence `citation` fields start with `(KEY)` followed
+by the section or page, for example `(WA-95) theses 1-4; WA 1:233-238`; the
+content validator checks each key against the tables below and requires a
+number after the key.
 
 ## 2. Reliability classes for evidence records
 

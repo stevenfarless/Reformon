@@ -67,6 +67,10 @@ static void TestShape(void)
         CHECK(a->uses >= 1 && a->uses <= 3);
         CHECK(a->risk <= RF_RISK_HIGH);
         CHECK(a->source_type == RF_SRC_DOC);
+        CHECK(NonEmpty(a->citation) && a->citation[0] == '(');
+        CHECK(NonEmpty(a->citation) && strchr(a->citation, ')') != NULL);
+        CHECK(NonEmpty(a->citation) && strpbrk(a->citation, "0123456789") != NULL);
+        CHECK(NonEmpty(a->citation) && strstr(a->text, a->citation) == NULL);
     }
     for (i = 0; i < c->opp_arg_count; i++) {
         const RfArgument *a = &c->opp_args[i];
@@ -78,7 +82,10 @@ static void TestShape(void)
         CHECK(a->category < RF_CAT_COUNT);
         CHECK(a->strength >= 1 && a->strength <= 5);
         CHECK(a->uses >= 1 && a->uses <= 3);
-        CHECK(a->source_type != RF_SRC_LEGEND);
+        CHECK(a->source_type == RF_SRC_DOC || a->source_type == RF_SRC_REPORTED);
+        CHECK(NonEmpty(a->citation) && a->citation[0] == '(');
+        CHECK(NonEmpty(a->citation) && strchr(a->citation, ')') != NULL);
+        CHECK(NonEmpty(a->citation) && strpbrk(a->citation, "0123456789") != NULL);
     }
     for (i = 0; i < c->counter_count; i++) {
         const RfCounter *k = &c->counters[i];
@@ -89,6 +96,10 @@ static void TestShape(void)
         CHECK(k->strength >= 1 && k->strength <= 5);
         CHECK(k->answers_categories != 0 || k->answers_tags != 0);
         CHECK(k->side == RF_SIDE_PLAYER || k->side == RF_SIDE_OPPONENT);
+        CHECK(NonEmpty(k->citation) && k->citation[0] == '(');
+        CHECK(NonEmpty(k->citation) && strchr(k->citation, ')') != NULL);
+        CHECK(NonEmpty(k->citation) && strpbrk(k->citation, "0123456789") != NULL);
+        CHECK(NonEmpty(k->citation) && strstr(k->text, k->citation) == NULL);
     }
     for (i = 0; i < c->evidence_count; i++) {
         const RfEvidence *e = &c->evidence[i];

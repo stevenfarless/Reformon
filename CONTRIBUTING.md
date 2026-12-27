@@ -85,7 +85,13 @@ bash scripts/validate-repo.sh
 # Shell script linting (if shellcheck is installed)
 shellcheck scripts/*.sh
 
-# Patch tool tests (34 tests, synthetic data, no ROM needed)
+# Content validator (debate data, dialogue, chapter references)
+python3 tools/validate_content.py
+
+# Release metadata (version.h, CHANGELOG.md and README.md agree)
+python3 scripts/check-release-metadata.py
+
+# Python tests: patch tools, content validator, release metadata
 python3 -m unittest discover -s tools/tests -v
 
 # Verify the upstream pin and base ROM checksum against upstream
@@ -123,6 +129,10 @@ a pull request that adds a character, argument, evidence record or piece of
 dialogue:
 
 - Add or update the source entry in [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md).
+- Run `python3 tools/validate_content.py`. Every argument, counter and
+  evidence record needs a `(KEY)` citation from `HISTORICAL_SOURCES.md` with a
+  section or page; on-screen text is checked for source tags, citation keys,
+  stage directions and banned anachronisms.
 - Follow the rules in [docs/THEOLOGICAL_REVIEW.md](docs/THEOLOGICAL_REVIEW.md):
   present the strongest defensible form of each side, do not project later
   theology backward, and keep history and fiction apart in the data and the

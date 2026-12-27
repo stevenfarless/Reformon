@@ -110,8 +110,8 @@ Checklist for a doctrinal exchange:
 - [ ] Does the losing side in the scene still get its best objection heard?
 - [ ] Does each debater use only arguments and counters written for that side
       (the engine filters counters by `RfCounter.side`)?
-- [ ] Is every line's source class recorded in the C data, with a citation key
-      for `DOC`, `REPORTED` and `LEGEND` lines?
+- [ ] Is every line's source class recorded in the C data, with a `citation`
+      key and section from `HISTORICAL_SOURCES.md`?
 - [ ] Does on-screen text stay natural speech, with no source tags, citation
       keys, footnotes or stage directions?
 
@@ -139,7 +139,8 @@ on screen.
 
 1. **Author check:** the author fills in the checklist, records the source
    class and citation key for every argument, counter and evidence record in
-   the C data, and checks the scenes against `HISTORICAL_SOURCES.md`.
+   the C data, checks the scenes against `HISTORICAL_SOURCES.md`, and runs
+   `python3 tools/validate_content.py`.
 2. **Source check:** dates, places, attendance and sequence of events against
    `HISTORICAL_SOURCES.md`; the timeline table in section 2, the forbidden
    anachronisms and the steelman test.
@@ -160,6 +161,7 @@ Add one row per reviewed piece of content. Do not delete rows.
 | --- | --- | --- | --- | --- | --- |
 | W17-1 | Wittenberg 1517: opening scene, apprentice, townswoman and Tetzel scenes, three evidence records (WA-95, KOHLER-INSTR, Matt 4:17), debate arguments and counters, result lines (v0.2.0 text) | Author self-check (maintainer as author) | 2026-12-25 | Self-check done; independent sign-off pending | On-screen text is natural speech with no source tags or citation keys; source classes and citations live in `wittenberg.c` and `HISTORICAL_SOURCES.md`; the border-town meeting and Tetzel's closing lines are fictional. Needs a second reviewer per section 6. |
 | W17-2 | Wittenberg 1517 (v0.2.1): Tetzel's reply to `PURGATORY!` ("The Fathers prayed for the dead.") and side-filtered counters | Author self-check (maintainer as author) | 2026-12-25 | Self-check done; independent sign-off pending | Tetzel answers only with his own lines; the new counter appeals to the Church's established practice of prayer for the dead (patristic; `AUGUSTINE-CONF`, `DENZ-CUM`), not to a Tridentine definition. Category and strength keep the exchange numbers unchanged. Needs a second reviewer per section 6. |
+| W17-3 | Wittenberg 1517 (citations): `citation` keys and sections added to all three player arguments, three opponent arguments and five counters in `wittenberg.c` | Author self-check (maintainer as author) | 2026-12-27 | Self-check done; independent sign-off pending | Keys used: `WA-95` (theses 1-4, 27, 82, 8 and 13), `DENZ-CUM`, `TETZEL-1518`, `GREEK-NT` (Matthew 4:17) and `AUGUSTINE-CONF` (Book 9), each with a section reference; checked by `tools/validate_content.py`. Citations stay in the data, not in speech. Needs a second reviewer per section 6. |
 
 ## 8. What review does not decide
 
