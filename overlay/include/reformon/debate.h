@@ -138,6 +138,7 @@ typedef struct {
     u8 uses;              /* 1..3 uses per debate */
     u8 risk;              /* RF_RISK_* */
     u8 source_type;       /* RF_SRC_* */
+    const char *citation; /* Key and section from docs/HISTORICAL_SOURCES.md; never on screen. */
     u8 flavour;           /* RF_FLAVOUR_* */
     u16 tags;             /* Free tags; a counter can answer a tag. */
     u16 counters;         /* Tags this argument answers well. */
@@ -166,6 +167,7 @@ typedef struct {
     u8 strength;               /* 1..5 */
     u8 challenges_evidence;    /* 1 = can challenge contested or weak evidence */
     u8 source_type;            /* RF_SRC_* */
+    const char *citation;      /* Key and section from docs/HISTORICAL_SOURCES.md; never on screen. */
     u8 side;                   /* RF_SIDE_*: who speaks this counter */
     u8 answers_categories;     /* RF_CAT_BIT mask */
     u16 answers_tags;          /* tags it answers */

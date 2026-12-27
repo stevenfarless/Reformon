@@ -3,8 +3,11 @@
  *
  * Sources for every argument, counter and evidence record are listed in
  * docs/HISTORICAL_SOURCES.md and reviewed under docs/THEOLOGICAL_REVIEW.md.
- * Provenance stays in this data (source_type, citation, reliability); the
- * on-screen text is natural speech and carries no labels or citation keys.
+ * Provenance stays in this data (source_type, citation, reliability); each
+ * argument and counter carries a citation key and section in `citation`.
+ * tools/validate_content.py checks that every key exists in the sources
+ * document. The on-screen text is natural speech and carries no labels or
+ * citation keys.
  *
  * The meeting with Tetzel near Wittenberg is a compressed setting: Tetzel
  * preached near Jueterbog, not in Wittenberg.
@@ -83,6 +86,20 @@ static const u8 sStr41[] = _("From that time Jesus began to preach, and to say, 
 static const u8 sStr42[] = _("Carried by Luther from the start of the chapter.");
 static const u8 sStr43[] = _("The Fathers prayed\nfor the dead.");
 
+/* Citation keys and sections for arguments and counters. They trace each
+ * line to docs/HISTORICAL_SOURCES.md and never appear in speech. */
+static const u8 sStr44[] = _("(WA-95) Luther, Disputatio pro declaratione virtutis indulgentiarum (1517), theses 1-4; WA 1:233-238; English: LW 31:25-33.");
+static const u8 sStr45[] = _("(WA-95) Luther, Disputatio pro declaratione virtutis indulgentiarum (1517), thesis 27; WA 1:233-238; English: LW 31:25-33.");
+static const u8 sStr46[] = _("(WA-95) Luther, Disputatio pro declaratione virtutis indulgentiarum (1517), thesis 82; WA 1:233-238; English: LW 31:25-33.");
+static const u8 sStr47[] = _("(DENZ-CUM) Leo X, Cum postquam (1518), on the treasury of merits; (TETZEL-1518) Tetzel, counter-theses (1518).");
+static const u8 sStr48[] = _("(DENZ-CUM) Leo X, Cum postquam (1518), on the Pope's power of the keys; (TETZEL-1518) Tetzel, counter-theses (1518).");
+static const u8 sStr49[] = _("(TETZEL-1518) Tetzel, counter-theses (1518); (DENZ-CUM) Leo X, Cum postquam (1518).");
+static const u8 sStr50[] = _("(TETZEL-1518) Tetzel, counter-theses (1518), on the keys given to Peter; (DENZ-CUM) Leo X, Cum postquam (1518).");
+static const u8 sStr51[] = _("(DENZ-CUM) Leo X, Cum postquam (1518), on the treasury of the merits of Christ and the saints; (TETZEL-1518) Tetzel, counter-theses (1518).");
+static const u8 sStr52[] = _("(WA-95) Luther, Disputatio pro declaratione virtutis indulgentiarum (1517), theses 1-3 and 27; WA 1:233-238; (GREEK-NT) Matthew 4:17.");
+static const u8 sStr53[] = _("(WA-95) Luther, Disputatio pro declaratione virtutis indulgentiarum (1517), theses 8 and 13; WA 1:233-238.");
+static const u8 sStr54[] = _("(AUGUSTINE-CONF) Augustine, Confessiones, Book 9; (DENZ-CUM) Leo X, Cum postquam (1518).");
+
 /*
  * Player arguments (Martin Luther). Three arguments with limited uses.
  * Source classes follow GAME_DESIGN section 4; the lines paraphrase the
@@ -93,7 +110,7 @@ static const RfArgument sPlayerArgs[] = {
         "arg_theses_1",
         (const char *)sName0,
         (const char *)sStr0,
-        RF_CAT_SCRIPTURAL, 4, 2, RF_RISK_LOW, RF_SRC_DOC, RF_FLAVOUR_SERIOUS,
+        RF_CAT_SCRIPTURAL, 4, 2, RF_RISK_LOW, RF_SRC_DOC, (const char *)sStr44, RF_FLAVOUR_SERIOUS,
         0, 0, 0,
         0, 0, 0, 0, 0, 0
     },
@@ -101,7 +118,7 @@ static const RfArgument sPlayerArgs[] = {
         "arg_theses_27",
         (const char *)sName1,
         (const char *)sStr1,
-        RF_CAT_PASTORAL, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, RF_FLAVOUR_WRY,
+        RF_CAT_PASTORAL, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, (const char *)sStr45, RF_FLAVOUR_WRY,
         0, 0, 0,
         0, 0, 0, 0, 0, 0
     },
@@ -109,7 +126,7 @@ static const RfArgument sPlayerArgs[] = {
         "arg_theses_82",
         (const char *)sName2,
         (const char *)sStr2,
-        RF_CAT_POLEMICAL, 4, 1, RF_RISK_HIGH, RF_SRC_DOC, RF_FLAVOUR_SHARP,
+        RF_CAT_POLEMICAL, 4, 1, RF_RISK_HIGH, RF_SRC_DOC, (const char *)sStr46, RF_FLAVOUR_SHARP,
         0, 0, 0,
         0, 0, 0, 0, 0, 0
     },
@@ -126,7 +143,7 @@ static const RfArgument sOppArgs[] = {
         "opp_treasury",
         (const char *)sName3,
         (const char *)sStr3,
-        RF_CAT_SCHOLASTIC, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, RF_FLAVOUR_SERIOUS,
+        RF_CAT_SCHOLASTIC, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, (const char *)sStr47, RF_FLAVOUR_SERIOUS,
         0, 0, 0,
         0, 0, 0, 0, 0, 0
     },
@@ -134,7 +151,7 @@ static const RfArgument sOppArgs[] = {
         "opp_keys",
         (const char *)sName4,
         (const char *)sStr4,
-        RF_CAT_PROCEDURAL, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, RF_FLAVOUR_SERIOUS,
+        RF_CAT_PROCEDURAL, 3, 2, RF_RISK_MEDIUM, RF_SRC_DOC, (const char *)sStr48, RF_FLAVOUR_SERIOUS,
         0, 0, 0,
         0, 0, 0, 0, 0, 0
     },
@@ -142,7 +159,7 @@ static const RfArgument sOppArgs[] = {
         "opp_mercy",
         (const char *)sName5,
         (const char *)sStr5,
-        RF_CAT_SCHOLASTIC, 4, 1, RF_RISK_MEDIUM, RF_SRC_REPORTED, RF_FLAVOUR_PASTORAL,
+        RF_CAT_SCHOLASTIC, 4, 1, RF_RISK_MEDIUM, RF_SRC_REPORTED, (const char *)sStr49, RF_FLAVOUR_PASTORAL,
         0, 0, 0,
         0, 0, 0, 0, 0, 0
     },
@@ -162,35 +179,35 @@ static const RfCounter sCounters[] = {
     {
         "ct_keys",
         (const char *)sStr6,
-        RF_CAT_PROCEDURAL, 3, 0, RF_SRC_DOC,
+        RF_CAT_PROCEDURAL, 3, 0, RF_SRC_DOC, (const char *)sStr50,
         RF_SIDE_OPPONENT,
         RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0
     },
     {
         "ct_treasury",
         (const char *)sStr7,
-        RF_CAT_SCHOLASTIC, 3, 1, RF_SRC_DOC,
+        RF_CAT_SCHOLASTIC, 3, 1, RF_SRC_DOC, (const char *)sStr51,
         RF_SIDE_OPPONENT,
         RF_CAT_BIT(RF_CAT_PASTORAL), 0
     },
     {
         "ct_promise",
         (const char *)sStr8,
-        RF_CAT_SCRIPTURAL, 4, 1, RF_SRC_DOC,
+        RF_CAT_SCRIPTURAL, 4, 1, RF_SRC_DOC, (const char *)sStr52,
         RF_SIDE_PLAYER,
         RF_CAT_BIT(RF_CAT_SCHOLASTIC), 0
     },
     {
         "ct_earthly_keys",
         (const char *)sStr9,
-        RF_CAT_PASTORAL, 3, 0, RF_SRC_DOC,
+        RF_CAT_PASTORAL, 3, 0, RF_SRC_DOC, (const char *)sStr53,
         RF_SIDE_PLAYER,
         RF_CAT_BIT(RF_CAT_PROCEDURAL), 0
     },
     {
         "ct_prayer_for_dead",
         (const char *)sStr43,
-        RF_CAT_PATRISTIC, 2, 0, RF_SRC_DOC,
+        RF_CAT_PATRISTIC, 2, 0, RF_SRC_DOC, (const char *)sStr54,
         RF_SIDE_OPPONENT,
         RF_CAT_BIT(RF_CAT_POLEMICAL), 0
     },
