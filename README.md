@@ -39,6 +39,12 @@ What does **not** exist yet:
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan and [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) section 6 for the engine and UI status.
 
+## Play it: one-tap patcher
+
+Open the [Reformon patcher](https://stevenfarless.github.io/Reformon/patcher/),
+choose your clean FireRed revision 0 ROM, and tap Patch. The newest patch is
+applied locally in your browser; your ROM is never uploaded.
+
 ## Play it: download the patch
 
 Reformon is distributed as a **patch only**. You need your own clean copy of **Pokémon FireRed, revision 0 (English)** (`pokefirered.gba`, 16,777,216 bytes, SHA-1 `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`). No ROM is provided or uploaded.

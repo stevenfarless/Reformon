@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reformon Patcher</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 16px; line-height: 1.5; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+  .card { border: 1px solid #8886; border-radius: 14px; padding: 18px; margin: 16px 0; }
+  label.file { display: block; padding: 18px; border: 2px dashed #8888; border-radius: 12px; text-align: center; cursor: pointer; font-weight: 600; }
+  input[type=file] { display: none; }
+  button { width: 100%; padding: 16px; font-size: 1.1rem; font-weight: 700; border: 0; border-radius: 12px; background: #7c2d12; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { min-height: 1.5em; }
+  .small { font-size: .9rem; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reformon Patcher</h1>
+  <p>Pick your clean Pokémon FireRed revision 0 (English) ROM. The newest Reformon patch is fetched and applied entirely in your browser. Your ROM is never uploaded anywhere.</p>
+  <div class="card">
+    <p id="release">Checking for the newest Reformon release…</p>
+    <label class="file" for="rom">Tap to choose your FireRed ROM (.gba)</label>
+    <input type="file" id="rom" accept=".gba">
+    <p id="romname" class="small"></p>
+    <button id="patch" disabled>Patch and download Reformon</button>
+    <p id="status" role="status"></p>
+  </div>
+  <div class="card small">
+    <p>If the patch download is blocked by your browser, download the IPS patch from the release page, then choose it here:</p>
+    <label class="file" for="ips">Tap to choose the Reformon IPS patch</label>
+    <input type="file" id="ips" accept=".ips">
+    <p id="ipsname"></p>
+  </div>
+  <p class="small">Reformon is patch-only. No ROM is hosted or sent by this page; patching happens locally on your device.</p>
+</main>
+<script>
+const REPO = 'stevenfarless/Reformon';
+let release = null, romBytes = null, ipsBytes = null;
+const $ = id => document.getElementById(id);
+
+async function loadRelease() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=5`);
+    const list = await r.json();
+    release = list.find(x => x.assets.some(a => a.name.endsWith('.ips')));
+    if (!release) throw new Error('no IPS asset found');
+    $('release').textContent = `Newest patch: ${release.name} (${release.tag_name})${release.prerelease ? ' — prerelease' : ''}`;
+  } catch (e) {
+    $('release').textContent = 'Could not check GitHub for the newest release. Use the manual IPS option below.';
+  }
+  update();
+}
+function update() { $('patch').disabled = !romBytes; }
+$('rom').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  romBytes = new Uint8Array(await f.arrayBuffer());
+  $('romname').textContent = `${f.name} (${(f.size/1048576).toFixed(1)} MB)`;
+  update();
+});
+$('ips').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  ipsBytes = new Uint8Array(await f.arrayBuffer());
+  $('ipsname').textContent = f.name;
+});
+function applyIps(rom, ips) {
+  const magic = String.fromCharCode(...ips.slice(0,5));
+  if (magic !== 'PATCH') throw new Error('That file is not an IPS patch.');
+  let out = new Uint8Array(rom);
+  let pos = 5;
+  while (pos < ips.length) {
+    if (String.fromCharCode(...ips.slice(pos,pos+3)) === 'EOF') { pos += 3; break; }
+    const offset = (ips[pos]<<16) | (ips[pos+1]<<8) | ips[pos+2]; pos += 3;
+    let size = (ips[pos]<<8) | ips[pos+1]; pos += 2;
+    let data;
+    if (size === 0) { // RLE record
+      const count = (ips[pos]<<8) | ips[pos+1]; const byte = ips[pos+2]; pos += 3;
+      data = new Uint8Array(count).fill(byte);
+    } else {
+      data = ips.slice(pos, pos+size); pos += size;
+    }
+    if (offset + data.length > out.length) {
+      const grown = new Uint8Array(offset + data.length);
+      grown.set(out); out = grown;
+    }
+    out.set(data, offset);
+  }
+  // Optional 3-byte truncate size after EOF
+  if (pos + 3 <= ips.length) {
+    const trunc = (ips[pos]<<16) | (ips[pos+1]<<8) | ips[pos+2];
+    if (trunc > 0 && trunc < out.length) out = out.slice(0, trunc);
+  }
+  return out;
+}
+$('patch').addEventListener('click', async () => {
+  const status = $('status');
+  try {
+    let ips = ipsBytes, version = 'custom';
+    if (!ips) {
+      if (!release) throw new Error('No release loaded yet. Use the manual IPS option.');
+      const asset = release.assets.find(a => a.name.endsWith('.ips'));
+      version = release.tag_name.replace(/^v/,'');
+      status.textContent = `Downloading ${asset.name}…`;
+      const r = await fetch(asset.url, {headers: {'Accept': 'application/octet-stream'}});
+      if (!r.ok) throw new Error(`Patch download failed (${r.status}). Use the manual IPS option.`);
+      ips = new Uint8Array(await r.arrayBuffer());
+    }
+    status.textContent = 'Patching…';
+    const patched = applyIps(romBytes, ips);
+    const blob = new Blob([patched], {type: 'application/octet-stream'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `reformon-${version}.gba`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    status.textContent = `Done. Downloaded reformon-${version}.gba (${(patched.length/1048576).toFixed(1)} MB). Open it in your emulator.`;
+  } catch (e) {
+    status.textContent = e.message;
+  }
+});
+loadRelease();
+</script>
+</body>
+</html>
