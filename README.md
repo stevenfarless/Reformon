@@ -138,6 +138,8 @@ Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows i
 - [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md): upstream strategy, build pipeline, patch and CI design
 - [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md): sources, citation format and reliability classes
 - [docs/THEOLOGICAL_REVIEW.md](docs/THEOLOGICAL_REVIEW.md): rules for fair, accurate theological representation
+- [docs/DEBATE_BALANCE.md](docs/DEBATE_BALANCE.md): solver results, balance targets and playtest records
+- [docs/PLAYTEST.md](docs/PLAYTEST.md): external playtest protocol and report questions
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestones from environment setup to release
 - [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md): upstream attribution and third-party licences
 - [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), [AGENTS.md](AGENTS.md)

@@ -56,6 +56,10 @@ work is tracked in GitHub issues and in [docs/ROADMAP.md](docs/ROADMAP.md).
   references.
 - `scripts/check-release-metadata.py` keeps `overlay/include/reformon/version.h`,
   `CHANGELOG.md` and the README download links in agreement.
+- `tests/host/solver_wittenberg.c`, run by `scripts/solve-debate.sh`,
+  exhaustively checks that the Wittenberg debate stays winnable and losable.
+  Record results and targets in `docs/DEBATE_BALANCE.md`. The external
+  playtest protocol is `docs/PLAYTEST.md`.
 - The release version string lives in `overlay/include/reformon/version.h`.
   A release tag `vX.Y.Z` must equal that string (checked by
   `scripts/check-version-tag.sh`).
@@ -78,6 +82,9 @@ python3 tools/validate_content.py
 
 # Version, changelog or README release metadata
 python3 scripts/check-release-metadata.py
+
+# Debate data or balance changes
+bash scripts/solve-debate.sh
 
 # Patch tools, release script or validator tests
 python3 -m unittest discover -s tools/tests -v

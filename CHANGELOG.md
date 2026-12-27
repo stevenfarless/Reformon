@@ -18,6 +18,11 @@ tested against a legal base ROM.
   limits and map references, with tests and a Validate workflow step.
 - Release metadata check (`scripts/check-release-metadata.py`) that keeps
   `version.h`, `CHANGELOG.md` and `README.md` in agreement, with tests.
+- Exhaustive Wittenberg debate solver (`tests/host/solver_wittenberg.c`,
+  `scripts/solve-debate.sh`), run in Validate, with the recorded results and
+  balance targets in `docs/DEBATE_BALANCE.md`.
+- External playtest protocol (`docs/PLAYTEST.md`) and playtest report issue
+  form. No external sessions are recorded yet.
 
 ### Fixed
 

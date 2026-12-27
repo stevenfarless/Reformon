@@ -400,6 +400,12 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
   text draws at once; pressing A advances to the next message. The player's
   and opponent's sprites are generated procedurally in code; no retail art is
   used.
+- Balance: `scripts/solve-debate.sh` enumerates every legal player line
+  against the deterministic opponent and fails if the Wittenberg debate stops
+  being winnable and losable. Targets and recorded results (including the
+  current dominant opening and the missing knockout paths) are in
+  [DEBATE_BALANCE.md](DEBATE_BALANCE.md); the external playtest protocol is
+  in [PLAYTEST.md](PLAYTEST.md).
 - Not yet in the game: the player choosing `rebut`, `concede` or `cite` when
   the opponent speaks; audience disposition; dedicated save data (chapter
   state uses Pallet Town map variables for now).

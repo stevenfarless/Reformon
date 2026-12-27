@@ -94,6 +94,9 @@ python3 scripts/check-release-metadata.py
 # Python tests: patch tools, content validator, release metadata
 python3 -m unittest discover -s tools/tests -v
 
+# Wittenberg debate solver (exhaustive; exits non-zero if not winnable and losable)
+bash scripts/solve-debate.sh
+
 # Verify the upstream pin and base ROM checksum against upstream
 bash scripts/check-upstream.sh
 ```
