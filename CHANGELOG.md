@@ -8,6 +8,17 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
+## [0.3.0-alpha.2] - 2026-12-27
+
+### Added
+
+- "A Mighty Fortress" music in the ROM: dramatic title version on the boot
+  screen, calm version as Wittenberg map music, intense minor/major
+  alternating version during debates. Original arrangements of Luther's
+  public-domain tune using stock m4a voices; see
+  `docs/music/mighty-fortress/`.
+
+
 ## [0.3.0-alpha.1] - 2026-12-27
 
 Prerelease marking the start of the Wittenberg vertical-slice milestone.
