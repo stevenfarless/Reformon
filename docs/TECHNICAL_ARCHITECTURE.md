@@ -89,6 +89,8 @@ scripts/
   check-version-tag.sh        Release tag must match version.h
   write-build-report.sh       Hash-only CI build report
   validate-repo.sh            Static repository checks
+  test-engine.sh              Host debate engine tests
+  solve-debate.sh             Exhaustive Wittenberg debate solver (host)
   check-release-metadata.py   version.h/CHANGELOG.md/README.md consistency check
   publish-release.py          Create a GitHub release and upload patch assets
 tools/
@@ -101,7 +103,8 @@ tools/
   tests/test_content_validator.py  Content validator tests
   tests/test_release_metadata.py   Release metadata tests
 .github/workflows/            validate.yml, build.yml, release.yml
-docs/                         Design, architecture, sources, review, build, roadmap
+docs/                         Design, architecture, sources, review, build, roadmap,
+                              debate balance and playtest protocol
 vendor/                       Generated: fetched upstream (git-ignored)
 .cache/                       Generated: agbcc source and build (git-ignored)
 dist/                         Generated: build reports and patches (git-ignored)
@@ -175,6 +178,12 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
 - **Host tests:** `tests/host/test_debate.c`, built and run by
   `scripts/test-engine.sh` (needs `gcc` only, no ROM). `validate.yml` runs it
   on every pull request and on pushes to `main` and `develop`.
+- **Balance solver:** `scripts/solve-debate.sh` compiles
+  `tests/host/solver_wittenberg.c` against the engine and Wittenberg data,
+  enumerates every legal player line against the deterministic opponent and
+  exits non-zero if the debate stops being both winnable and losable. Targets
+  and recorded results are in `docs/DEBATE_BALANCE.md`; the external playtest
+  protocol is in `docs/PLAYTEST.md`.
 - **Data provenance:** `RfArgument.name` holds the short battle label for
   menus and messages; `RfArgument.source_type`, `RfArgument.citation`,
   `RfCounter.source_type`, `RfCounter.citation` and `RfCounter.side` hold the
@@ -382,7 +391,7 @@ round trip fails the run. The base ROM is not copied to the output directory.
 
 | Workflow | Trigger | Runner | What it does | Artifacts |
 | --- | --- | --- | --- | --- |
-| `validate.yml` | Every pull request; pushes to `main` and `develop` | GitHub-hosted Ubuntu | Bash syntax, ShellCheck, repository structure, release metadata check, content validation, host debate tests, patch tests, upstream pin check | none |
+| `validate.yml` | Every pull request; pushes to `main` and `develop` | GitHub-hosted Ubuntu | Bash syntax, ShellCheck, repository structure, release metadata check, content validation, host debate tests and solver, patch tests, upstream pin check | none |
 | `build.yml` → `compile` | Every pull request; pushes to `develop`; manual | GitHub-hosted Ubuntu | Installs toolchain, fetches upstream, applies overlay, builds agbcc, compiles ROM, writes hash-only report | `build-report-<sha>` (JSON hashes and sizes only, 14 days) |
 | `build.yml` → `develop-patch` | Pushes to `develop`, only if `REFORMON_ROM_JOBS == 'true'` | GitHub-hosted Ubuntu | Fetches private base ROM, builds ROM, makes patches, deletes ROM copies | `reformon-patch-dev-<sha>` (patches and metadata, 30 days) |
 | `release.yml` → `release` | Tag `v*`, only if `REFORMON_ROM_JOBS == 'true'` | GitHub-hosted Ubuntu | Checks tag vs `version.h`, fetches private base ROM, builds, makes patches, publishes GitHub release with patches only | GitHub release assets |

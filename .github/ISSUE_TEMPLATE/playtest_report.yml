@@ -1,0 +1,105 @@
+name: Playtest report
+description: One external playtest session of the Wittenberg chapter (see docs/PLAYTEST.md).
+title: "[Playtest]: "
+labels: ["playtest"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a code name (P1, P2, ...) or your own handle. Do not attach a ROM,
+        a BIOS, a save file or other copyrighted game data. See
+        `docs/PLAYTEST.md` for the protocol and the questions.
+  - type: dropdown
+    id: role
+    attributes:
+      label: Tester role
+      options:
+        - Catholic reader
+        - Historian, theologian or pastor
+        - Pokémon / GBA ROM-hack player
+        - Ordinary player (no project context)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build or commit tested
+      placeholder: v0.2.1, v0.3.0-alpha.2, or a 7-character commit hash
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and emulator
+      placeholder: mGBA 0.11.0 on a Linux desktop, Android phone, ...
+  - type: input
+    id: time
+    attributes:
+      label: Completion time (minutes)
+      placeholder: e.g. 12
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Debate outcome
+      options:
+        - Victory
+        - Defeat
+        - Did not finish
+    validations:
+      required: true
+  - type: input
+    id: retries
+    attributes:
+      label: Retries and rematches
+      placeholder: e.g. none, or 1 rematch after defeat
+  - type: textarea
+    id: used
+    attributes:
+      label: Arguments and evidence used
+      description: Which arguments and evidence records did the player choose? Were NOTES or SOURCE cards opened, and why?
+  - type: textarea
+    id: understanding
+    attributes:
+      label: CRED, COMP and momentum in the player's words
+      description: How did the tester explain the meters and the crowd direction before being told?
+    validations:
+      required: true
+  - type: textarea
+    id: confusion
+    attributes:
+      label: Confusion points, help given and skipped text
+    validations:
+      required: true
+  - type: textarea
+    id: tetzel
+    attributes:
+      label: "Tetzel: serious opponent or caricature?"
+      description: Include any historical or fairness concern, especially from Catholic or historian testers.
+    validations:
+      required: true
+  - type: dropdown
+    id: continue
+    attributes:
+      label: Wants to continue to Heidelberg?
+      options:
+        - "Yes"
+        - "No"
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: bugs
+    attributes:
+      label: Bugs, crashes or text overflow
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Recording
+      options:
+        - label: The tester agreed to notes under a code name and to quotes with permission.
+          required: true
+        - label: No ROM, BIOS, save file or other copyrighted game data is attached.
+          required: true

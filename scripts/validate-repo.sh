@@ -31,7 +31,12 @@ required_files=(
   overlay/src/reformon/debate_ui.c
   tests/host/test_debate.c
   tests/host/test_wittenberg.c
+  tests/host/solver_wittenberg.c
   scripts/test-engine.sh
+  scripts/solve-debate.sh
+  docs/DEBATE_BALANCE.md
+  docs/PLAYTEST.md
+  .github/ISSUE_TEMPLATE/playtest_report.yml
   tools/validate_content.py
   tools/tests/test_content_validator.py
   scripts/check-release-metadata.py
