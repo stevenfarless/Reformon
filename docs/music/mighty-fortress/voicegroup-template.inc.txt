@@ -1,0 +1,29 @@
+Reformon title voicegroup template
+==================================
+
+This is a slot/envelope specification, not drop-in assembly. Sample names must
+be replaced with original or clearly licensed Reformon samples during overlay
+integration, and macro argument order must be checked against the pinned
+pokefirered tree.
+
+Slot  Voice type             Intended sound and envelope
+----  ---------------------  --------------------------------------------------
+1     DirectSound            Organ principal. Fast attack, full sustain,
+                             moderate release. Alto harmony.
+2     DirectSound            Brass/organ lead. Fast attack, strong sustain,
+                             short-to-moderate release. Melody.
+3     DirectSound            Strings/organ. Slightly softer attack than slot 1,
+                             full sustain, moderate release. Tenor harmony.
+5     DirectSound            Bell. Instant attack, long natural decay,
+                             low sustain. Phrase accents only.
+7     Square 1               50% duty reinforcement, one octave below lead.
+                             Moderate sustain; keep well under DirectSound lead.
+8     Square 2               25% or 50% duty counterline. Quiet, short release.
+9     Programmable Wave      Round triangle-like bass waveform. Full sustain,
+                             short release. Pedal bass.
+10    Noise                  Short march percussion. Fast decay, low volume.
+                             Use sparingly so menu sounds remain clear.
+
+Unused slots should point to a harmless placeholder voice required by the
+voicegroup format. Do not copy retail samples into the Reformon repository.
+Record sample origin and licence in docs/THIRD_PARTY.md.
