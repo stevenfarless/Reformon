@@ -8,6 +8,24 @@ tested against a legal base ROM.
 
 ## [Unreleased]
 
+## [0.3.0-alpha.1] - 2026-12-27
+
+Prerelease marking the start of the Wittenberg vertical-slice milestone.
+Gameplay is unchanged from 0.2.1; the new music is not wired into the ROM yet.
+
+### Added
+
+- Original "A Mighty Fortress" arrangements under
+  `docs/music/mighty-fortress/`: calm D-major overworld version, intense
+  minor/major alternating debate version with constant background arpeggios,
+  and dramatic title version, with GBA and General MIDI files, generator
+  scripts, voicegroup template, and integration notes.
+- MuseScore publications linked from the README: overworld
+  https://musescore.com/user/33868503/scores/42538020 and debate
+  https://musescore.com/user/33868503/scores/42538038.
+- Milestone 3.5 issue tracker for finishing Wittenberg as a vertical slice
+  before Heidelberg.
+
 ## [0.2.1] - 2026-12-25
 
 Fixes the opponent's debate replies and replaces the placeholder overworld
