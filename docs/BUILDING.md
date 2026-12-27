@@ -21,12 +21,23 @@ Two facts to keep in mind:
 - Git, Python 3, make, a C compiler and the ARM binutils.
 - About 2 GB of free disk space and 20 minutes for the first build.
 
-Install the packages:
+Install the packages on Ubuntu or Debian:
 
 ```bash
 sudo apt update
 sudo apt install -y build-essential binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev python3 git curl
 ```
+
+On Arch-based distributions (including Omarchy):
+
+```bash
+sudo pacman -S --needed base-devel arm-none-eabi-binutils arm-none-eabi-gcc libpng python git curl
+```
+
+Package-name differences: `build-essential` is `base-devel`,
+`binutils-arm-none-eabi` is `arm-none-eabi-binutils`,
+`gcc-arm-none-eabi` is `arm-none-eabi-gcc`, `libpng-dev` is `libpng`, and
+`python3` is `python`. Everything after this step is identical.
 
 Optional: `shellcheck` for linting the scripts (`sudo apt install -y shellcheck`).
 
@@ -109,8 +120,10 @@ Run the ROM:
 mgba-sdl vendor/pokefirered/pokefirered.gba
 ```
 
-At this stage the game is the unmodified FireRed build: Reformon's game code
-does not exist yet. Running it confirms that your toolchain works.
+You should see the Reformon boot screen. Choose NEW GAME to start directly
+in Wittenberg as Luther. That confirms the toolchain and the overlay both
+work. On Arch, mGBA is in the AUR (`mgba-qt`); otherwise use an official
+build from <https://mgba.io/downloads.html>.
 
 ## 5. Day-to-day development
 
@@ -365,6 +378,16 @@ before tagging.
 ## 13. What has and has not been verified
 
 Recorded checks, latest first:
+
+- Clean-clone verification (2026-12-27): the `Build` workflow was run
+  manually on `develop` from a fresh GitHub Ubuntu runner (run 52073791777),
+  which clones the repository, installs the documented packages, fetches the
+  pinned upstream and agbcc, applies the overlay, and compiles the ROM. It
+  passed in about 90 seconds with the agbcc cache warm; a first local build
+  without cache takes roughly 10-20 minutes and about 2 GB of disk. Arch
+  package names above were checked against the Arch package database the
+  same day; a full Arch build on the maintainer's Omarchy laptop is still to
+  be recorded here when done.
 
 - `Release` workflow on tag `v0.2.1` (run 51802726411, commit `a961807a`)
   passed and published
