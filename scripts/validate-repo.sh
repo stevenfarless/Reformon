@@ -42,6 +42,7 @@ required_files=(
   scripts/check-release-metadata.py
   tools/tests/test_release_metadata.py
   docs/GAME_DESIGN.md
+  docs/CHARACTERS.md
   docs/TECHNICAL_ARCHITECTURE.md
   docs/HISTORICAL_SOURCES.md
   docs/THEOLOGICAL_REVIEW.md

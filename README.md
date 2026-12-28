@@ -135,6 +135,7 @@ Reformon releases are **patches only** (BPS, plus IPS when the ROM size allows i
 
 - [docs/BUILDING.md](docs/BUILDING.md): practical Linux build, run, patch and CI instructions
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md): campaign, characters, debate system and evidence model
+- [docs/CHARACTERS.md](docs/CHARACTERS.md): campaign character roster and position matrix, with voice lines and source keys
 - [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md): upstream strategy, build pipeline, patch and CI design
 - [docs/HISTORICAL_SOURCES.md](docs/HISTORICAL_SOURCES.md): sources, citation format and reliability classes
 - [docs/THEOLOGICAL_REVIEW.md](docs/THEOLOGICAL_REVIEW.md): rules for fair, accurate theological representation

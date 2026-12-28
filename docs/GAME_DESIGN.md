@@ -109,6 +109,10 @@ Minor figures who may appear with source checks: Johann von Staupitz,
 Archbishop Albrecht of Mainz, Johannes Bugenhagen, Johannes Brenz, Jan Hus
 (1409–1415, as a remembered figure), and the Wittenberg students.
 
+For each figure's positions by year, voice line, sprite notes and source
+keys, see [CHARACTERS.md](CHARACTERS.md). That roster must agree with this
+section; add a figure there before using them in a chapter.
+
 ## 4. Dialogue and provenance
 
 On screen, characters speak like people. Dialogue and narration carry no

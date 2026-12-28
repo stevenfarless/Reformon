@@ -10,6 +10,12 @@ tested against a legal base ROM.
 
 ### Added
 
+- Campaign character roster and position matrix (`docs/CHARACTERS.md`, #41):
+  ten core figures plus Staupitz, Albrecht of Mainz and Aleandro (candidate),
+  positions by year 1517–1521, strongest case, caricatures to avoid, lines
+  they would never say, voice lines, sprite notes and source keys,
+  reconciled with `docs/GAME_DESIGN.md` and logged as `ROSTER-1` in
+  `docs/THEOLOGICAL_REVIEW.md`.
 - Wittenberg debate depth (#57): Tetzel's turns are two-phase (his claim is
   left pending and the player answers REBUT, CITE, DISTINGUISH or CONCEDE),
   audience groups (students, townsfolk, clergy; disposition −3..+3, crowd
