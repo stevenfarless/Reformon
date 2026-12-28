@@ -72,7 +72,8 @@ class ContentValidatorTests(unittest.TestCase):
         self.assertEqual(stats["player_arguments"], 3)
         self.assertEqual(stats["opponent_arguments"], 3)
         self.assertEqual(stats["counters"], 5)
-        self.assertEqual(stats["evidence_records"], 3)
+        self.assertEqual(stats["evidence_records"], 4)
+        self.assertEqual(stats["audience_groups"], 3)
         self.assertEqual(stats["dialogue_labels"], 12)
 
     def test_struct_field_drift_is_caught(self):
@@ -248,7 +249,7 @@ class ContentValidatorTests(unittest.TestCase):
         self.mutate(
             root,
             WITTENBERG,
-            "(1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION) | (1u << RF_EV_MATTHEW_4_17),",
+            "(1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION) | (1u << RF_EV_MATTHEW_4_17) | (1u << RF_EV_COIN_RHYME),",
             "(1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION),",
         )
         self.assert_error(
@@ -261,10 +262,64 @@ class ContentValidatorTests(unittest.TestCase):
         self.mutate(
             root,
             WITTENBERG,
-            "    {50, 50, 0},\n    {50, 50, 0},\n    7\n};",
-            "    {50, 50, 0},\n    {50, 50, 0},\n    0\n};",
+            "    {28, 22, 0},\n    {26, 24, 0},\n    7,\n    sAudience,",
+            "    {28, 22, 0},\n    {26, 24, 0},\n    0,\n    sAudience,",
         )
         self.assert_error(self.errors(root), "max_exchanges 0 is outside")
+
+    def test_audience_group_rules(self):
+        root = self.make_root()
+        self.mutate(
+            root,
+            WITTENBERG,
+            "        RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PATRISTIC),\n"
+            "        RF_CAT_BIT(RF_CAT_SCHOLASTIC)\n",
+            "        RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PATRISTIC),\n"
+            "        RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_SCHOLASTIC)\n",
+        )
+        self.assert_error(
+            self.errors(root), "cannot both like and dislike the same category"
+        )
+
+        root = self.make_root()
+        self.mutate(
+            root,
+            WITTENBERG,
+            "        RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PASTORAL),\n"
+            "        RF_CAT_BIT(RF_CAT_SCHOLASTIC) | RF_CAT_BIT(RF_CAT_POLEMICAL)\n",
+            "        0,\n        0\n",
+        )
+        self.assert_error(
+            self.errors(root), "must like or dislike at least one category"
+        )
+
+        root = self.make_root()
+        self.mutate(root, WITTENBERG, 'static const u8 sStr66[] = _("Students");', 'static const u8 sStr66[] = _("");')
+        self.assert_error(self.errors(root), "audience group aud_students: missing name")
+
+        root = self.make_root()
+        self.mutate(
+            root,
+            WITTENBERG,
+            'static const u8 sStr67[] = _("Townsfolk");',
+            'static const u8 sStr67[] = _("Townsfolk (DOC)");',
+        )
+        errors = self.errors(root)
+        self.assert_error(errors, "audience group aud_townsfolk name: source tag (DOC) appears on screen")
+
+        root = self.make_root()
+        self.mutate(root, WITTENBERG, "    ARRAY_COUNT(sAudience)\n};", "    2\n};")
+        self.assert_error(
+            self.errors(root), "audience_count is 2, but sAudience has 3 entries"
+        )
+
+    def test_challenge_requires_a_contested_record(self):
+        root = self.make_root()
+        self.mutate(root, WITTENBERG, "        RF_RELIABILITY_CONTESTED,\n", "        RF_RELIABILITY_FIRM,\n")
+        self.assert_error(
+            self.errors(root),
+            "no evidence record is contested, but a counter can challenge evidence",
+        )
 
     def test_map_references_are_checked(self):
         root = self.make_root()

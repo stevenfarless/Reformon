@@ -25,11 +25,13 @@ static void CheckImpl(int ok, const char *expr, int line)
 #define MAX_ARGS 12
 #define MAX_COUNTERS 12
 #define MAX_EVIDENCE 4
+#define MAX_AUD 4
 
 static RfArgument gPlayerArgs[MAX_ARGS];
 static RfArgument gOppArgs[MAX_ARGS];
 static RfCounter gCounters[MAX_COUNTERS];
 static RfEvidence gEvidence[MAX_EVIDENCE];
+static RfAudience gAudience[MAX_AUD];
 
 static RfArgument MakeArg(const char *id, u8 category, u8 strength, u8 uses, u8 risk)
 {
@@ -106,6 +108,9 @@ static RfDebateConfig EmptyConfig(void)
     c.opp_def.credibility = 50;
     c.opp_def.composure = 50;
     c.max_exchanges = 10;
+    memset(gAudience, 0, sizeof(gAudience));
+    c.audience = gAudience;
+    c.audience_count = 0;
     return c;
 }
 
@@ -116,8 +121,15 @@ static int SameDebate(const RfDebate *a, const RfDebate *b)
 
     if (a->momentum != b->momentum || a->exchange != b->exchange
         || a->active != b->active || a->outcome != b->outcome
-        || a->end_reason != b->end_reason)
+        || a->end_reason != b->end_reason || a->pending != b->pending
+        || a->pending_arg != b->pending_arg
+        || a->distinguished != b->distinguished
+        || a->last_opp_category != b->last_opp_category)
         return 0;
+    for (i = 0; i < RF_MAX_AUDIENCE; i++) {
+        if (a->audience[i] != b->audience[i])
+            return 0;
+    }
     for (s = 0; s < 2; s++) {
         if (a->side[s].credibility != b->side[s].credibility
             || a->side[s].composure != b->side[s].composure
@@ -140,11 +152,15 @@ static int SameDebate(const RfDebate *a, const RfDebate *b)
            && a->last.evidence_misused == b->last.evidence_misused
            && a->last.evidence_reduced == b->last.evidence_reduced
            && a->last.force == b->last.force
+           && a->last.crowd_bonus == b->last.crowd_bonus
+           && a->last.distinction_bonus == b->last.distinction_bonus
+           && a->last.commitment_bonus == b->last.commitment_bonus
            && a->last.credibility[0] == b->last.credibility[0]
            && a->last.credibility[1] == b->last.credibility[1]
            && a->last.composure[0] == b->last.composure[0]
            && a->last.composure[1] == b->last.composure[1]
-           && a->last.momentum == b->last.momentum;
+           && a->last.momentum == b->last.momentum
+           && memcmp(a->last.audience, b->last.audience, sizeof(a->last.audience)) == 0;
 }
 
 static void TestInitAndOpeningSide(void)
@@ -172,6 +188,13 @@ static void TestInitAndOpeningSide(void)
     CHECK(d.exchange == 0);
     CHECK(d.outcome == RF_OUTCOME_ONGOING);
     CHECK(d.end_reason == RF_END_NONE);
+    CHECK(d.pending == 0);
+    CHECK(d.pending_arg == 0xFF);
+    CHECK(d.distinguished == 0);
+    CHECK(d.last_opp_category == 0xFF);
+    CHECK(rf_debate_pending(&d) == 0);
+    CHECK(rf_debate_audience(&d, 0) == 0);
+    CHECK(rf_debate_audience(&d, 9) == 0);
     CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
     CHECK(d.side[RF_SIDE_PLAYER].arg_uses[0] == 2);
     CHECK(d.side[RF_SIDE_OPPONENT].arg_uses[0] == 2);
@@ -195,21 +218,40 @@ static void TestOpponentOpens(void)
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_player_act(&d, 0, -1) == 0);
     CHECK(rf_debate_player_concede(&d) == 0);
+    CHECK(rf_debate_player_rebut(&d) == 0);
+    CHECK(rf_debate_player_distinguish(&d) == 0);
     CHECK(rf_debate_opponent_act(&d) == 1);
+    /* Tetzel has spoken; the exchange waits for the player's answer. */
+    CHECK(rf_debate_pending(&d) == 1);
+    CHECK(d.pending == 1);
+    CHECK(d.pending_arg == 0);
+    CHECK(d.exchange == 0);
+    CHECK(d.outcome == RF_OUTCOME_ONGOING);
+    CHECK(rf_debate_active(&d) == RF_SIDE_PLAYER);
+    CHECK(rf_debate_opponent_act(&d) == 0);
+    CHECK(rf_debate_player_act(&d, 0, -1) == 0);
+    CHECK(rf_debate_player_rebut(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 0);
+    CHECK(d.pending_arg == 0xFF);
     CHECK(d.last.actor == RF_SIDE_OPPONENT);
     CHECK(d.last.result == RF_EXCHANGE_WON);
     CHECK(d.last.arg_index == 0);
     CHECK(d.last.counter_index == 0xFF);
     CHECK(d.last.force == 2);
+    CHECK(d.last.crowd_bonus == 0);
+    CHECK(d.last.distinction_bonus == 0);
+    CHECK(d.last.commitment_bonus == 0);
     CHECK(d.side[RF_SIDE_PLAYER].credibility == 49);
     CHECK(d.side[RF_SIDE_PLAYER].composure == 47);
     CHECK(d.side[RF_SIDE_OPPONENT].credibility == 51);
     CHECK(d.side[RF_SIDE_OPPONENT].composure == 51);
     CHECK(d.momentum == -2);
     CHECK(d.exchange == 1);
+    CHECK(d.last_opp_category == RF_CAT_PROCEDURAL);
     CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
     CHECK(d.side[RF_SIDE_OPPONENT].arg_uses[0] == 1);
     CHECK(d.side[RF_SIDE_PLAYER].arg_uses[0] == 2);
+    CHECK(rf_debate_player_rebut(&d) == 0);
 }
 
 static void TestPlayerTurnAfterOpponentLoses(void)
@@ -227,6 +269,8 @@ static void TestPlayerTurnAfterOpponentLoses(void)
 
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
     CHECK(d.last.result == RF_EXCHANGE_LOST);
     CHECK(d.last.counter_index == 0);
     CHECK(d.last.counter_missed == 0);
@@ -242,8 +286,11 @@ static void TestPlayerTurnAfterOpponentLoses(void)
     CHECK(d.last.actor == RF_SIDE_PLAYER);
     CHECK(d.last.counter_missed == 1);
     /* The counter does not answer scriptural: half of 2 is 1, no category
-     * bonus, momentum 2/5 is 0. Force = 3 - 1 = 2. */
+     * bonus, momentum 2/5 is 0. Scriptural is not strong against Tetzel's
+     * procedural claim, so there is no commitment bonus. Force = 3 - 1 = 2. */
     CHECK(d.last.force == 2);
+    CHECK(d.last.commitment_bonus == 0);
+    CHECK(d.last.distinction_bonus == 0);
     CHECK(d.last.result == RF_EXCHANGE_WON);
     CHECK(d.side[RF_SIDE_PLAYER].credibility == 52);
     CHECK(d.side[RF_SIDE_PLAYER].composure == 51);
@@ -508,6 +555,14 @@ static void TestConcession(void)
     CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
     CHECK(rf_debate_player_concede(&d) == 0);
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 1);
+    /* Yielding to a pending claim ends the exchange once it is answered. */
+    CHECK(rf_debate_player_concede(&d) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_CONCESSION);
+    CHECK(d.last.actor == RF_SIDE_PLAYER);
+    CHECK(d.last.arg_index == 0xFF);
+    CHECK(d.exchange == 2);
+    CHECK(rf_debate_pending(&d) == 0);
 }
 
 static void TestDefeatByKnockout(void)
@@ -529,6 +584,8 @@ static void TestDefeatByKnockout(void)
     while (d.outcome == RF_OUTCOME_ONGOING && steps < 12) {
         CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
         CHECK(rf_debate_opponent_act(&d) == 1);
+        CHECK(rf_debate_pending(&d) == 1);
+        CHECK(rf_debate_player_rebut(&d) == 1);
         steps++;
     }
     CHECK(steps == 4);
@@ -600,6 +657,7 @@ static void TestDrawsAndTiebreak(void)
 
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
     CHECK(d.last.result == RF_EXCHANGE_DRAWN);
     CHECK(d.last.force == 0);
     CHECK(d.side[RF_SIDE_PLAYER].credibility == 50);
@@ -611,6 +669,7 @@ static void TestDrawsAndTiebreak(void)
     CHECK(d.outcome == RF_OUTCOME_ONGOING);
 
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
     CHECK(d.last.result == RF_EXCHANGE_DRAWN);
     CHECK(d.side[RF_SIDE_PLAYER].composure == 46);
     CHECK(d.side[RF_SIDE_OPPONENT].composure == 46);
@@ -642,6 +701,7 @@ static void TestTiebreakMomentumWin(void)
 
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
     CHECK(d.last.result == RF_EXCHANGE_LOST);
     CHECK(d.last.force == -4);
     CHECK(d.side[RF_SIDE_PLAYER].credibility == 52);
@@ -694,11 +754,33 @@ static void TestBadInputs(void)
 
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_player_act(&d, 0, -1) == 0);
+    CHECK(rf_debate_player_concede(&d) == 0);
+    CHECK(rf_debate_player_rebut(&d) == 0);
+    CHECK(rf_debate_player_cite(&d, -1) == 0);
+    CHECK(rf_debate_player_cite(&d, 0) == 0);
+    CHECK(rf_debate_player_distinguish(&d) == 0);
     CHECK(rf_debate_opponent_act(&d) == 1);
-    CHECK(rf_debate_opponent_act(&d) == 1);
-    /* The opponent had one use only, so its second action is a concession:
+    CHECK(rf_debate_pending(&d) == 1);
+    CHECK(rf_debate_opponent_act(&d) == 0);
+    CHECK(rf_debate_player_act(&d, 0, -1) == 0);
+    /* Evidence was not collected: citing it is rejected. */
+    CHECK(rf_debate_player_cite(&d, 0) == 0);
+    CHECK(rf_debate_player_cite(&d, 5) == 0);
+    CHECK(rf_debate_player_cite(&d, -1) == 0);
+    CHECK(rf_debate_player_rebut(&d) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_WON);
+    CHECK(d.last.actor == RF_SIDE_OPPONENT);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 49);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 47);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 51);
+    CHECK(d.momentum == -2);
+    CHECK(d.exchange == 1);
+    CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
+    /* The opponent had one use only, so its next action is a concession:
      * -5 credibility for the opponent, +8 composure for the opponent,
      * +3 momentum for the player and +1 credibility for the player. */
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 0);
     CHECK(d.last.result == RF_EXCHANGE_CONCESSION);
     CHECK(d.last.actor == RF_SIDE_OPPONENT);
     /* Opponent: 51 - 5 credibility, 51 + 8 composure.
@@ -744,6 +826,7 @@ static void TestCountersBelongToDefender(void)
 
     rf_debate_init(&d, &cfg);
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
     CHECK(d.last.counter_index == 0);
     CHECK(d.last.counter_missed == 0);
     CHECK(cfg.counters[d.last.counter_index].side == RF_SIDE_PLAYER);
@@ -774,6 +857,8 @@ static void TestNoCounterForDefender(void)
 
     d.momentum = 0;
     CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
     CHECK(d.last.counter_index == 0);
     CHECK(d.last.counter_missed == 0);
 }
@@ -807,7 +892,16 @@ static void TestDeterminism(void)
     rf_debate_init(&b, &cfg);
     CHECK(SameDebate(&a, &b));
     while (a.outcome == RF_OUTCOME_ONGOING && steps < 20) {
-        if (rf_debate_active(&a) == RF_SIDE_PLAYER) {
+        if (rf_debate_pending(&a)) {
+            CHECK(rf_debate_pending(&b) == 1);
+            if (rf_debate_evidence_left(&a, 0) > 0) {
+                CHECK(rf_debate_player_cite(&a, 0) == 1);
+                CHECK(rf_debate_player_cite(&b, 0) == 1);
+            } else {
+                CHECK(rf_debate_player_rebut(&a) == 1);
+                CHECK(rf_debate_player_rebut(&b) == 1);
+            }
+        } else if (rf_debate_active(&a) == RF_SIDE_PLAYER) {
             s8 ev = (rf_debate_evidence_left(&a, 0) > 0) ? 0 : -1;
             CHECK(rf_debate_player_act(&a, 0, ev) == 1);
             CHECK(rf_debate_player_act(&b, 0, ev) == 1);
@@ -820,6 +914,282 @@ static void TestDeterminism(void)
     }
     CHECK(a.outcome != RF_OUTCOME_ONGOING);
     CHECK(a.exchange <= 6);
+}
+
+static void TestDefensiveConcede(void)
+{
+    RfDebateConfig cfg = EmptyConfig();
+    RfDebate d;
+
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 3, 1, RF_RISK_LOW);
+    gOppArgs[0] = MakeArg("o0", RF_CAT_PROCEDURAL, 2, 2, RF_RISK_LOW);
+    cfg.player_arg_count = 1;
+    cfg.opp_arg_count = 1;
+
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 1);
+    CHECK(rf_debate_player_concede(&d) == 1);
+    CHECK(rf_debate_pending(&d) == 0);
+    CHECK(d.last.actor == RF_SIDE_PLAYER);
+    CHECK(d.last.result == RF_EXCHANGE_CONCESSION);
+    CHECK(d.last.arg_index == 0xFF);
+    CHECK(d.last.evidence_index == -1);
+    CHECK(d.last.counter_index == 0xFF);
+    CHECK(d.last.force == 0);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 45);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 58);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 51);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 50);
+    CHECK(d.momentum == -3);
+    CHECK(d.exchange == 1);
+    CHECK(d.last_opp_category == RF_CAT_PROCEDURAL);
+    CHECK(d.side[RF_SIDE_OPPONENT].arg_uses[0] == 1);
+    CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
+    CHECK(rf_debate_player_concede(&d) == 0);
+    CHECK(rf_debate_player_distinguish(&d) == 0);
+}
+
+static void TestDefensiveCite(void)
+{
+    RfDebateConfig cfg = EmptyConfig();
+    RfDebate d;
+
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 3, 1, RF_RISK_LOW);
+    gOppArgs[0] = MakeArg("o0", RF_CAT_SCHOLASTIC, 3, 2, RF_RISK_MEDIUM);
+    gCounters[0] = MakeCounterSide("p_scripture", RF_CAT_SCRIPTURAL, 2, RF_CAT_BIT(RF_CAT_SCHOLASTIC), 0, RF_SIDE_PLAYER);
+    gCounters[1] = MakeCounter("o_scholastic", RF_CAT_SCHOLASTIC, 2, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0);
+    gEvidence[0] = MakeEvidence("e0", RF_CAT_BIT(RF_CAT_SCRIPTURAL), 3, 1, RF_RELIABILITY_FIRM);
+    gEvidence[1] = MakeEvidence("e1", RF_CAT_BIT(RF_CAT_PASTORAL), 2, 1, RF_RELIABILITY_FIRM);
+    cfg.player_arg_count = 1;
+    cfg.opp_arg_count = 1;
+    cfg.counter_count = 2;
+    cfg.evidence_count = 2;
+    cfg.collected_evidence = 0x0003;
+
+    /* CITE backs the player's counter with evidence that supports its
+     * category: counter strength 2 + 2 (strong vs scholastic) + 3 = 7;
+     * force = 3 + 2 - 7 = -2. */
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_cite(&d, 0) == 1);
+    CHECK(d.last.actor == RF_SIDE_OPPONENT);
+    CHECK(d.last.result == RF_EXCHANGE_LOST);
+    CHECK(d.last.counter_index == 0);
+    CHECK(d.last.counter_missed == 0);
+    CHECK(d.last.evidence_index == 0);
+    CHECK(d.last.evidence_misused == 0);
+    CHECK(d.last.evidence_reduced == 0);
+    CHECK(d.last.force == -2);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 45);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 46);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 51);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 50);
+    CHECK(d.momentum == 2);
+    CHECK(rf_debate_evidence_left(&d, 0) == 0);
+    CHECK(rf_debate_evidence_left(&d, 1) == 1);
+    CHECK(rf_debate_active(&d) == RF_SIDE_PLAYER);
+
+    /* Evidence that does not support the counter's category: counter
+     * strength 4 - 2 = 2, player loses 3 credibility, force = 3 + 2 - 2 = 3. */
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_cite(&d, 1) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_WON);
+    CHECK(d.last.evidence_index == 1);
+    CHECK(d.last.evidence_misused == 1);
+    CHECK(d.last.force == 3);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 46);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 43);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 51);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 51);
+    CHECK(d.momentum == -2);
+    CHECK(rf_debate_evidence_left(&d, 1) == 0);
+
+    /* With no player counter at all the evidence is still spent and the
+     * claim keeps full force: player composure 50 - (3 + 2) = 45. */
+    cfg.counter_count = 0;
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_cite(&d, 0) == 1);
+    CHECK(d.last.counter_index == 0xFF);
+    CHECK(d.last.evidence_index == 0);
+    CHECK(d.last.evidence_misused == 0);
+    CHECK(d.last.force == 3);
+    CHECK(d.last.result == RF_EXCHANGE_WON);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 49);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 45);
+    CHECK(rf_debate_evidence_left(&d, 0) == 0);
+    CHECK(rf_debate_evidence_left(&d, 1) == 1);
+}
+
+static void TestDistinguishAndSequencing(void)
+{
+    RfDebateConfig cfg = EmptyConfig();
+    RfDebate d;
+
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 4, 2, RF_RISK_LOW);
+    gOppArgs[0] = MakeArg("o0", RF_CAT_SCHOLASTIC, 2, 2, RF_RISK_MEDIUM);
+    gCounters[0] = MakeCounterSide("p_scripture", RF_CAT_SCRIPTURAL, 3, RF_CAT_BIT(RF_CAT_SCHOLASTIC), 0, RF_SIDE_PLAYER);
+    gCounters[1] = MakeCounter("o_procedure", RF_CAT_PROCEDURAL, 2, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0);
+    cfg.player_arg_count = 1;
+    cfg.opp_arg_count = 1;
+    cfg.counter_count = 2;
+
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_distinguish(&d) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_DISTINCTION);
+    CHECK(d.last.actor == RF_SIDE_OPPONENT);
+    CHECK(d.last.arg_index == 0);
+    CHECK(d.last.evidence_index == -1);
+    CHECK(d.last.counter_index == 0xFF);
+    CHECK(d.last.force == 0);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 48);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 55);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 51);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 50);
+    CHECK(d.momentum == -1);
+    CHECK(d.exchange == 1);
+    CHECK(d.distinguished == 1);
+    CHECK(d.last_opp_category == RF_CAT_SCHOLASTIC);
+    CHECK(rf_debate_active(&d) == RF_SIDE_OPPONENT);
+    CHECK(rf_debate_player_distinguish(&d) == 0);
+
+    /* Tetzel repeats his claim; a rebut wins the exchange (2 + 2 - 5 = -1):
+     * the distinction stays armed for the next argument. */
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_LOST);
+    CHECK(d.last.force == -1);
+    CHECK(d.last.distinction_bonus == 0);
+    CHECK(d.distinguished == 1);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 49);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 55);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 46);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 46);
+    CHECK(d.momentum == 1);
+    CHECK(rf_debate_active(&d) == RF_SIDE_PLAYER);
+
+    /* The next argument gets +2 for the distinction and +1 for answering
+     * Tetzel's scholastic claim: 4 - 1 + 2 + 1 - 4 = 2. */
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_WON);
+    CHECK(d.last.force == 2);
+    CHECK(d.last.distinction_bonus == 1);
+    CHECK(d.last.commitment_bonus == 1);
+    CHECK(d.distinguished == 0);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 50);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 56);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 45);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 43);
+    CHECK(d.momentum == 3);
+
+    /* The distinction bonus is spent; the commitment bonus still applies to
+     * Tetzel's last category: 4 - 1 + 1 - 4 = 0, a draw. */
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_DRAWN);
+    CHECK(d.last.force == 0);
+    CHECK(d.last.distinction_bonus == 0);
+    CHECK(d.last.commitment_bonus == 1);
+
+    /* A pending answer does not spend the distinction. */
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_distinguish(&d) == 1);
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
+    CHECK(d.last.distinction_bonus == 0);
+    CHECK(d.distinguished == 1);
+}
+
+static void TestAudience(void)
+{
+    RfDebateConfig cfg = EmptyConfig();
+    RfDebate d;
+
+    gAudience[0].id = "aud_students";
+    gAudience[0].name = "Students";
+    gAudience[0].likes = RF_CAT_BIT(RF_CAT_SCRIPTURAL);
+    gAudience[0].dislikes = RF_CAT_BIT(RF_CAT_SCHOLASTIC);
+    gAudience[1].id = "aud_townsfolk";
+    gAudience[1].name = "Townsfolk";
+    gAudience[1].likes = RF_CAT_BIT(RF_CAT_PASTORAL);
+    gAudience[1].dislikes = RF_CAT_BIT(RF_CAT_POLEMICAL);
+    gAudience[2].id = "aud_clergy";
+    gAudience[2].name = "Clergy";
+    gAudience[2].likes = RF_CAT_BIT(RF_CAT_SCHOLASTIC) | RF_CAT_BIT(RF_CAT_PROCEDURAL);
+    gAudience[2].dislikes = RF_CAT_BIT(RF_CAT_POLEMICAL);
+
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 3, 1, RF_RISK_LOW);
+    gOppArgs[0] = MakeArg("o0", RF_CAT_SCHOLASTIC, 2, 2, RF_RISK_LOW);
+    gCounters[0] = MakeCounterSide("p_scripture", RF_CAT_SCRIPTURAL, 3, RF_CAT_BIT(RF_CAT_SCHOLASTIC), 0, RF_SIDE_PLAYER);
+    gCounters[1] = MakeCounter("o_scholastic", RF_CAT_SCHOLASTIC, 2, RF_CAT_BIT(RF_CAT_SCRIPTURAL), 0);
+    cfg.player_arg_count = 1;
+    cfg.opp_arg_count = 1;
+    cfg.counter_count = 2;
+    cfg.audience_count = 3;
+
+    rf_debate_init(&d, &cfg);
+    CHECK(rf_debate_audience(&d, RF_AUD_STUDENTS) == 0);
+    CHECK(rf_debate_audience(&d, RF_AUD_TOWNSFOLK) == 0);
+    CHECK(rf_debate_audience(&d, RF_AUD_CLERGY) == 0);
+    CHECK(rf_debate_audience(&d, 7) == 0);
+
+    /* Tetzel's scholastic claim loses to the scriptural counter (2 + 2 - 5):
+     * students turn away (-1), clergy lean toward Luther (+1). */
+    CHECK(rf_debate_opponent_act(&d) == 1);
+    CHECK(rf_debate_player_rebut(&d) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_LOST);
+    CHECK(d.last.force == -1);
+    CHECK(d.last.crowd_bonus == 0);
+    CHECK(d.last.audience[RF_AUD_STUDENTS] == -1);
+    CHECK(d.last.audience[RF_AUD_TOWNSFOLK] == 0);
+    CHECK(d.last.audience[RF_AUD_CLERGY] == 1);
+    CHECK(rf_debate_audience(&d, RF_AUD_STUDENTS) == -1);
+    CHECK(rf_debate_audience(&d, RF_AUD_CLERGY) == 1);
+    CHECK(d.momentum == 2);
+    CHECK(rf_debate_active(&d) == RF_SIDE_PLAYER);
+
+    /* The crowd leans against Luther's scriptural claim (-1):
+     * 3 + 2 - 1 + 1 - 4 = 1. */
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.result == RF_EXCHANGE_WON);
+    CHECK(d.last.crowd_bonus == -1);
+    CHECK(d.last.force == 1);
+    CHECK(d.last.commitment_bonus == 1);
+    CHECK(d.last.audience[RF_AUD_STUDENTS] == 0);
+    CHECK(d.last.audience[RF_AUD_TOWNSFOLK] == 0);
+    CHECK(d.last.audience[RF_AUD_CLERGY] == 1);
+    CHECK(d.side[RF_SIDE_PLAYER].credibility == 52);
+    CHECK(d.side[RF_SIDE_PLAYER].composure == 51);
+    CHECK(d.side[RF_SIDE_OPPONENT].credibility == 46);
+    CHECK(d.side[RF_SIDE_OPPONENT].composure == 43);
+    CHECK(d.momentum == 4);
+
+    /* The crowd bonus clamps at +2 / -2 and dispositions clamp at +3 / -3. */
+    cfg.counter_count = 0;
+    cfg.opp_arg_count = 0;
+    cfg.audience_count = 1;
+    gPlayerArgs[0] = MakeArg("p0", RF_CAT_SCRIPTURAL, 2, 3, RF_RISK_LOW);
+    gAudience[0].likes = RF_CAT_BIT(RF_CAT_SCRIPTURAL);
+    gAudience[0].dislikes = 0;
+    rf_debate_init(&d, &cfg);
+    d.audience[0] = 3;
+    d.momentum = 1;
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.crowd_bonus == 2);
+    CHECK(d.last.force == 4);
+    CHECK(d.audience[0] == 3);
+
+    rf_debate_init(&d, &cfg);
+    d.audience[0] = -3;
+    d.momentum = 1;
+    CHECK(rf_debate_player_act(&d, 0, -1) == 1);
+    CHECK(d.last.crowd_bonus == -2);
+    CHECK(d.last.force == 0);
+    CHECK(d.last.result == RF_EXCHANGE_DRAWN);
+    CHECK(d.audience[0] == -3);
 }
 
 int main(void)
@@ -841,6 +1211,10 @@ int main(void)
     TestBadInputs();
     TestCountersBelongToDefender();
     TestNoCounterForDefender();
+    TestDefensiveConcede();
+    TestDefensiveCite();
+    TestDistinguishAndSequencing();
+    TestAudience();
     TestDeterminism();
 
     if (g_failures != 0) {

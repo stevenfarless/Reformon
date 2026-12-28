@@ -100,6 +100,25 @@ static const u8 sStr52[] = _("(WA-95) Luther, Disputatio pro declaratione virtut
 static const u8 sStr53[] = _("(WA-95) Luther, Disputatio pro declaratione virtutis indulgentiarum (1517), theses 8 and 13; WA 1:233-238.");
 static const u8 sStr54[] = _("(AUGUSTINE-CONF) Augustine, Confessiones, Book 9; (DENZ-CUM) Leo X, Cum postquam (1518).");
 
+/* Contested evidence record: the reported indulgence jingle (see
+ * HISTORICAL_SOURCES.md section 7). */
+static const u8 sStr55[] = _("The coin rhyme");
+static const u8 sStr56[] = _("Attributed to Johann Tetzel");
+static const u8 sStr57[] = _("1517");
+static const u8 sStr58[] = _("Preaching campaign; earliest known wording is later");
+static const u8 sStr59[] = _("The rhyming sales pitch that crowds reported from the indulgence preachers: pay, and a soul leaves purgatory. No printed copy from 1517 survives.");
+static const u8 sStr60[] = _("First attested in later reports; not found in Tetzel's surviving printed works, and the wording varies between versions.");
+static const u8 sStr61[] = _("(TETZEL-RHYME) Attributed indulgence jingle; see HISTORICAL SOURCES section 7; discussed in PAULUS.");
+static const u8 sStr62[] = _("German");
+static const u8 sStr63[] = _("Paraphrased for the game; the German wording varies between reports.");
+static const u8 sStr64[] = _("'As soon as the coin in the coffer rings, the soul from purgatory springs.'");
+static const u8 sStr65[] = _("Heard in Wittenberg's market from the start of the chapter.");
+
+/* Audience group labels. */
+static const u8 sStr66[] = _("Students");
+static const u8 sStr67[] = _("Townsfolk");
+static const u8 sStr68[] = _("Clergy");
+
 /*
  * Player arguments (Martin Luther). Three arguments with limited uses.
  * Source classes follow GAME_DESIGN section 4; the lines paraphrase the
@@ -213,6 +232,35 @@ static const RfCounter sCounters[] = {
     },
 };
 
+/*
+ * Audience groups (GAME_DESIGN 6.1): game abstractions of the room. Each
+ * group likes some argument categories and dislikes others. After a decided
+ * exchange a group moves toward the winner when it likes the winning
+ * argument's category, and toward the loser when it dislikes it. A speaker's
+ * crowd bonus is the sum of the leaning groups' dispositions, clamped to
+ * -2..+2.
+ */
+static const RfAudience sAudience[] = {
+    {
+        "aud_students",
+        (const char *)sStr66,
+        RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PATRISTIC),
+        RF_CAT_BIT(RF_CAT_SCHOLASTIC)
+    },
+    {
+        "aud_townsfolk",
+        (const char *)sStr67,
+        RF_CAT_BIT(RF_CAT_SCRIPTURAL) | RF_CAT_BIT(RF_CAT_PASTORAL),
+        RF_CAT_BIT(RF_CAT_SCHOLASTIC) | RF_CAT_BIT(RF_CAT_POLEMICAL)
+    },
+    {
+        "aud_clergy",
+        (const char *)sStr68,
+        RF_CAT_BIT(RF_CAT_PATRISTIC) | RF_CAT_BIT(RF_CAT_SCHOLASTIC) | RF_CAT_BIT(RF_CAT_PROCEDURAL),
+        RF_CAT_BIT(RF_CAT_POLEMICAL)
+    },
+};
+
 /* Evidence records (GAME_DESIGN section 7 metadata). */
 static const RfEvidence sEvidence[] = {
     {
@@ -278,6 +326,27 @@ static const RfEvidence sEvidence[] = {
         (const char *)sStr42,
         0
     },
+    {
+        "ev_coin_rhyme",
+        (const char *)sStr55,
+        RF_EVCAT_HISTORICAL_RECORD,
+        (const char *)sStr56,
+        (const char *)sStr57,
+        (const char *)sStr58,
+        (const char *)sStr59,
+        RF_SRC_CLASS_SECONDARY,
+        RF_EV_TYPE_RECORD,
+        RF_RELIABILITY_CONTESTED,
+        (const char *)sStr60,
+        (const char *)sStr61,
+        (const char *)sStr62,
+        (const char *)sStr63,
+        (const char *)sStr64,
+        RF_CAT_BIT(RF_CAT_PASTORAL) | RF_CAT_BIT(RF_CAT_POLEMICAL),
+        3, 1, 0,
+        (const char *)sStr65,
+        0
+    },
 };
 
 const RfDebateConfig gReformonWittenbergDebate = {
@@ -289,8 +358,10 @@ const RfDebateConfig gReformonWittenbergDebate = {
     ARRAY_COUNT(sCounters),
     sEvidence,
     ARRAY_COUNT(sEvidence),
-    (1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION) | (1u << RF_EV_MATTHEW_4_17),
-    {50, 50, 0},
-    {50, 50, 0},
-    7
+    (1u << RF_EV_95_THESES) | (1u << RF_EV_ALBRECHT_INSTRUCTION) | (1u << RF_EV_MATTHEW_4_17) | (1u << RF_EV_COIN_RHYME),
+    {28, 22, 0},
+    {26, 24, 0},
+    7,
+    sAudience,
+    ARRAY_COUNT(sAudience)
 };

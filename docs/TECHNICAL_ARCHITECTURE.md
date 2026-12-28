@@ -160,7 +160,7 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   ROM without a Makefile edit.
 - **Data format decision:** plain C constant tables of the structs in
   `overlay/include/reformon/debate.h` (`RfArgument`, `RfCounter`,
-  `RfEvidence`, `RfDebateConfig`). No JSON step and no new
+  `RfEvidence`, `RfAudience`, `RfDebateConfig`). No JSON step and no new
   build dependency; data is reviewed like code.
 - **Debate engine core:** `overlay/src/reformon/debate.c` with the API in
   `debate.h`. It is deterministic, uses no dynamic memory and has no
@@ -170,7 +170,13 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   limited argument and evidence uses, counter selection (including the
   half-effect miss and side filtering), evidence bonus, misuse penalty and
   reliability challenges, risk-weighted losses, concession, knockout and
-  tiebreak. `RfCounter.side` names the debater who speaks each counter;
+  tiebreak, two-phase opponent turns (Tetzel's claim stays pending until
+  Luther answers with rebut, cite, distinguish or concede), defensive cite
+  (evidence backs the player's counter category; misuse penalises),
+  distinction (+2 on the next own-turn argument), audience groups
+  (disposition −3..+3, like/dislike masks, crowd bonus clamped to ±2) and
+  sequencing bonuses (distinction and answering Tetzel's last claim
+  category). `RfCounter.side` names the debater who speaks each counter;
   `PickCounter` only considers counters of the defender's side, and returns
   `0xFF` when the defender has none (the reply then has no counter line and
   the argument keeps full force; counters of the other side are never
@@ -180,10 +186,15 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   on every pull request and on pushes to `main` and `develop`.
 - **Balance solver:** `scripts/solve-debate.sh` compiles
   `tests/host/solver_wittenberg.c` against the engine and Wittenberg data,
-  enumerates every legal player line against the deterministic opponent and
-  exits non-zero if the debate stops being both winnable and losable. Targets
-  and recorded results are in `docs/DEBATE_BALANCE.md`; the external playtest
-  protocol is in `docs/PLAYTEST.md`.
+  enumerates every legal player line against the deterministic opponent
+  (pending answers: rebut, cite with each evidence record, distinguish,
+  concede; own turns: argument with evidence or none) and exits non-zero if
+  the debate stops being both winnable and losable, if a knockout win or loss
+  becomes unreachable, if any first decision wins with every continuation, if
+  a non-concession first decision always loses, or if an argument or evidence
+  record never appears in a winning line. Targets and recorded results are in
+  `docs/DEBATE_BALANCE.md`; the external playtest protocol is in
+  `docs/PLAYTEST.md`.
 - **Data provenance:** `RfArgument.name` holds the short battle label for
   menus and messages; `RfArgument.source_type`, `RfArgument.citation`,
   `RfCounter.source_type`, `RfCounter.citation` and `RfCounter.side` hold the
@@ -244,27 +255,35 @@ Nothing in `vendor/`, `.cache/` or `dist/` is committed. `.gitignore` blocks
   time (no location header, badges or Pokédex count).
 - **Debate UI:** `overlay/src/reformon/debate_ui.c` stages a debate as a
   battle encounter. A procedural stone hall backdrop is drawn on BG1; two
-  procedural 64×64 sprites (Luther and Tetzel) use OBJ; eight BG0 windows
-  hold the status boxes (CRED and COMP bars for both sides), the bottom
-  battle message box, the 2×2 action menu (ARGUE, CITE, NOTES, HELP), the
-  move-style argument grid (battle name, uses left, evidence marks), the
-  evidence grid (uses left, `+`/`-` support marks, "No evidence"),
-  unsupported-evidence warning, and the full-width NOTES/SOURCE cards.
-  ARGUE picks an argument and then evidence; supported evidence is
-  preselected and unsupported evidence triggers a warning before citing.
-  CITE picks evidence first so the supporting arguments are shown. NOTES
-  opens excerpt cards (NOTES) and source cards (SOURCE; reliability and
-  citation) with A next, B back and L/R to change record. HELP shows two
-  short hint lines. Exchange messages are short: `LUTHER used REPENT!`,
-  `LUTHER cites 95 Theses!`, `TETZEL: ...`, crowd reactions and stat-drop
-  lines, with a short screen shake. Custom text draws at once and A
-  advances. The player yields automatically when no argument uses remain
-  (no manual concede); the opponent's turns use the engine's automatic
-  counter selection, filtered to the opponent's own counters. The chapter
-  allows 7 exchanges. Victory ends with
-  `TETZEL yields the floor!` / `LUTHER wins the room!`, defeat with
-  `LUTHER yields the floor!` / `TETZEL wins the room!`. There is no intro
-  page, no START journal and no truth panel.
+  procedural 64×64 sprites (Luther and Tetzel) use OBJ; ten BG0 windows
+  hold the status boxes (CRED and COMP bars for both sides, scaled to each
+  side's starting values), the crowd box (one line per audience group with
+  its signed disposition), the bottom battle message box, the 2×2 action
+  menu (ARGUE, CITE, NOTES, HELP), the 2×2 response menu (REBUT, CITE,
+  DISTINGUISH, CONCEDE) when Tetzel has spoken, the move-style argument
+  grid (battle name, uses left, evidence marks), the evidence grid (uses
+  left, `+`/`-` support marks, "No evidence"), the unsupported-evidence
+  warning, and the full-width NOTES/SOURCE cards. ARGUE picks an argument
+  and then evidence; supported evidence is preselected and unsupported
+  evidence triggers a warning before citing. CITE picks evidence first so
+  the supporting arguments are shown; on the response menu, CITE marks
+  evidence that supports the answering counter's category. NOTES opens
+  excerpt cards (NOTES) and source cards (SOURCE; reliability and citation)
+  with A next, B back and L/R to change record; the crowd window is cleared
+  while the card is open and redrawn on close. HELP shows three short hint
+  lines. Exchange messages are short: `LUTHER used REPENT!`,
+  `TETZEL used THE COIN!`, `LUTHER: ...`, `LUTHER draws a distinction!`,
+  crowd reactions and stat-drop lines, with a short screen shake. Custom
+  text draws at once and A advances. On Tetzel's turns the engine picks his
+  argument and leaves it pending; the UI shows his claim, then the response
+  menu, then resolves the answer (rebut, cite, distinguish or concede).
+  On Luther's turns the engine answers Tetzel's claim automatically with
+  the opponent's best own-side counter after Luther speaks; the player
+  yields automatically when no argument uses remain. The chapter allows 7
+  exchanges. Victory ends with `TETZEL yields the floor!` /
+  `LUTHER wins the room!`, defeat with `LUTHER yields the floor!` /
+  `TETZEL wins the room!`. There is no intro page, no START journal and no
+  truth panel.
 - **Exit:** after the result messages, the UI fades out, writes
   `gSpecialVar_Result` (`RF_SCRIPT_RESULT_VICTORY` = 1,
   `RF_SCRIPT_RESULT_DEFEAT` = 2), frees its heap state and calls
@@ -287,8 +306,8 @@ in `overlay/src/reformon/wittenberg.c` using the struct definitions in
 `debate.h`, the chapter maps under `overlay/data/maps/` and
 `docs/HISTORICAL_SOURCES.md`. It fails when:
 
-- a stable ID is missing or duplicated across arguments, counters and
-  evidence records;
+- a stable ID is missing or duplicated across arguments, counters,
+  evidence records and audience groups;
 - an argument, counter or evidence record lacks a `(KEY)` citation from
   `HISTORICAL_SOURCES.md`, gives no section or page reference, or uses an
   unknown key;
@@ -297,6 +316,12 @@ in `overlay/src/reformon/wittenberg.c` using the struct definitions in
   category the player uses;
 - an argument has no counter of the other side that answers it and is not
   listed with a reason in `INTENTIONAL_COUNTER_GAPS`;
+- a counter with `challenges_evidence` exists but no evidence record is
+  `contested`;
+- an audience group has a missing id, name or clean name within the length
+  limit, a like or dislike bit outside `RF_CAT_*`, an empty like/dislike
+  mask, or a category in both masks, or the config `audience` /
+  `audience_count` disagrees with `sAudience`;
 - on-screen text (map dialogue, argument and counter speech, evidence title
   and excerpt, UI strings) contains a source tag, a citation key, a bracketed
   stage direction or a banned anachronistic term from the maintained list
@@ -320,10 +345,8 @@ every pull request and on pushes to `main` and `develop`.
   `src/battle_script_commands.c`, `src/battle_controllers.c`,
   `src/battle_ai_script_commands.c` and related files) is the reference for
   turn-based screens, input and text boxes.
-- **UI:** richer evidence collection screens, manual concede or rebuttal
-  choice for later chapters, and screens from milestone 4 onward. When the
-  opponent speaks, the prototype answers automatically with the best counter
-  of its own side.
+- **UI:** richer evidence collection screens, more defence options for later
+  chapters, and screens from milestone 4 onward.
 - **Overworld:** reuse FireRed map, movement, text and object-event systems;
   new maps are added to the overlay for later chapters.
 - **Save data:** debate flags, collected evidence and chapter progress must

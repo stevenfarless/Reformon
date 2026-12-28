@@ -30,6 +30,7 @@ extern "C" {
 #define RF_MAX_EVIDENCE 16
 #define RF_MAX_COUNTERS 16
 #define RF_MAX_EXCHANGES 20
+#define RF_MAX_AUDIENCE 4
 
 /* Argument categories (GAME_DESIGN 6.2). */
 enum {
@@ -119,13 +120,46 @@ enum {
     RF_EXCHANGE_LOST = 0,
     RF_EXCHANGE_DRAWN,
     RF_EXCHANGE_WON,
-    RF_EXCHANGE_CONCESSION
+    RF_EXCHANGE_CONCESSION,
+    RF_EXCHANGE_DISTINCTION
 };
+
+/* How the player answers a pending opponent argument (GAME_DESIGN 6.4). */
+enum {
+    RF_DEFENCE_REBUT = 0,
+    RF_DEFENCE_CITE,
+    RF_DEFENCE_DISTINGUISH,
+    RF_DEFENCE_CONCEDE
+};
+
+/* Audience groups (GAME_DESIGN 6.1): students, townsfolk, clergy. */
+enum {
+    RF_AUD_STUDENTS = 0,
+    RF_AUD_TOWNSFOLK,
+    RF_AUD_CLERGY,
+    RF_AUD_COUNT
+};
+
+/*
+ * One audience group. Disposition toward the player runs -3..+3 and starts
+ * at 0. A group reacts to the category of the winning side's argument:
+ * it moves toward the winner when the category is in `likes`, toward the
+ * loser when it is in `dislikes`, and not at all otherwise. The crowd
+ * bonus of a speaker is the sum of the dispositions of the groups that
+ * like or dislike the speaker's category, clamped to -2..+2.
+ */
+typedef struct {
+    const char *id;       /* Stable id, for example "aud_students". */
+    const char *name;     /* Short on-screen label, for example "Students". */
+    u8 likes;             /* RF_CAT_BIT mask of categories that please it. */
+    u8 dislikes;          /* RF_CAT_BIT mask of categories that annoy it. */
+} RfAudience;
 
 /*
  * One argument a side can speak.
  * Effective force uses: strength, the category matchup, evidence, momentum,
- * the opponent's counter and the opponent's defence.
+ * the crowd, sequencing bonuses, the opponent's counter and the opponent's
+ * defence.
  * `counters` and `countered_by` are tag masks kept for data review and for
  * future counters; the prototype resolves counters through RfCounter.
  */
@@ -216,9 +250,13 @@ typedef struct {
     u8 evidence_misused;  /* 1 when the evidence does not support the argument */
     u8 evidence_reduced;  /* 1 when the counter weakened the evidence bonus */
     s8 force;             /* result of the force formula; 0 on concession */
+    s8 crowd_bonus;       /* crowd add to the speaker's force, -2..+2 */
+    u8 distinction_bonus; /* 1 when the +2 distinction bonus applied */
+    u8 commitment_bonus;  /* 1 when the +1 commitment bonus applied */
     s8 credibility[2];    /* standing after the exchange, indexed by RF_SIDE_* */
     s8 composure[2];
     s8 momentum;          /* shared momentum after the exchange */
+    s8 audience[RF_MAX_AUDIENCE]; /* disposition toward the player after */
 } RfExchange;
 
 /* Runtime state of one side. */
@@ -244,6 +282,8 @@ typedef struct {
     RfSideDef player_def;
     RfSideDef opp_def;
     u8 max_exchanges;         /* 1..RF_MAX_EXCHANGES */
+    const RfAudience *audience; /* may be NULL when audience_count is 0 */
+    u8 audience_count;
 } RfDebateConfig;
 
 /* Runtime state of a debate. */
@@ -255,6 +295,11 @@ typedef struct {
     u8 active;       /* side that speaks next: RF_SIDE_* */
     u8 outcome;      /* RF_OUTCOME_* */
     u8 end_reason;   /* RF_END_* */
+    u8 pending;      /* 1 = opponent has spoken; the player must answer */
+    u8 pending_arg;  /* opponent argument index while pending, else 0xFF */
+    u8 distinguished;     /* 1 = the next player argument has the +2 bonus */
+    u8 last_opp_category; /* category of Tetzel's last claim, or 0xFF */
+    s8 audience[RF_MAX_AUDIENCE]; /* disposition toward the player, -3..+3 */
     RfExchange last; /* report of the last resolved exchange */
 } RfDebate;
 
@@ -262,8 +307,18 @@ typedef struct {
  * uncollected evidence starts with 0. The opponent opens (momentum 0). */
 void rf_debate_init(RfDebate *debate, const RfDebateConfig *config);
 
-/* Side that speaks next. At momentum 0 the opponent opens. */
+/* Side that speaks next. While an opponent claim is pending the player
+ * answers; otherwise positive momentum gives the player the turn and zero
+ * or negative momentum gives the opponent the turn. */
 u8 rf_debate_active(const RfDebate *debate);
+
+/* 1 when the opponent has spoken an argument and the player must answer it
+ * with rf_debate_player_rebut(), _cite(), _distinguish() or _concede(). */
+u8 rf_debate_pending(const RfDebate *debate);
+
+/* Disposition of an audience group toward the player (-3..+3), or 0 when
+ * the group has no entry in the debate configuration. */
+s8 rf_debate_audience(const RfDebate *debate, u8 group);
 
 /* Write the indexes of `side`'s arguments that still have uses left into
  * out_indices (at most max_out). Returns the number written. */
@@ -275,18 +330,33 @@ u8 rf_debate_evidence_left(const RfDebate *debate, u8 evidence_index);
 
 /* Player's turn: speak argument arg_index, optionally citing evidence
  * (evidence_index = -1 for none). Returns 1 when the action was accepted and
- * resolved, 0 when rejected (wrong side, no uses left, bad index, debate over). */
+ * resolved, 0 when rejected (wrong side, pending answer, no uses left, bad
+ * index, debate over). The argument gains the distinction bonus (+2) when
+ * the player distinguished earlier, and the commitment bonus (+1) when its
+ * category is strong against the category of Tetzel's last claim. */
 u8 rf_debate_player_act(RfDebate *debate, u8 arg_index, s8 evidence_index);
 
 /* Player's turn: concede before resolving an exchange. Costs credibility and
- * momentum, restores composure, and counts as the exchange. Returns 1 when
- * accepted, 0 when rejected. */
+ * momentum, restores composure, and counts as the exchange. When an opponent
+ * claim is pending, the player concedes that exchange instead. Returns 1
+ * when accepted, 0 when rejected. */
 u8 rf_debate_player_concede(RfDebate *debate);
 
-/* Opponent's turn: the opponent speaks its strongest available argument and
- * the player answers with the best counter. If the opponent has no argument
- * left, it concedes. Returns 1 when accepted, 0 when rejected. */
+/* Opponent's turn: the opponent speaks its strongest available argument.
+ * The exchange stays open (rf_debate_pending() becomes 1) until the player
+ * answers. If the opponent has no argument left, it concedes and the
+ * exchange resolves at once. Returns 1 when accepted, 0 when rejected. */
 u8 rf_debate_opponent_act(RfDebate *debate);
+
+/* Answer the pending opponent argument: rebut with the player's best own
+ * counter, cite evidence that backs that counter, distinguish (concede the
+ * premise, restore composure, arm the next objection with +2), or concede
+ * (rf_debate_player_concede). Each returns 1 when accepted and resolved,
+ * 0 when rejected (no pending claim, no evidence uses left, bad index, or
+ * debate over). */
+u8 rf_debate_player_rebut(RfDebate *debate);
+u8 rf_debate_player_cite(RfDebate *debate, s8 evidence_index);
+u8 rf_debate_player_distinguish(RfDebate *debate);
 
 #ifdef __cplusplus
 }

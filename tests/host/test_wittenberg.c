@@ -50,10 +50,12 @@ static void TestShape(void)
     CHECK(c->player_arg_count == 3);
     CHECK(c->opp_arg_count >= 2);
     CHECK(c->counter_count >= 2);
-    CHECK(c->evidence_count == 3);
+    CHECK(c->evidence_count == 4);
     CHECK(c->max_exchanges >= 6 && c->max_exchanges <= RF_MAX_EXCHANGES);
     CHECK(c->player_def.credibility > 0 && c->player_def.composure > 0);
     CHECK(c->opp_def.credibility > 0 && c->opp_def.composure > 0);
+    CHECK(c->audience != NULL);
+    CHECK(c->audience_count >= 2 && c->audience_count <= RF_MAX_AUDIENCE);
 
     for (i = 0; i < c->player_arg_count; i++) {
         const RfArgument *a = &c->player_args[i];
@@ -115,19 +117,46 @@ static void TestShape(void)
         CHECK(CleanSpeech(e->title));
         CHECK(CleanSpeech(e->game_text));
         CHECK(e->citation[0] == '(');
-        CHECK(e->source_class == RF_SRC_CLASS_PRIMARY);
-        CHECK(e->reliability <= RF_RELIABILITY_CONTESTED);
+        CHECK(e->source_class == RF_SRC_CLASS_PRIMARY || e->source_class == RF_SRC_CLASS_SECONDARY);
+        CHECK(e->reliability <= RF_RELIABILITY_WEAK);
         CHECK(e->supports_mask != 0);
         CHECK(e->strength >= 1 && e->strength <= 5);
         CHECK(e->uses >= 1 && e->uses <= 3);
     }
-    /* The three records of GAME_DESIGN section 8 are present and collected. */
+    /* The records of GAME_DESIGN section 8 are present and collected; the
+     * coin rhyme is contested so Tetzel's counter can challenge it. */
     CHECK(strcmp(c->evidence[RF_EV_95_THESES].id, "ev_95_theses_1517") == 0);
     CHECK(strcmp(c->evidence[RF_EV_ALBRECHT_INSTRUCTION].id, "ev_albrecht_instructio_1517") == 0);
     CHECK(strcmp(c->evidence[RF_EV_MATTHEW_4_17].id, "ev_matthew_4_17") == 0);
+    CHECK(strcmp(c->evidence[RF_EV_COIN_RHYME].id, "ev_coin_rhyme") == 0);
+    CHECK(c->evidence[RF_EV_COIN_RHYME].reliability == RF_RELIABILITY_CONTESTED);
     CHECK((c->collected_evidence & (1u << RF_EV_95_THESES)) != 0);
     CHECK((c->collected_evidence & (1u << RF_EV_ALBRECHT_INSTRUCTION)) != 0);
     CHECK((c->collected_evidence & (1u << RF_EV_MATTHEW_4_17)) != 0);
+    CHECK((c->collected_evidence & (1u << RF_EV_COIN_RHYME)) != 0);
+    {
+        int contested = 0;
+        int challenges = 0;
+
+        for (i = 0; i < c->audience_count; i++) {
+            const RfAudience *g = &c->audience[i];
+            CHECK(NonEmpty(g->id));
+            CHECK(NonEmpty(g->name));
+            CHECK(CleanSpeech(g->name));
+            CHECK((g->likes | g->dislikes) != 0);
+            CHECK((g->likes & g->dislikes) == 0);
+        }
+        for (i = 0; i < c->evidence_count; i++) {
+            if (c->evidence[i].reliability == RF_RELIABILITY_CONTESTED)
+                contested++;
+        }
+        for (i = 0; i < c->counter_count; i++) {
+            if (c->counters[i].side == RF_SIDE_OPPONENT && c->counters[i].challenges_evidence)
+                challenges++;
+        }
+        CHECK(contested >= 1);
+        CHECK(challenges >= 1);
+    }
 }
 
 /* Evidence index with the highest strength that supports `category`, or -1. */
@@ -148,7 +177,42 @@ static s8 BestEvidence(const RfDebate *d, u8 category)
     return best;
 }
 
-/* Careful play: strongest argument backed by evidence that supports it. */
+/* Evidence index, with the highest strength, that supports the player's
+ * best own-side counter against Tetzel's pending claim, or -1. */
+static s8 BestDefenceEvidence(const RfDebate *d)
+{
+    const RfDebateConfig *c = d->config;
+    const RfArgument *arg = &c->opp_args[d->pending_arg];
+    const RfCounter *best = NULL;
+    s8 ev = -1;
+    int i;
+
+    for (i = 0; i < c->counter_count; i++) {
+        const RfCounter *k = &c->counters[i];
+
+        if (k->side != RF_SIDE_PLAYER)
+            continue;
+        if ((k->answers_categories & RF_CAT_BIT(arg->category)) == 0
+            && (k->answers_tags & arg->tags) == 0)
+            continue;
+        if (best == NULL || k->strength > best->strength)
+            best = k;
+    }
+    if (best == NULL)
+        return -1;
+    for (i = 0; i < c->evidence_count && i < RF_MAX_EVIDENCE; i++) {
+        if (d->side[RF_SIDE_PLAYER].ev_uses[i] == 0)
+            continue;
+        if ((c->evidence[i].supports_mask & RF_CAT_BIT(best->category)) == 0)
+            continue;
+        if (ev < 0 || c->evidence[i].strength > c->evidence[ev].strength)
+            ev = (s8)i;
+    }
+    return ev;
+}
+
+/* Careful play: answer each claim with the best counter-backed evidence
+ * (or a rebut), and speak the strongest argument with supporting evidence. */
 static void TestCarefulPlayWins(void)
 {
     RfDebate d;
@@ -157,7 +221,70 @@ static void TestCarefulPlayWins(void)
 
     rf_debate_init(&d, c);
     while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
-        if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+        if (rf_debate_pending(&d)) {
+            s8 ev = BestDefenceEvidence(&d);
+
+            if (ev >= 0)
+                CHECK(rf_debate_player_cite(&d, ev) == 1);
+            else
+                CHECK(rf_debate_player_rebut(&d) == 1);
+        } else if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+            int a;
+            int best = -1;
+            int bestScore = -1;
+            s8 ev;
+
+            for (a = 0; a < c->player_arg_count; a++) {
+                int score;
+                s8 e;
+
+                if (d.side[RF_SIDE_PLAYER].arg_uses[a] == 0)
+                    continue;
+                e = BestEvidence(&d, c->player_args[a].category);
+                score = c->player_args[a].strength + (e >= 0 ? c->evidence[e].strength : 0);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = a;
+                }
+            }
+            if (best < 0) {
+                CHECK(rf_debate_player_concede(&d) == 1);
+            } else {
+                ev = BestEvidence(&d, c->player_args[best].category);
+                    CHECK(rf_debate_player_act(&d, (u8)best, ev) == 1);
+            }
+        } else {
+            CHECK(rf_debate_opponent_act(&d) == 1);
+        }
+    }
+    CHECK(d.outcome == RF_OUTCOME_VICTORY);
+    CHECK(d.exchange <= c->max_exchanges);
+}
+
+/* A second winning approach: concede the first premise with a distinction,
+ * then play carefully. This line knocks Tetzel out on composure. */
+static void TestDistinguishPlayWinsByKnockout(void)
+{
+    RfDebate d;
+    const RfDebateConfig *c = &gReformonWittenbergDebate;
+    int guard = 0;
+    int distinguished = 0;
+
+    rf_debate_init(&d, c);
+    while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
+        if (rf_debate_pending(&d)) {
+            if (!distinguished) {
+                distinguished = 1;
+                CHECK(rf_debate_player_distinguish(&d) == 1);
+            } else {
+                s8 ev = BestDefenceEvidence(&d);
+
+                if (ev >= 0)
+                    CHECK(rf_debate_player_cite(&d, ev) == 1);
+                else
+                    CHECK(rf_debate_player_rebut(&d) == 1);
+            }
+        } else if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
             int a;
             int best = -1;
             int bestScore = -1;
@@ -186,12 +313,14 @@ static void TestCarefulPlayWins(void)
             CHECK(rf_debate_opponent_act(&d) == 1);
         }
     }
+    CHECK(distinguished == 1);
     CHECK(d.outcome == RF_OUTCOME_VICTORY);
-    CHECK(d.exchange <= c->max_exchanges);
+    CHECK(d.end_reason == RF_END_COMPOSURE);
 }
 
-/* Careless play: takes the riskiest available argument first and cites
- * evidence that does not support it. */
+/* Careless play: rebuts without thinking when Tetzel speaks, takes the
+ * riskiest available argument first and cites evidence that does not
+ * support it. */
 static void TestCarelessPlayLoses(void)
 {
     RfDebate d;
@@ -201,7 +330,9 @@ static void TestCarelessPlayLoses(void)
 
     rf_debate_init(&d, c);
     while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
-        if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+        if (rf_debate_pending(&d)) {
+            CHECK(rf_debate_player_rebut(&d) == 1);
+        } else if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
             int a;
             int best = -1;
             int e;
@@ -246,6 +377,7 @@ static void TestCollectedMask(void)
     CHECK(rf_debate_evidence_left(&d, RF_EV_95_THESES) == cfg.evidence[RF_EV_95_THESES].uses);
     CHECK(rf_debate_evidence_left(&d, RF_EV_MATTHEW_4_17) == cfg.evidence[RF_EV_MATTHEW_4_17].uses);
     CHECK(rf_debate_evidence_left(&d, RF_EV_ALBRECHT_INSTRUCTION) == 0);
+    CHECK(rf_debate_evidence_left(&d, RF_EV_COIN_RHYME) == 0);
 }
 
 /* Each debater answers with its own lines only: Tetzel never speaks a line
@@ -271,7 +403,14 @@ static void TestCountersStayOnTheirSide(void)
     /* In a full game every reply belongs to the debater who gives it. */
     rf_debate_init(&d, c);
     while (d.outcome == RF_OUTCOME_ONGOING && guard++ < 40) {
-        if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
+        if (rf_debate_pending(&d)) {
+            s8 ev = BestDefenceEvidence(&d);
+
+            if (ev >= 0)
+                CHECK(rf_debate_player_cite(&d, ev) == 1);
+            else
+                CHECK(rf_debate_player_rebut(&d) == 1);
+        } else if (rf_debate_active(&d) == RF_SIDE_PLAYER) {
             int a;
             for (a = 0; a < c->player_arg_count; a++) {
                 if (d.side[RF_SIDE_PLAYER].arg_uses[a] > 0)
@@ -303,6 +442,7 @@ int main(void)
     TestShape();
     TestCountersStayOnTheirSide();
     TestCarefulPlayWins();
+    TestDistinguishPlayWinsByKnockout();
     TestCarelessPlayLoses();
     TestCollectedMask();
 

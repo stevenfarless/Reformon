@@ -34,7 +34,7 @@ Reformon_Wittenberg_EventScript_Opening::
 	msgbox Reformon_Text_OpeningThesis, MSGBOX_DEFAULT
 	msgbox Reformon_Text_OpeningTetzel, MSGBOX_DEFAULT
 	msgbox Reformon_Text_OpeningChallenge, MSGBOX_DEFAULT
-	setvar VAR_MAP_SCENE_PALLET_TOWN_OAK, 5
+	setvar VAR_MAP_SCENE_PALLET_TOWN_OAK, 13
 	msgbox Reformon_Text_OpeningEvidence, MSGBOX_DEFAULT
 	releaseall
 	end
@@ -59,10 +59,10 @@ Reformon_Wittenberg_EventScript_TetzelLost::
 Reformon_Wittenberg_EventScript_Apprentice::
 	lock
 	faceplayer
-	compare VAR_MAP_SCENE_PALLET_TOWN_OAK, 7
+	compare VAR_MAP_SCENE_PALLET_TOWN_OAK, 15
 	goto_if_eq Reformon_Wittenberg_EventScript_ApprenticeDone
 	msgbox Reformon_Text_ApprenticeBefore, MSGBOX_DEFAULT
-	setvar VAR_MAP_SCENE_PALLET_TOWN_OAK, 7
+	setvar VAR_MAP_SCENE_PALLET_TOWN_OAK, 15
 	msgbox Reformon_Text_ApprenticeAfter, MSGBOX_DEFAULT
 	release
 	end
