@@ -64,6 +64,8 @@ Reformon is distributed as a **patch only**. You need your own clean copy of **P
      ```
 3. Open `reformon.gba` in [mGBA](https://mgba.io/). On the Reformon title screen choose NEW GAME. You start in Wittenberg as Luther. Talk to the apprentice, then to Tetzel, and win the room.
 
+**Controls, emulator and playtime.** Use an accurate GBA emulator; testing uses [mGBA](https://mgba.io/) 0.11.0 (other accurate emulators should work). Title screen: D-pad to choose NEW GAME or CONTINUE, A or START to confirm. Overworld: D-pad to walk, A to talk, START opens the menu (SAVE / EXIT). Debate: D-pad moves the cursor, A confirms, B goes back, START opens the evidence journal, and L/R change the record on journal cards. A first run through the current chapter takes about 10–15 minutes: boot screen, opening scene, three NPCs, one debate and the closing scene. Known placeholders are listed under "What does not exist yet" below.
+
 **Current content (v0.2.1, development preview):** one Wittenberg chapter on a placeholder map (Pallet Town exterior), an original boot screen, a short opening scene, four evidence records, one battle-style debate against Tetzel, an optional evidence NOTES/SOURCE card, victory and defeat scenes, a SAVE/EXIT start menu, and a return to the overworld. Luther (the player) and Tetzel use original overworld sprites; map tiles, the other NPC sprites and audio are still FireRed placeholders, and the battle-screen sprites are procedural placeholders. Saving and reloading the chapter is not tested yet.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list and [docs/BUILDING.md](docs/BUILDING.md) section 9 for more patch options, including building the patch yourself.

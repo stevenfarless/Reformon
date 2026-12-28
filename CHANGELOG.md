@@ -10,6 +10,9 @@ tested against a legal base ROM.
 
 ### Added
 
+- README download section now states the controls, emulator recommendation,
+  playtime estimate and known-placeholder pointer (#61, partial; screenshots
+  and demo GIF still open).
 - Campaign character roster and position matrix (`docs/CHARACTERS.md`, #41):
   ten core figures plus Staupitz, Albrecht of Mainz and Aleandro (candidate),
   positions by year 1517–1521, strongest case, caricatures to avoid, lines
