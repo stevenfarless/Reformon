@@ -20,12 +20,12 @@ What exists today:
 - GitHub Actions for pull-request validation, ROM compile verification, patch generation and tagged releases.
 - A working private base ROM pipeline: the `develop` patch job fetches the base ROM from a private repository, checks its SHA-1, builds the ROM and uploads only patch files, checksums and metadata.
 - Dependency-free Python tools that create and apply BPS and IPS patches, a content validator for debate data and dialogue, and a release metadata check, with tests.
-- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 256 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 240 checks.
+- The debate engine core (`overlay/include/reformon/debate.h`, `overlay/src/reformon/debate.c`) with 499 host-side checks, and the Wittenberg chapter data (`overlay/src/reformon/wittenberg.c`) with 297 checks.
 - The first playable chapter (milestone 3, in progress):
   - Original boot screen (NEW GAME / CONTINUE) and a direct new-game start in Wittenberg as Luther, with fast text speed by default.
   - The chapter map (Pallet Town exterior as a placeholder), a short opening scene, and three NPCs: the printer's apprentice, Tetzel and a townswoman.
   - Original overworld sprites for Luther (the player) and Tetzel; the other NPCs, map tiles and audio are still placeholders.
-  - A battle-style debate screen: a hall backdrop, sprites for Luther and Tetzel, CRED and COMP meters on both sides, a battle message box, the action menu ARGUE / CITE / NOTES / HELP, move-style argument and evidence menus, supporting evidence preselected and marked, a warning before citing evidence that does not fit, short exchange messages with crowd reactions, automatic yield when a side runs out of arguments, and a win or lose moment.
+  - A battle-style debate screen: a hall backdrop, sprites for Luther and Tetzel, CRED and COMP meters on both sides, a crowd box for students, townsfolk and clergy, a battle message box, the action menu ARGUE / CITE / NOTES / HELP, the response menu REBUT / CITE / DISTINGUISH / CONCEDE when Tetzel speaks, move-style argument and evidence menus, supporting evidence preselected and marked, a warning before citing evidence that does not fit, short exchange messages with crowd reactions, automatic yield when a side runs out of arguments, and a win or lose moment. The #57 debate depth pass (response menu, audience groups, contested coin rhyme, rebalanced pools) builds into the ROM and passes the host tests and solver, but the new screen flow has not yet been played in an emulator.
   - An optional NOTES card (excerpt) and SOURCE card (reliability and citation) for each evidence record.
   - No source tags, citation keys or truth panel: the debate ends with a short result and Tetzel's reaction, then control returns to the overworld.
   - A field START menu with SAVE and EXIT only.
@@ -64,7 +64,7 @@ Reformon is distributed as a **patch only**. You need your own clean copy of **P
      ```
 3. Open `reformon.gba` in [mGBA](https://mgba.io/). On the Reformon title screen choose NEW GAME. You start in Wittenberg as Luther. Talk to the apprentice, then to Tetzel, and win the room.
 
-**Current content (v0.2.1, development preview):** one Wittenberg chapter on a placeholder map (Pallet Town exterior), an original boot screen, a short opening scene, three evidence records, one battle-style debate against Tetzel, an optional evidence NOTES/SOURCE card, victory and defeat scenes, a SAVE/EXIT start menu, and a return to the overworld. Luther (the player) and Tetzel use original overworld sprites; map tiles, the other NPC sprites and audio are still FireRed placeholders, and the battle-screen sprites are procedural placeholders. Saving and reloading the chapter is not tested yet.
+**Current content (v0.2.1, development preview):** one Wittenberg chapter on a placeholder map (Pallet Town exterior), an original boot screen, a short opening scene, four evidence records, one battle-style debate against Tetzel, an optional evidence NOTES/SOURCE card, victory and defeat scenes, a SAVE/EXIT start menu, and a return to the overworld. Luther (the player) and Tetzel use original overworld sprites; map tiles, the other NPC sprites and audio are still FireRed placeholders, and the battle-screen sprites are procedural placeholders. Saving and reloading the chapter is not tested yet.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list and [docs/BUILDING.md](docs/BUILDING.md) section 9 for more patch options, including building the patch yourself.
 

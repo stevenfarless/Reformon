@@ -99,8 +99,10 @@ Required content:
 - Johann Tetzel as an encounter.
 - A short opening scene written as natural speech.
 - One complete theological debate with three player arguments, limited uses,
-  counters, evidence use, credibility, composure and momentum.
-- Three collectible evidence records with full source metadata.
+  counters, evidence use, credibility, composure, momentum, the response menu
+  (rebut, cite, distinguish, concede) and audience groups.
+- Four collectible evidence records with full source metadata (the contested
+  coin rhyme was added in the #57 debate depth pass).
 - Victory and defeat outcomes, each with a short in-world scene.
 - Return to the overworld after either outcome.
 

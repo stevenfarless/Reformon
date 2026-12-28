@@ -14,9 +14,12 @@ docs/TECHNICAL_ARCHITECTURE.md section 6.4):
   citation that starts with a citation key listed in HISTORICAL_SOURCES.md
   and gives a section or page reference.
 - Evidence metadata is complete and valid; each record supports at least one
-  argument category the player uses.
+  argument category the player uses, and when a counter can challenge evidence
+  at least one evidence record is contested.
 - Every argument is answered by at least one counter of the other side, or is
   listed in INTENTIONAL_COUNTER_GAPS with a reason.
+- Audience groups have unique ids and short clean names, and their like and
+  dislike masks are valid, non-empty and do not overlap.
 - On-screen dialogue and spoken debate text carry no source tags, citation
   keys, bracketed stage directions or banned anachronistic terms.
 - Pre-wrapped message-box text has at most MAX_LINES_PER_PAGE lines of at
@@ -37,6 +40,7 @@ from pathlib import Path
 MAX_LINE_CHARS = 36
 MAX_LINES_PER_PAGE = 2
 MAX_ARG_NAME_CHARS = 12
+MAX_AUDIENCE_NAME_CHARS = 12
 
 # Words that do not belong in 1517-1521 speech. See
 # docs/THEOLOGICAL_REVIEW.md section 3 ("Words and labels").
@@ -557,12 +561,14 @@ def validate_content(root):
         enums = parse_enums(header)
         fields = {
             name: parse_struct_fields(header, name)
-            for name in ("RfArgument", "RfCounter", "RfEvidence", "RfDebateConfig")
+            for name in ("RfArgument", "RfCounter", "RfEvidence", "RfAudience", "RfDebateConfig")
         }
     except ParseError as exc:
         return [f"overlay/include/reformon/debate.h: {exc}"], stats
     defines = {name: int(value) for name, value in DEFINE_INT_RE.findall(chapter_header)}
+    header_defines = {name: int(value) for name, value in DEFINE_INT_RE.findall(header)}
     env = dict(enums)
+    env.update(header_defines)
     env.update(defines)
     strings = parse_string_constants(clean_source)
 
@@ -579,11 +585,15 @@ def validate_content(root):
         evidence = parse_table(
             source, "RfEvidence", "sEvidence", fields["RfEvidence"], env, strings
         )
+        audience = parse_table(
+            source, "RfAudience", "sAudience", fields["RfAudience"], env, strings
+        )
         tables = {
             "sPlayerArgs": player_args,
             "sOppArgs": opp_args,
             "sCounters": counters,
             "sEvidence": evidence,
+            "sAudience": audience,
         }
         config = parse_config(source, fields["RfDebateConfig"], tables, env)
     except ParseError as exc:
@@ -594,6 +604,7 @@ def validate_content(root):
         opponent_arguments=len(opp_args),
         counters=len(counters),
         evidence_records=len(evidence),
+        audience_groups=len(audience),
     )
 
     # --- Stable ids ---------------------------------------------------------
@@ -603,6 +614,7 @@ def validate_content(root):
         ("opponent argument", opp_args),
         ("counter", counters),
         ("evidence record", evidence),
+        ("audience group", audience),
     ):
         for index, row in enumerate(rows):
             ident = row.get("id")
@@ -693,6 +705,30 @@ def validate_content(root):
         errors.extend(clean_speech_errors(counter.get("text") or "", f"{where} text"))
         errors.extend(box_errors(counter.get("text") or "", f"{where} text"))
 
+    # --- Audience groups ------------------------------------------------------
+    for index, group in enumerate(audience):
+        where = f"audience group {group.get('id') or f'#{index}'}"
+        for field in ("id", "name"):
+            if not non_empty(group.get(field)):
+                add(f"{where}: missing {field}")
+        name = group.get("name") or ""
+        if len(name) > MAX_AUDIENCE_NAME_CHARS:
+            add(
+                f"{where}: name is {len(name)} characters "
+                f"(max {MAX_AUDIENCE_NAME_CHARS})"
+            )
+        errors.extend(clean_speech_errors(name, f"{where} name"))
+        likes = group.get("likes", 0)
+        dislikes = group.get("dislikes", 0)
+        for field, value in (("likes", likes), ("dislikes", dislikes)):
+            if not isinstance(value, int) or value & ~cat_mask:
+                add(f"{where}: {field} uses a bit outside RF_CAT_*")
+        if isinstance(likes, int) and isinstance(dislikes, int):
+            if (likes | dislikes) == 0:
+                add(f"{where}: must like or dislike at least one category")
+            if likes & dislikes:
+                add(f"{where}: cannot both like and dislike the same category")
+
     # --- Evidence -----------------------------------------------------------
     evcat_count = enums.get("RF_EVCAT_HISTORICAL_RECORD", 5) + 1
     player_categories = {
@@ -768,12 +804,25 @@ def validate_content(root):
                 "counter (remove the stale gap entry)"
             )
 
+    # --- Evidence challenge and contested records ---------------------------
+    can_challenge = any(counter.get("challenges_evidence") == 1 for counter in counters)
+    has_contested = any(
+        record.get("reliability") == enums.get("RF_RELIABILITY_CONTESTED")
+        for record in evidence
+    )
+    if can_challenge and not has_contested:
+        add(
+            "no evidence record is contested, but a counter can challenge "
+            "evidence (add a contested record or remove the challenge)"
+        )
+
     # --- Config consistency -------------------------------------------------
     for pointer_field, table_name, count_field in (
         ("player_args", "sPlayerArgs", "player_arg_count"),
         ("opp_args", "sOppArgs", "opp_arg_count"),
         ("counters", "sCounters", "counter_count"),
         ("evidence", "sEvidence", "evidence_count"),
+        ("audience", "sAudience", "audience_count"),
     ):
         if config.get(pointer_field) != table_name:
             add(
@@ -803,6 +852,13 @@ def validate_content(root):
         add(
             f"gReformonWittenbergDebate.max_exchanges {max_exchanges!r} is outside "
             f"1..{enums.get('RF_MAX_EXCHANGES', 20)}"
+        )
+    audience_count = config.get("audience_count", 0)
+    max_audience = header_defines.get("RF_MAX_AUDIENCE", 4)
+    if not isinstance(audience_count, int) or not 0 <= audience_count <= max_audience:
+        add(
+            f"gReformonWittenbergDebate.audience_count {audience_count!r} is "
+            f"outside 0..{max_audience}"
         )
     for field in ("player_def", "opp_def"):
         definition = config.get(field)
@@ -951,6 +1007,7 @@ def main(argv=None):
         f"{stats.get('opponent_arguments', 0)} opponent arguments, "
         f"{stats.get('counters', 0)} counters, "
         f"{stats.get('evidence_records', 0)} evidence records, "
+        f"{stats.get('audience_groups', 0)} audience groups, "
         f"{stats.get('dialogue_labels', 0)} dialogue labels"
     )
     return 0

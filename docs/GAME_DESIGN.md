@@ -189,7 +189,7 @@ Shared state:
 | --- | --- | --- |
 | Momentum | Who currently has the initiative and the attention of the room | −10 to +10 (positive favours the player) |
 | Exchange count | Number of exchanges resolved | 0–N (debate specific) |
-| Audience disposition (optional) | A small set of groups with their own leanings | e.g. −2..+2 per group |
+| Audience disposition | A small set of groups with their own leanings (Wittenberg: students, townsfolk, clergy) | −3..+3 per group; summed lean −2..+2 |
 
 **Credibility and composure are separate stats.** A debater may keep
 credibility while losing composure (a powerful argument made angrily), or keep
@@ -269,13 +269,29 @@ One exchange:
 
 1. Turn order is decided by momentum (tie: the opponent opens).
 2. The active side picks an argument with uses left and, optionally, one
-   evidence record to support it.
-3. The other side automatically picks its best available counterargument of
-   its own side, or the player chooses a disposition (`rebut`, `concede`,
-   `cite`).
+   evidence record to support it. Tetzel's choice is deterministic: his
+   strongest argument with a use left.
+3. When Tetzel speaks, the claim stays pending and the player answers:
+   - `rebut`: the engine uses Luther's best own-side counter (or the claim
+     meets no counter and keeps full force).
+   - `cite`: the same answer, with one evidence record backing the answering
+     counter's category (+`strength`); evidence that does not support that
+     category is misused (counter −2, Luther −3 credibility).
+   - `distinguish`: grant the point but limit it. No force is rolled: Luther
+     −2 credibility and +5 composure, Tetzel +1 credibility, momentum 1
+     toward Tetzel, and Luther's next own-turn argument gets +2.
+   - `concede`: as in section 6.5.
+   On Luther's turn, Tetzel answers automatically with his best available
+   counter of his own side.
 4. Outcome is computed deterministically (no random numbers in the first
    prototype):
-   - `force = argument.strength + category_bonus + evidence_bonus + momentum_bonus − counter_strength − opponent_defence`
+   - `force = argument.strength + category_bonus + evidence_bonus + momentum_bonus + crowd_bonus + sequencing_bonus − counter_strength − opponent_defence`
+   - `crowd_bonus`: for each audience group, add its disposition if it likes
+     the argument's category and subtract it if it dislikes it; clamp to
+     −2..+2.
+   - `sequencing_bonus`: +1 when the argument's category is strong against
+     the opponent's last claim category (Luther's own-turn arguments only),
+     plus +2 on Luther's next own-turn argument after a distinction.
    - `force > 0`: exchange won by the active side. Apply credibility and
      momentum changes. Opponent's composure drops by `risk`-weighted amount if
      the argument hit their weak side.
@@ -286,8 +302,14 @@ One exchange:
 5. A counterargument that completely misses the argument's category (for
    example, a `procedural` counter to a `scriptural` argument in a setting
    where the crowd cares about Scripture) gives only half effect. If the
-defender has no counter of its own side at all, no counter is used and the
-argument keeps full force.
+   defender has no counter of its own side at all, no counter is used and the
+   argument keeps full force.
+
+   Audience dispositions move only on a won or lost exchange: each group
+   that likes the argument's category moves 1 step in the winner's favor
+   (toward Luther when Luther wins, toward Tetzel when Tetzel wins), and each
+   group that dislikes it moves 1 step the other way. Draws, distinctions and
+   concessions do not move the audience. Dispositions clamp to −3..+3.
 6. A side that reaches 0 credibility or 0 composure loses the debate.
    Otherwise the debate ends after N exchanges, and the side with the better
    combined standing (credibility, then composure, then momentum) wins.
@@ -304,13 +326,14 @@ argument keeps full force.
   yields the floor, the other wins the room). Back in the overworld the
   opponent reacts in character for a few lines and play continues. There is
   no panel, essay or history lecture after a debate.
-- **Concession:** the player may choose to concede before resolving an
-  exchange. It costs credibility and momentum but restores some composure and
-  may unlock a different outcome branch. This models Luther's willingness to
-  be corrected when shown a better argument (a real theme of the 1518
-  proceedings). In the first playable chapter the debate menu has no manual
-  concede option: the player yields automatically when no argument has a use
-  left, and the exchange limit ends the debate on standing.
+- **Concession:** the player may choose to concede. It costs credibility and
+  momentum but restores some composure and may unlock a different outcome
+  branch. This models Luther's willingness to be corrected when shown a better
+  argument (a real theme of the 1518 proceedings). In the first playable
+  chapter the response menu offers CONCEDE when Tetzel speaks (his claim's
+  use is spent and Luther takes the concession), and Luther yields
+  automatically when no argument has a use left on his own turn; the exchange
+  limit ends the debate on standing.
 
 ### 6.6 Progression (later milestones)
 
@@ -349,7 +372,32 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
 - Evidence: +`strength` when its `supports` mask includes the argument's
   category. Misuse gives −2 force and −3 credibility to the speaker. A
   matching counter with `challenges_evidence` halves the bonus (rounded up)
-  for `contested` evidence and removes it for `weak` evidence.
+  for `contested` evidence and removes it for `weak` evidence; this applies
+  to Luther's own-turn citations, not to a defensive CITE.
+- Two-phase opponent turn: when Tetzel speaks, `rf_debate_opponent_act` picks
+  his argument and leaves the claim pending (no counter is chosen yet).
+  Luther answers with `rf_debate_player_rebut` (player's own counter),
+  `rf_debate_player_cite` (back the player's counter with evidence that
+  supports the counter's category: +`strength`; unsupported evidence gives
+  counter −2 and Luther −3 credibility; the record's use is spent even when
+  Luther has no counter), `rf_debate_player_distinguish` or
+  `rf_debate_player_concede`. Tetzel's argument use is spent in every case,
+  and its category becomes `last_opp_category`.
+- Distinction: no force roll. Luther −2 credibility and +5 composure, Tetzel
+  +1 credibility, momentum 1 toward Tetzel; sets `distinguished`, which gives
+  +2 force on Luther's next own-turn argument and is then cleared. A
+  distinction does not move the audience and does not spend the bonus during
+  a pending answer.
+- Audience: up to `RF_MAX_AUDIENCE` (4) groups, each with a disposition in
+  −3..+3 (starts 0) and category like/dislike masks (`RfAudience`). Crowd
+  bonus for the speaker's argument category: add each liking group's
+  disposition, subtract each disliking group's disposition, clamp to −2..+2.
+  After a won or lost exchange, each group that likes the argument's category
+  moves 1 step in the winner's favor (toward Luther when Luther wins, toward
+  Tetzel when Tetzel wins), and each group that dislikes it moves 1 step the
+  other way; draws, distinctions and concessions do not move it.
+- Sequencing: Luther's own-turn argument gets +1 when its category is strong
+  against `last_opp_category`.
 - Momentum bonus: the speaker's momentum divided by 5, rounded toward zero
   (−2..+2).
 - Turn order: the side with positive momentum speaks next; at 0 the opponent
@@ -373,16 +421,22 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
   momentum above 0 wins. A full tie goes to the opponent.
 - Results are written to `VAR_RESULT` (1 = victory, 2 = defeat) for the map
   script that called the debate.
-- First playable (milestone 3; battle-style presentation in v0.2.0) on top of
-  the engine: the Wittenberg debate allows 7 exchanges. The player chooses an
-  argument and cites evidence or none; the opponent is still answered
-  automatically with the best counter. Argument and evidence lists shrink as
-  uses run out; with no argument left the player yields automatically (there
-  is no manual concede option).
+- First playable (milestone 3; battle-style presentation in v0.2.0, response
+  menu in the #57 rebalance) on top of the engine: the Wittenberg debate
+  allows 7 exchanges, with Luther starting at 28 credibility / 22 composure
+  and Tetzel at 26 / 24, and three audience groups (students, townsfolk,
+  clergy). On Luther's turn the player chooses an argument and cites evidence
+  or none; Tetzel answers automatically with his best own-side counter. When
+  Tetzel speaks, the player answers on the response menu (REBUT, CITE,
+  DISTINGUISH, CONCEDE). Argument and evidence lists shrink as uses run out;
+  with no argument left on Luther's turn he yields automatically.
 - The screen (v0.2.0) is a battle encounter, not a text page: a hall backdrop
   on BG1 and sprites for Luther and Tetzel on OBJ, status boxes with CRED and
-  COMP meters (shown as coloured bars), a bottom battle message box, and a
-  2×2 action menu: ARGUE, CITE, NOTES, HELP. ARGUE picks an argument first,
+  COMP meters (coloured bars scaled to each side's starting values), a crowd
+  box (one line per audience group with its disposition; 0 has no sign), a
+  bottom battle message box, and a 2×2 action menu: ARGUE, CITE, NOTES, HELP.
+  When Tetzel speaks, the bottom box first shows his claim, then a 2×2
+  response menu (REBUT, CITE, DISTINGUISH, CONCEDE). ARGUE picks an argument first,
   then evidence; CITE picks evidence first, then argument, so the player can
   see which arguments (if any) an evidence record supports. In the argument
   grid each entry shows the battle name and uses left; in ARGUE-first flow each
@@ -390,11 +444,14 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
   evidence is preselected and marked `+`; unsupported evidence is marked `-`
   and triggers a warning ("That evidence does not support this argument.
   A: cite it  B: back"). "No evidence" lets the player speak without a
-  citation. NOTES opens the evidence journal as cards (NOTES card with the
-  excerpt and SOURCE card with reliability and citation; A next, B back, L/R
-  changes record). HELP shows two short hint lines. Exchange messages are
-  short: `LUTHER used REPENT!`, `LUTHER cites 95 Theses!`, `TETZEL: ...`,
-  crowd reactions and meter-drop lines, with a small screen shake on a hit.
+  citation. On the response menu, CITE marks evidence that supports the
+  answering counter's category with `+` (preselected) and warns before citing
+  anything else. NOTES opens the evidence journal as cards (NOTES card with
+  the excerpt and SOURCE card with reliability and citation; A next, B back,
+  L/R changes record). HELP shows three short hint lines. Exchange messages
+  are short: `LUTHER used REPENT!`, `TETZEL used THE COIN!`, `LUTHER: ...`,
+  `LUTHER draws a distinction!`, crowd reactions and meter-drop lines, with a
+  small screen shake on a hit.
   The debate ends with `... yields the floor!` and `LUTHER wins the room!` or
   `TETZEL wins the room!`, then returns to the overworld. All custom debate
   text draws at once; pressing A advances to the next message. The player's
@@ -402,13 +459,14 @@ The host-tested engine core is `overlay/src/reformon/debate.c` with the API in
   used.
 - Balance: `scripts/solve-debate.sh` enumerates every legal player line
   against the deterministic opponent and fails if the Wittenberg debate stops
-  being winnable and losable. Targets and recorded results (including the
-  current dominant opening and the missing knockout paths) are in
-  [DEBATE_BALANCE.md](DEBATE_BALANCE.md); the external playtest protocol is
-  in [PLAYTEST.md](PLAYTEST.md).
-- Not yet in the game: the player choosing `rebut`, `concede` or `cite` when
-  the opponent speaks; audience disposition; dedicated save data (chapter
-  state uses Pallet Town map variables for now).
+  being winnable and losable, if a first decision wins with every continuation
+  or a non-concession first decision always loses, if knockouts become
+  unreachable, or if an argument or evidence record never appears in a winning
+  line. Targets and recorded results are in [DEBATE_BALANCE.md](DEBATE_BALANCE.md);
+  the external playtest protocol is in [PLAYTEST.md](PLAYTEST.md).
+- Not yet in the game: dedicated save data (chapter state uses Pallet Town
+  map variables for now); a tutorial beyond the HELP hints; later-chapter
+  debates.
 
 ## 7. Evidence record schema
 
@@ -455,8 +513,10 @@ Scope for the first playable milestone:
 - A short opening scene written as natural speech, with no source tags or
   citation keys.
 - One complete theological debate against Tetzel: three player arguments,
-  limited uses, counters, credibility, composure, momentum, evidence use.
-- Three initial evidence records, with full metadata:
+  limited uses, counters, credibility, composure, momentum, evidence use,
+  the two-phase response menu (rebut, cite, distinguish, concede) and
+  audience groups.
+- Four initial evidence records, with full metadata:
   1. *Ninety-five Theses*, especially theses 1, 5, 27–28 and 52 (1517) —
      historical document, primary, firm.
   2. Archbishop Albrecht of Mainz, *Instruction to the Subcommissary*
@@ -466,6 +526,11 @@ Scope for the first playable milestone:
   3. Matthew 4:17 as the starting text of Luther's theses ("Do penance...") —
      biblical passage, primary, firm, with a note on the Vulgate
      *paenitentiam agite* and the translation debate.
+  4. *The coin rhyme* ("As soon as the coin in the coffer rings, the soul from
+     purgatory springs."), attributed to Tetzel's indulgence preaching (1517)
+     — historical record, secondary, contested (`TETZEL-RHYME` in
+     [HISTORICAL_SOURCES.md](HISTORICAL_SOURCES.md)); supports pastoral and
+     polemical arguments, and Tetzel's treasury counter can challenge it.
 - Victory and defeat outcomes, each ending in a short in-world scene and a
   return to the overworld.
 
@@ -499,5 +564,7 @@ is untested; the independent theological review entry is pending. See
 4. Later chapters: how far to reuse the FireRed overworld engine for new maps
    and scripted events (see
    [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)).
-5. Whether later chapters add a manual concede or a player choice of rebuttal
-   when the opponent speaks.
+5. **Decided (#57):** the player answers each Tetzel claim with rebut, cite,
+   distinguish or concede, and audience groups lean with the debate. Whether
+   later chapters add more defence options or deeper audience mechanics is
+   open.

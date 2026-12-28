@@ -10,6 +10,16 @@ tested against a legal base ROM.
 
 ### Added
 
+- Wittenberg debate depth (#57): Tetzel's turns are two-phase (his claim is
+  left pending and the player answers REBUT, CITE, DISTINGUISH or CONCEDE),
+  audience groups (students, townsfolk, clergy; disposition −3..+3, crowd
+  bonus ±2), a distinction bonus (+2 on Luther's next argument), sequencing
+  bonuses (+1 for answering Tetzel's last claim category), defensive CITE
+  (evidence backs the player's counter category), and the contested
+  `ev_coin_rhyme` evidence record (`TETZEL-RHYME` in
+  `docs/HISTORICAL_SOURCES.md`).
+- Debate screen: response menu, crowd box, CRED/COMP bars scaled to starting
+  values, and updated HELP hints.
 - Citation keys and section references on every Wittenberg argument and
   counter (`RfArgument.citation`, `RfCounter.citation`), checked against
   `docs/HISTORICAL_SOURCES.md`.
@@ -31,6 +41,18 @@ tested against a legal base ROM.
 
 ### Changed
 
+- Wittenberg debate rebalanced (#57): starting pools are `{28, 22}` for
+  Luther and `{26, 24}` for Tetzel, `max_exchanges` stays 7. The solver now
+  enumerates pending answers (rebut, cite with evidence, distinguish,
+  concede) and fails on a dominant first decision or missing knockout,
+  argument or evidence paths. Results in `docs/DEBATE_BALANCE.md`: no first
+  decision wins with every continuation, knockouts are reachable on both
+  sides (15,139 knockout victories, 600 knockout defeats), and every argument
+  and evidence record appears in winning lines.
+- Content validator checks audience groups (`RfAudience`, `sAudience`) and
+  requires a contested evidence record when a counter can challenge evidence;
+  the Wittenberg host tests are updated for the new flow (debate engine 499
+  checks, Wittenberg data 297 checks).
 - The Validate workflow now also runs on pushes to `develop`.
 
 ## [0.3.0-alpha.2] - 2026-12-27

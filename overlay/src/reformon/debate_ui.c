@@ -7,12 +7,14 @@
  * HP-style bars that change after every exchange.
  *
  * Flow:
- *  - The opponent opens. Its argument, Luther's automatic counter, the crowd
- *    reaction and the meter changes play in the message box.
+ *  - The opponent opens. Its argument plays in the message box, then the
+ *    answer menu offers REBUT, CITE, DISTINGUISH and CONCEDE. The chosen
+ *    answer, the crowd reaction and the meter changes play in the message box.
  *  - On Luther's turn the action menu offers ARGUE, CITE, NOTES and HELP.
  *    ARGUE picks an argument (2x2 move grid) and then optional evidence;
  *    CITE picks evidence first and then the argument it backs; NOTES opens
- *    the optional sources card; HELP shows a short hint.
+ *    the optional sources card; HELP shows short hints. A crowd box shows
+ *    how students, townsfolk and clergy lean after every exchange.
  *  - A result message ends the debate; the UI writes VAR_RESULT and returns
  *    to the overworld, where the map script plays the short result scene.
  *  - Provenance (source class, citation, reliability) stays in the data and
@@ -61,6 +63,7 @@ enum {
     WIN_EV,
     WIN_WARN,
     WIN_SOURCES,
+    WIN_CROWD,
     WIN_COUNT
 };
 
@@ -68,6 +71,7 @@ enum {
     UI_INIT = 0,
     UI_MSG,
     UI_ACT,
+    UI_RESP,
     UI_ARGS,
     UI_EV,
     UI_WARN,
@@ -78,12 +82,14 @@ enum {
 enum {
     MSG_AFTER_START_TURN = 0,
     MSG_AFTER_ENTER_ACT,
+    MSG_AFTER_RESPONSE,
     MSG_AFTER_EXIT
 };
 
 enum {
     FLOW_ARG_FIRST = 0,
-    FLOW_EV_FIRST
+    FLOW_EV_FIRST,
+    FLOW_DEF_CITE
 };
 
 enum {
@@ -157,6 +163,7 @@ static const u8 sTxtJournalEmpty[] = _("No sources yet.");
 static const u8 sTxtEv95[] = _("95 Theses");
 static const u8 sTxtEvInstr[] = _("Instructio");
 static const u8 sTxtEvMatt[] = _("Matt 4:17");
+static const u8 sTxtEvCoin[] = _("Coin rhyme");
 
 static const u8 sTxtPfxLutherUsed[] = _("LUTHER used ");
 static const u8 sTxtPfxTetzelUsed[] = _("TETZEL used ");
@@ -178,7 +185,15 @@ static const u8 sTxtNotMoved[] = _("The crowd is not moved.");
 static const u8 sTxtBadCite[] = _("That citation hurt\nLUTHER's case!");
 static const u8 sTxtReducedCite[] = _("TETZEL brushed the\ncitation aside.");
 static const u8 sTxtHint1[] = _("Pick an argument and back it\nwith evidence that fits.");
-static const u8 sTxtHint2[] = _("Win by breaking TETZEL's\ncomposure or credibility.");
+static const u8 sTxtHint2[] = _("When TETZEL speaks, rebut,\ncite, distinguish or concede.");
+static const u8 sTxtHint3[] = _("Win by breaking TETZEL's\ncomposure or credibility.");
+static const u8 sTxtActRebut[] = _("REBUT");
+static const u8 sTxtActDistinguish[] = _("DISTINGUISH");
+static const u8 sTxtActConcede[] = _("CONCEDE");
+static const u8 sTxtCrowd[] = _("CROWD");
+static const u8 sTxtDistinguish[] = _("LUTHER draws a distinction!");
+static const u8 sTxtDistCrowd[] = _("The crowd hears him out.");
+static const u8 sTxtNoCounter[] = _("LUTHER has no reply.");
 static const u8 sTxtCredFell[] = _("'s credibility fell!");
 static const u8 sTxtCompFell[] = _("'s composure fell!");
 static const u8 sTxtBothFell1[] = _("'s credibility and");
@@ -359,6 +374,15 @@ static const struct WindowTemplate sWindowTemplates[WIN_COUNT + 1] = {
         .paletteNum = 15,
         .baseBlock = 0x080
     },
+    [WIN_CROWD] = {
+        .bg = BG_TEXT,
+        .tilemapLeft = 17,
+        .tilemapTop = 1,
+        .width = 13,
+        .height = 5,
+        .paletteNum = 15,
+        .baseBlock = 0x140
+    },
     [WIN_COUNT] = DUMMY_WIN_TEMPLATE
 };
 
@@ -371,6 +395,7 @@ typedef struct {
     u8 state;
     u8 initState;
     u8 actSel;
+    u8 respSel;
     u8 argSel;
     u8 evSel;
     u8 argCount;
@@ -412,8 +437,11 @@ static void Task_Debate(u8 taskId);
 static void CB2_Debate(void);
 static const u8 *EvidenceShortName(u8 index);
 static bool32 EvidenceSupports(u8 evIndex, u8 argIndex);
+static bool32 EvidenceSupportsDefence(u8 evIndex);
 static void StartTurn(void);
 static void EnterAct(void);
+static void EnterResponse(void);
+static void DoResponse(u8 defence, s8 evIndex);
 static void AfterMessages(void);
 
 static void VBlankCB_Debate(void)
@@ -564,15 +592,19 @@ static void ClearBottomWindows(void)
 
 /* ---------- status bars ---------- */
 
-static void DrawBar(u8 winId, u8 y, const u8 *label, u8 value)
+/* Bars fill against the side's starting value (`maxValue`), so a low
+ * starting pool still shows full bars at the start of the debate. */
+static void DrawBar(u8 winId, u8 y, const u8 *label, u8 value, u8 maxValue)
 {
     u8 color;
     u8 *p;
     s32 w;
 
-    if (value > 50)
+    if (maxValue < 1)
+        maxValue = 1;
+    if (value * 2 > maxValue)
         color = RF_C_GREEN;
-    else if (value > 25)
+    else if (value * 4 > maxValue)
         color = RF_C_YELLOW;
     else
         color = RF_C_RED;
@@ -581,7 +613,9 @@ static void DrawBar(u8 winId, u8 y, const u8 *label, u8 value)
     FillWindowPixelRect(winId, PIXEL_FILL(RF_C_GOLD), 40, y + 1, 52, 7);
     FillWindowPixelRect(winId, PIXEL_FILL(RF_C_BARBG), 41, y + 2, 50, 5);
     if (value > 0) {
-        w = (50 * (s32)value) / 100;
+        w = (50 * (s32)value) / (s32)maxValue;
+        if (w > 50)
+            w = 50;
         if (w < 1)
             w = 1;
         FillWindowPixelRect(winId, PIXEL_FILL(color), 41, y + 2, (u16)w, 5);
@@ -591,23 +625,62 @@ static void DrawBar(u8 winId, u8 y, const u8 *label, u8 value)
     PrintAt(winId, 95, y, sUi.buf, sColWhite);
 }
 
-static void DrawStatusBox(u8 winId, const u8 *name, u8 cred, u8 comp)
+static void DrawStatusBox(u8 winId, const u8 *name, u8 cred, u8 comp,
+                          u8 maxCred, u8 maxComp)
 {
     FrameWindow(winId, 120, 48, RF_C_FILL, RF_C_GOLD);
     PrintAt(winId, 6, 1, name, sColGold);
-    DrawBar(winId, 15, sTxtCred, cred);
-    DrawBar(winId, 30, sTxtComp, comp);
+    DrawBar(winId, 15, sTxtCred, cred, maxCred);
+    DrawBar(winId, 30, sTxtComp, comp, maxComp);
     ShowWindowDone(winId);
+}
+
+/* Signed value with a leading ` +` or ` -` and no sign for zero. */
+static u8 *AppendSigned(u8 *p, s32 value)
+{
+    if (value > 0) {
+        p = StringAppend(p, sTxtPlus);
+    } else if (value < 0) {
+        p = StringAppend(p, sTxtMinus);
+        value = -value;
+    }
+    return ConvertIntToDecimalStringN(p, value, STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+/* Crowd box (top right): one line per audience group, with its disposition
+ * toward Luther: +3..-3. */
+static void DrawCrowdBox(void)
+{
+    u8 g;
+    u8 line[24];
+
+    FrameWindow(WIN_CROWD, 104, 40, RF_C_FILL, RF_C_GOLD);
+    PrintAt(WIN_CROWD, 4, 1, sTxtCrowd, sColGold);
+    for (g = 0; g < sUi.config.audience_count && g < RF_MAX_AUDIENCE; g++) {
+        s8 v = rf_debate_audience(&sUi.debate, g);
+        u8 *p = StringCopy(line, (const u8 *)sUi.config.audience[g].name);
+
+        p = AppendSigned(p, v);
+        *p = EOS;
+        PrintAt(WIN_CROWD, 4, (u8)(10 + g * 9), line,
+                (v > 0) ? sColWhite : sColGrey);
+    }
+    ShowWindowDone(WIN_CROWD);
 }
 
 static void RedrawStatus(void)
 {
     DrawStatusBox(WIN_STAT_T, sTxtTetzel,
                   (u8)sUi.debate.side[RF_SIDE_OPPONENT].credibility,
-                  (u8)sUi.debate.side[RF_SIDE_OPPONENT].composure);
+                  (u8)sUi.debate.side[RF_SIDE_OPPONENT].composure,
+                  (u8)sUi.config.opp_def.credibility,
+                  (u8)sUi.config.opp_def.composure);
     DrawStatusBox(WIN_STAT_L, sTxtLuther,
                   (u8)sUi.debate.side[RF_SIDE_PLAYER].credibility,
-                  (u8)sUi.debate.side[RF_SIDE_PLAYER].composure);
+                  (u8)sUi.debate.side[RF_SIDE_PLAYER].composure,
+                  (u8)sUi.config.player_def.credibility,
+                  (u8)sUi.config.player_def.composure);
+    DrawCrowdBox();
 }
 
 /* ---------- message queue ---------- */
@@ -745,6 +818,8 @@ static void AddCrowdLine(void)
 
     if (r->result == RF_EXCHANGE_CONCESSION) {
         MsgAdd((r->actor == RF_SIDE_PLAYER) ? sTxtLutherYields : sTxtTetzelYields);
+    } else if (r->result == RF_EXCHANGE_DISTINCTION) {
+        MsgAdd(sTxtDistCrowd);
     } else if (r->result == RF_EXCHANGE_DRAWN) {
         MsgAdd(sTxtNotMoved);
     } else if (r->result == RF_EXCHANGE_WON) {
@@ -790,6 +865,40 @@ static void BuildPlayerMessages(u8 argIndex, s8 evIndex)
         const RfCounter *k = &sUi.config.counters[r->counter_index];
 
         MsgAddPrefix(sTxtPfxTetzelColon, (const u8 *)k->text, NULL);
+    }
+    AddCrowdLine();
+    AddDropLines();
+}
+
+/* Outcome of Luther's answer (rebut, cite, distinguish or concede) to a
+ * pending Tetzel claim. */
+static void BuildResponseMessages(void)
+{
+    const RfExchange *r = &sUi.debate.last;
+
+    MsgReset();
+    if (r->result == RF_EXCHANGE_CONCESSION) {
+        MsgAdd(sTxtLutherYields);
+        AddDropLines();
+        return;
+    }
+    if (r->result == RF_EXCHANGE_DISTINCTION) {
+        MsgAdd(sTxtDistinguish);
+        AddCrowdLine();
+        AddDropLines();
+        return;
+    }
+    if (r->evidence_index >= 0) {
+        MsgAddPrefix(sTxtPfxLutherCited, EvidenceShortName((u8)r->evidence_index), sTxtExclaim);
+        if (r->evidence_misused)
+            MsgAdd(sTxtBadCite);
+    }
+    if (r->counter_index != 0xFF) {
+        const RfCounter *k = &sUi.config.counters[r->counter_index];
+
+        MsgAddPrefix(sTxtPfxLutherColon, (const u8 *)k->text, NULL);
+    } else {
+        MsgAdd(sTxtNoCounter);
     }
     AddCrowdLine();
     AddDropLines();
@@ -886,8 +995,12 @@ static void DrawEvGrid(void)
             p = AppendNum(p, rf_debate_evidence_left(&sUi.debate, ei));
             p = StringAppend(p, sTxtSlash);
             p = AppendNum(p, sUi.config.evidence[ei].uses);
-            if (sUi.flow == FLOW_ARG_FIRST) {
-                if (EvidenceSupports(ei, sUi.pendingArg))
+            if (sUi.flow == FLOW_ARG_FIRST || sUi.flow == FLOW_DEF_CITE) {
+                bool32 supported = (sUi.flow == FLOW_ARG_FIRST)
+                    ? EvidenceSupports(ei, sUi.pendingArg)
+                    : EvidenceSupportsDefence(ei);
+
+                if (supported)
                     p = StringAppend(p, sTxtPlus);
                 else
                     p = StringAppend(p, sTxtMinus);
@@ -920,6 +1033,20 @@ static void BuildEvList(void)
             u8 ei = sUi.evIndices[i];
 
             if (EvidenceSupports(ei, sUi.pendingArg)
+                && sUi.config.evidence[ei].strength > bestStrength) {
+                bestStrength = sUi.config.evidence[ei].strength;
+                bestPos = (u8)(i + 1);
+            }
+        }
+        sUi.evSel = bestPos;
+    } else if (sUi.flow == FLOW_DEF_CITE) {
+        s32 bestStrength = -1;
+        u8 bestPos = 0;
+
+        for (i = 0; i < n; i++) {
+            u8 ei = sUi.evIndices[i];
+
+            if (EvidenceSupportsDefence(ei)
                 && sUi.config.evidence[ei].strength > bestStrength) {
                 bestStrength = sUi.config.evidence[ei].strength;
                 bestPos = (u8)(i + 1);
@@ -969,6 +1096,38 @@ static void EnterAct(void)
     sUi.state = UI_ACT;
 }
 
+static void DrawRespWindow(void)
+{
+    const u8 *labels[4];
+    u8 i;
+
+    labels[0] = sTxtActRebut;
+    labels[1] = sTxtActCite;
+    labels[2] = sTxtActDistinguish;
+    labels[3] = sTxtActConcede;
+    ClearBottomWindows();
+    FrameWindow(WIN_ARGS, 224, 40, RF_C_FILL, RF_C_GOLD);
+    for (i = 0; i < 4; i++) {
+        u8 col = i & 1;
+        u8 row = i >> 1;
+        u8 x = (u8)(4 + col * 112);
+        u8 y = (u8)(4 + row * 18);
+
+        if (i == sUi.respSel)
+            PrintAt(WIN_ARGS, x, y, sTxtCursor, sColGold);
+        PrintAt(WIN_ARGS, (u8)(x + 8), y, labels[i],
+                (i == sUi.respSel) ? sColWhite : sColGrey);
+    }
+    ShowWindowDone(WIN_ARGS);
+    sUi.state = UI_RESP;
+}
+
+static void EnterResponse(void)
+{
+    sUi.respSel = 0;
+    DrawRespWindow();
+}
+
 static void QueueResult(void)
 {
     MsgReset();
@@ -999,7 +1158,21 @@ static void DoPlayerAutoYield(void)
 static void DoOpponentTurn(void)
 {
     SaveStanding();
-    rf_debate_opponent_act(&sUi.debate);
+    if (!rf_debate_opponent_act(&sUi.debate)) {
+        StartTurn();
+        return;
+    }
+    if (rf_debate_pending(&sUi.debate)) {
+        const RfArgument *arg = &sUi.config.opp_args[sUi.debate.pending_arg];
+
+        /* Tetzel speaks; Luther answers on the response menu. */
+        MsgReset();
+        MsgAddPrefix(sTxtPfxTetzelUsed, (const u8 *)arg->name, NULL);
+        MsgAdd((const u8 *)arg->text);
+        MsgShow(MSG_AFTER_RESPONSE);
+        return;
+    }
+    /* Tetzel had no argument left and yielded. */
     BuildOpponentMessages();
     ShakeLoser();
     RedrawStatus();
@@ -1011,6 +1184,10 @@ static void StartTurn(void)
     if (sUi.debate.outcome != RF_OUTCOME_ONGOING) {
         QueueResult();
         MsgShow(MSG_AFTER_EXIT);
+        return;
+    }
+    if (rf_debate_pending(&sUi.debate)) {
+        EnterResponse();
         return;
     }
     if (rf_debate_active(&sUi.debate) == RF_SIDE_PLAYER) {
@@ -1038,11 +1215,47 @@ static void SpeakSelected(u8 argIndex, s8 evIndex)
     MsgShow(MSG_AFTER_START_TURN);
 }
 
+/* Apply Luther's answer to Tetzel's pending claim and show the result. */
+static void DoResponse(u8 defence, s8 evIndex)
+{
+    u8 ok;
+
+    SaveStanding();
+    switch (defence) {
+    case RF_DEFENCE_REBUT:
+        ok = rf_debate_player_rebut(&sUi.debate);
+        break;
+    case RF_DEFENCE_CITE:
+        ok = (evIndex >= 0)
+            ? rf_debate_player_cite(&sUi.debate, evIndex)
+            : rf_debate_player_rebut(&sUi.debate);
+        break;
+    case RF_DEFENCE_DISTINGUISH:
+        ok = rf_debate_player_distinguish(&sUi.debate);
+        break;
+    default:
+        ok = rf_debate_player_concede(&sUi.debate);
+        break;
+    }
+    if (!ok) {
+        EnterResponse();
+        return;
+    }
+    BuildResponseMessages();
+    ShakeLoser();
+    RedrawStatus();
+    MsgShow(MSG_AFTER_START_TURN);
+}
+
 static void AfterMessages(void)
 {
     if (sUi.msgAfter == MSG_AFTER_EXIT) {
         sUi.state = UI_EXIT;
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        return;
+    }
+    if (sUi.msgAfter == MSG_AFTER_RESPONSE) {
+        EnterResponse();
         return;
     }
     if (sUi.msgAfter == MSG_AFTER_ENTER_ACT) {
@@ -1063,6 +1276,8 @@ static const u8 *EvidenceShortName(u8 index)
         return sTxtEvInstr;
     case RF_EV_MATTHEW_4_17:
         return sTxtEvMatt;
+    case RF_EV_COIN_RHYME:
+        return sTxtEvCoin;
     default:
         return sTxtEmpty;
     }
@@ -1086,6 +1301,54 @@ static bool32 EvidenceSupports(u8 evIndex, u8 argIndex)
     const RfArgument *a = &sUi.config.player_args[argIndex];
 
     return (e->supports_mask & RF_CAT_BIT(a->category)) != 0;
+}
+
+/* The player counter the engine will use against Tetzel's pending claim:
+ * the strongest answering player counter, or the strongest player counter
+ * when none answers. */
+static const RfCounter *AnsweringCounter(u8 oppArgIndex)
+{
+    const RfArgument *arg = &sUi.config.opp_args[oppArgIndex];
+    const RfCounter *best = NULL;
+    u8 bestStrength = 0;
+    u8 i;
+
+    for (i = 0; i < sUi.config.counter_count && i < RF_MAX_COUNTERS; i++) {
+        const RfCounter *c = &sUi.config.counters[i];
+
+        if (c->side != RF_SIDE_PLAYER)
+            continue;
+        if ((c->answers_categories & RF_CAT_BIT(arg->category)) == 0
+            && (c->answers_tags & arg->tags) == 0)
+            continue;
+        if (best == NULL || c->strength > bestStrength) {
+            best = c;
+            bestStrength = c->strength;
+        }
+    }
+    if (best != NULL)
+        return best;
+    for (i = 0; i < sUi.config.counter_count && i < RF_MAX_COUNTERS; i++) {
+        const RfCounter *c = &sUi.config.counters[i];
+
+        if (c->side != RF_SIDE_PLAYER)
+            continue;
+        if (best == NULL || c->strength > bestStrength) {
+            best = c;
+            bestStrength = c->strength;
+        }
+    }
+    return best;
+}
+
+/* Evidence helps a CITE answer only when it supports the category of the
+ * player counter that answers Tetzel's pending claim. */
+static bool32 EvidenceSupportsDefence(u8 evIndex)
+{
+    const RfCounter *counter = AnsweringCounter(sUi.debate.pending_arg);
+    const RfEvidence *e = &sUi.config.evidence[evIndex];
+
+    return counter != NULL && (e->supports_mask & RF_CAT_BIT(counter->category)) != 0;
 }
 
 static void AddCardPages(const u8 *header, const u8 *body)
@@ -1185,6 +1448,7 @@ static void OpenSources(void)
         gSprites[sUi.spriteTetzel].invisible = TRUE;
     ClearWindowTilemap(WIN_STAT_T);
     ClearWindowTilemap(WIN_STAT_L);
+    ClearWindowTilemap(WIN_CROWD);
     ClearBottomWindows();
     sUi.state = UI_SOURCES;
     DrawSourcePage();
@@ -1525,7 +1789,7 @@ static void CreateSprites(void)
 
     id = CreateSprite(&sTplLuther, 44, 78, 0);
     sUi.spriteLuther = (id < MAX_SPRITES) ? id : RF_SPRITE_NONE;
-    id = CreateSprite(&sTplTetzel, 200, 36, 0);
+    id = CreateSprite(&sTplTetzel, 176, 52, 0);
     sUi.spriteTetzel = (id < MAX_SPRITES) ? id : RF_SPRITE_NONE;
 }
 
@@ -1661,6 +1925,7 @@ static void ChooseAction(u8 act)
         MsgReset();
         MsgAdd(sTxtHint1);
         MsgAdd(sTxtHint2);
+        MsgAdd(sTxtHint3);
         MsgShow(MSG_AFTER_ENTER_ACT);
         break;
     }
@@ -1723,6 +1988,34 @@ static void ArgConfirmed(u8 ai)
     }
 }
 
+static void HandleResp(void)
+{
+    GridMove(&sUi.respSel, 4);
+    if (JOY_NEW(A_BUTTON)) {
+        PlaySE(SE_SELECT);
+        switch (sUi.respSel) {
+        case 0:
+            DoResponse(RF_DEFENCE_REBUT, -1);
+            break;
+        case 1:
+            sUi.flow = FLOW_DEF_CITE;
+            sUi.pendingEv = -1;
+            BuildEvList();
+            DrawEvGrid();
+            break;
+        case 2:
+            DoResponse(RF_DEFENCE_DISTINGUISH, -1);
+            break;
+        default:
+            DoResponse(RF_DEFENCE_CONCEDE, -1);
+            break;
+        }
+    } else if (JOY_NEW(DPAD_UP) || JOY_NEW(DPAD_LEFT)
+               || JOY_NEW(DPAD_DOWN) || JOY_NEW(DPAD_RIGHT)) {
+        DrawRespWindow();
+    }
+}
+
 static void EvConfirmed(s8 ev)
 {
     if (sUi.flow == FLOW_EV_FIRST) {
@@ -1734,6 +2027,22 @@ static void EvConfirmed(s8 ev)
             return;
         }
         DrawArgGrid();
+        return;
+    }
+    if (sUi.flow == FLOW_DEF_CITE) {
+        sUi.pendingEv = ev;
+        if (ev >= 0 && !EvidenceSupportsDefence((u8)ev)) {
+            sUi.warnReturn = UI_EV;
+            sUi.state = UI_WARN;
+            ClearBottomWindows();
+            FrameWindow(WIN_WARN, 224, 40, RF_C_FILL, RF_C_GOLD);
+            PrintAt(WIN_WARN, 8, 1, sTxtWarn1, sColWhite);
+            PrintAt(WIN_WARN, 8, 13, sTxtWarn2, sColWhite);
+            PrintAt(WIN_WARN, 8, 25, sTxtWarn3, sColGrey);
+            ShowWindowDone(WIN_WARN);
+        } else {
+            DoResponse(RF_DEFENCE_CITE, ev);
+        }
         return;
     }
     sUi.pendingEv = ev;
@@ -1805,6 +2114,9 @@ static void Task_Debate(u8 taskId)
     case UI_ACT:
         HandleAct();
         break;
+    case UI_RESP:
+        HandleResp();
+        break;
     case UI_ARGS:
         if (JOY_NEW(B_BUTTON)) {
             PlaySE(SE_SELECT);
@@ -1832,6 +2144,8 @@ static void Task_Debate(u8 taskId)
             PlaySE(SE_SELECT);
             if (sUi.flow == FLOW_EV_FIRST)
                 EnterAct();
+            else if (sUi.flow == FLOW_DEF_CITE)
+                EnterResponse();
             else
                 DrawArgGrid();
         } else {
@@ -1852,7 +2166,10 @@ static void Task_Debate(u8 taskId)
     case UI_WARN:
         if (JOY_NEW(A_BUTTON)) {
             PlaySE(SE_SELECT);
-            SpeakSelected(sUi.pendingArg, sUi.pendingEv);
+            if (sUi.flow == FLOW_DEF_CITE)
+                DoResponse(RF_DEFENCE_CITE, sUi.pendingEv);
+            else
+                SpeakSelected(sUi.pendingArg, sUi.pendingEv);
         } else if (JOY_NEW(B_BUTTON)) {
             PlaySE(SE_SELECT);
             if (sUi.warnReturn == UI_ARGS) {

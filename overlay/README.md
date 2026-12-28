@@ -41,8 +41,14 @@ Current contents:
   battle `name`, its source class and a `citation` (key plus section) in the
   data; counters have a `citation` too; `RfCounter.side` belongs to the
   debater who speaks the counter, and `PickCounter` only selects counters of
-  the defender's side (no own-side counter means no counter line). There is
-  no truth panel.
+  the defender's side (no own-side counter means no counter line). Tetzel's
+  turns are two-phase: `rf_debate_opponent_act` leaves his claim pending and
+  the player answers with `rf_debate_player_rebut`, `rf_debate_player_cite`,
+  `rf_debate_player_distinguish` or `rf_debate_player_concede`. Audience
+  groups (`RfAudience`, disposition −3..+3, like/dislike masks) add a crowd
+  bonus clamped to ±2; a distinction gives +2 on Luther's next argument; an
+  argument answering Tetzel's last claim category gets +1. There is no truth
+  panel.
 - `graphics/object_events/pics/people/{luther,tetzel}.png`: original
   overworld sprite sheets for Luther (the player) and Tetzel (160×32, ten
   16×32 frames, 4bpp indexed PNG, PNG palette equals the existing
@@ -65,8 +71,11 @@ Current contents:
 - `include/reformon/wittenberg.h`, `src/reformon/wittenberg.c`: the first
   playable chapter data (milestone 3): three player arguments, three opponent
   arguments, five counters (three for Tetzel, two for Luther; `RfCounter.side`
-  names the speaker), three evidence records with full source metadata, and
-  short result lines. Battle names and messages are compiled in with the
+  names the speaker), four evidence records with full source metadata
+  (including the contested `ev_coin_rhyme`, which Tetzel's treasury counter
+  can challenge), three audience groups (`sAudience`: students, townsfolk,
+  clergy), starting pools `{28, 22}` for Luther and `{26, 24}` for Tetzel,
+  and short result lines. Battle names and messages are compiled in with the
   charmap, so every text is declared as a `static const u8 name[] = _("...")`
   array; the FireRed preproc only accepts `_()` in an array initializer. The
   charmap has no `[` or `]` characters, so citation keys are written in
@@ -76,17 +85,23 @@ Current contents:
   spoken dialogue.
 - `src/reformon/debate_ui.c`: the battle-style debate UI. It draws a
   procedural hall backdrop on BG1, procedural 64×64 sprites for Luther and
-  Tetzel on OBJ, status boxes with CRED and COMP bars, a battle message box
-  and a 2×2 action menu (ARGUE, CITE, NOTES, HELP) across eight BG0 windows.
-  States: initial draw, message pages, action menu, move-style argument grid,
-  evidence grid, unsupported-evidence warning, NOTES/SOURCE cards and exit.
-  ARGUE picks an argument and then evidence (supported evidence is preselected
-  and marked `+`, unsupported evidence is marked `-` and warns before citing);
+  Tetzel on OBJ, status boxes with CRED and COMP bars (scaled to each side's
+  starting values), a crowd box (one line per audience group with its signed
+  disposition), a battle message box, a 2×2 action menu (ARGUE, CITE, NOTES,
+  HELP) and a 2×2 response menu (REBUT, CITE, DISTINGUISH, CONCEDE) across
+  ten BG0 windows. States: initial draw, message pages, action menu, response
+  menu, move-style argument grid, evidence grid, unsupported-evidence
+  warning, NOTES/SOURCE cards and exit.
+  When Tetzel speaks, the UI shows his claim, then the response menu; CITE on
+  the response menu marks evidence that supports the answering counter's
+  category (preselected, `-` and warning otherwise). On Luther's turn ARGUE
+  picks an argument and then evidence (supported evidence is preselected and
+  marked `+`, unsupported evidence is marked `-` and warns before citing);
   CITE picks evidence and then argument; NOTES opens the excerpt and source
-  cards (A next, B back, L/R change record); HELP shows two hint lines.
-  Exchange messages are short battle lines with crowd reactions and meter
-  changes. There is no manual concede: the player yields automatically when no
-  argument uses remain. The UI returns to the overworld through
+  cards (A next, B back, L/R change record; the crowd box is cleared and
+  redrawn on close); HELP shows three hint lines. Exchange messages are short
+  battle lines with crowd reactions and meter changes. The player yields
+  automatically when no argument uses remain on Luther's turn. The UI returns to the overworld through
   `CB2_ReturnToFieldContinueScript` so the calling map script resumes after
   `waitstate`. The result is written to `gSpecialVar_Result` (1 = victory,
   2 = defeat). The UI state lives on the heap because the linker script only

@@ -76,6 +76,7 @@ can be quoted briefly.
 | Key | Source | Notes |
 | --- | --- | --- |
 | `TETZEL-1518` | Johann Tetzel, counter-theses against Luther, 1518 (106 theses, printed) | Tetzel's own defence of indulgences and papal authority. Also `TETZEL-NÜTZLICH` (1517), his popular indulgence booklet. Modern discussion in Paulus and Köhler. |
+| `TETZEL-RHYME` | Tetzel's indulgence jingle ("As soon as the coin in the coffer rings..."), attributed | `REPORTED`: not found in Tetzel's surviving printed works, the earliest known wording is later than 1517, and versions vary. Discussed in `PAULUS`. Used for the contested evidence record `ev_coin_rhyme`; see section 7. |
 | `KOHLER-INSTR` | Archbishop Albrecht of Mainz, *Instructio summaria ad subcommissarios* (1517), in Friedrich Köhler (ed.), *Dokumente zum Ablassstreit von 1517* | The printed instruction for the indulgence preachers. It contains the four grace-grant conditions and the scale of alms by rank. The 1902 second edition is used for references. |
 | `ECK-OBELISCI` | Johann Eck, *Obelisci* (1518; printed 1519) | Eck's critical notes on Luther's Theses and Resolutiones. |
 | `ECK-LEIPZIG` | Eck's account of the Leipzig Disputation (1519), with Luther's and Karlstadt's replies | Printed disputation acts; WA 2. Eck argued that the papacy is established by divine right and that councils cannot err. |
@@ -135,7 +136,7 @@ not put in characters' mouths.
 | --- | --- | --- |
 | Luther nailed the Theses to the castle church door on 31 Oct 1517 | `REPORTED` (first told by Melanchthon in 1546, after Luther's death) | The door may be shown as a scene; the data marks it `REPORTED`, and the review log notes that the letter to Albrecht is the firm evidence. |
 | "Here I stand, I can do no other" | `REPORTED` (early printed accounts; not in the earliest notes) | If quoted, the data marks it `REPORTED`; the wording is reported, not verbatim from the earliest record. |
-| Tetzel's jingle "As soon as the coin in the coffer rings..." | `REPORTED` (attributed; earliest known wording is later) | Attributed; the data marks it `REPORTED`. In the chapter Tetzel's pitch is paraphrased ("A coin in the chest. A soul flies free from purgatory."). |
+| Tetzel's jingle "As soon as the coin in the coffer rings..." | `REPORTED` (attributed; earliest known wording is later) | Attributed; the data marks it `REPORTED`. In the chapter Tetzel's pitch is paraphrased ("A coin in the chest. A soul flies free from purgatory."). The jingle is also a contested evidence record (`ev_coin_rhyme`, key `TETZEL-RHYME`); Tetzel's counter can halve its bonus. |
 | Tetzel preached in Wittenberg | Not supported; he preached near Jüterbog, outside Saxony | The encounter is a border-town meeting; the data marks it `FICT`, and the review log records it. |
 | Luther threw ink at the devil at the Wartburg | `LEGEND` (17th-century story) | Marked `LEGEND` in the data; if shown, it is shown as a later story. |
 | Luther translated the whole Bible at the Wartburg in 1521 | Wrong: he began the New Testament there; the complete Bible appeared in 1534 | Show only the start of the New Testament translation in 1521. |

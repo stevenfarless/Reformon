@@ -26,8 +26,9 @@
 #define RF_EV_95_THESES             0
 #define RF_EV_ALBRECHT_INSTRUCTION  1
 #define RF_EV_MATTHEW_4_17          2
+#define RF_EV_COIN_RHYME            3
 
-/* The Wittenberg debate against Tetzel. Collected mask is all three records
+/* The Wittenberg debate against Tetzel. Collected mask is all four records
  * by default; the game screen replaces it with the saved mask. */
 extern const RfDebateConfig gReformonWittenbergDebate;
 
